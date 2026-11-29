@@ -473,7 +473,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script src="vendor/GLTFLoader.js"></script><script src="vendor/SkeletonUtils.js"></script><script src="vendor/meshopt_decoder.js"></script>
 <script>/* the real scale Rome map replaces the old hand made map; /classic or ?classic=1 keeps the old one */
 window.ROME_EMBED=!/\/classic/.test(location.pathname)&&new URLSearchParams(location.search).get("classic")!=="1";</script>
-<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261129c"></script><script src="real/real.js?v=20261129b"></script><script src="real/solid.js?v=20261129b"></script>
+<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261129e"></script><script src="real/real.js?v=20261129e"></script><script src="real/solid.js?v=20261129b"></script>
 <script>
 (function(){
 "use strict";
@@ -844,17 +844,32 @@ function makeHuman(){
   cl.rotation.x=.12+s*.35+Math.sin(t*4)*.05*(.3+s);const bob=Math.abs(Math.sin(t*8))*.04*s;skirt.position.y=1.02+bob*.5;skirt.rotation.x=-a*.08}};
 }
 function makeCrow(){
- const g=new THREE.Group(),blk=phong(0x1c1c22),beak=phong(0x2c2a28);
- const body=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,0),blk);body.scale.set(.9,.8,1.6);body.position.y=.45;body.castShadow=true;
- const head=new THREE.Mesh(new THREE.IcosahedronGeometry(.2,0),blk);head.position.set(0,.62,.5);
- const bk=new THREE.Mesh(new THREE.ConeGeometry(.07,.28,4),beak);bk.rotation.x=Math.PI/2;bk.position.set(0,.6,.75);
- const tail=box(.32,.05,.45,blk);tail.position.set(0,.45,-.65);tail.rotation.x=-.2;
- const wL=new THREE.Group(),wR=new THREE.Group();wL.position.set(-.2,.55,0);wR.position.set(.2,.55,0);
- const fl=box(1.05,.04,.5,blk);fl.position.x=-.52;wL.add(fl);const fr=box(1.05,.04,.5,blk);fr.position.x=.52;wR.add(fr);
- const legs=new THREE.Group();[-.1,.1].forEach(x=>{const l=box(.04,.3,.04,beak);l.position.set(x,.15,.05);legs.add(l)});
- g.add(body,head,bk,tail,wL,wR,legs);g.scale.setScalar(1.25);
- return {g,eye:.8,anim(t,s,flying){if(flying){const a=Math.sin(t*(9+s*4))*.75;wL.rotation.z=a;wR.rotation.z=-a;legs.visible=false}
-   else{wL.rotation.z=1.25;wR.rotation.z=-1.25;legs.visible=true;body.rotation.x=Math.sin(t*10)*.05*s}}};
+ /* smooth crow: lathe body, rounded head, cambered wings with fingered primaries, fanned tail; glossy blue black */
+ const g=new THREE.Group(),blk=new THREE.MeshPhongMaterial({color:0x17171d,specular:0x34405a,shininess:34}),
+  wingM=new THREE.MeshPhongMaterial({color:0x141419,specular:0x2c3650,shininess:26,side:THREE.DoubleSide}),
+  beak=new THREE.MeshPhongMaterial({color:0x26252a,specular:0x555555,shininess:50}),eyeM=new THREE.MeshPhongMaterial({color:0x050505,specular:0xffffff,shininess:120});
+ const prof=[[0,-.56],[.07,-.5],[.15,-.36],[.22,-.18],[.255,0],[.25,.16],[.21,.3],[.13,.42],[0,.47]].map(([r,y])=>new THREE.Vector2(r,y));
+ const bg=new THREE.LatheGeometry(prof,16);bg.rotateX(Math.PI/2);
+ const body=new THREE.Mesh(bg,blk);body.scale.set(.95,.85,1);body.position.y=.45;body.castShadow=true;
+ const hg=new THREE.SphereGeometry(.16,16,12);const head=new THREE.Mesh(hg,blk);head.scale.set(.92,.95,1.15);head.position.set(0,.6,.5);head.castShadow=true;
+ const neck=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),blk);neck.scale.set(1,1,1.2);neck.position.set(0,.53,.36);
+ const bkg=new THREE.ConeGeometry(.055,.27,12);bkg.rotateX(Math.PI/2);const bk=new THREE.Mesh(bkg,beak);bk.scale.set(.85,.75,1);bk.position.set(0,.58,.74);
+ const eyes=[-1,1].map(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),eyeM);e.position.set(s*.105,.64,.58);return e});
+ const ts=new THREE.Shape();ts.moveTo(-.07,0);ts.lineTo(.07,0);ts.lineTo(.19,-.42);ts.quadraticCurveTo(0,-.52,-.19,-.42);ts.lineTo(-.07,0);
+ const tg=new THREE.ShapeGeometry(ts,6);tg.rotateX(Math.PI/2);const tail=new THREE.Mesh(tg,wingM);tail.position.set(0,.47,-.45);tail.rotation.x=-.12;tail.castShadow=true;
+ const ws=new THREE.Shape(),W=[[0,.2],[-.42,.24],[-.76,.15],[-1.2,-.02],[-1.02,-.08],[-1.16,-.13],[-.97,-.17],[-1.07,-.24],[-.88,-.25],[-.92,-.32],[-.72,-.32],[-.42,-.31],[-.12,-.27],[0,-.2]];
+ ws.moveTo(W[0][0],-W[0][1]);for(let i=1;i<W.length;i++)ws.lineTo(W[i][0],-W[i][1]);ws.lineTo(W[0][0],-W[0][1]);
+ const wg=new THREE.ExtrudeGeometry(ws,{depth:.025,bevelEnabled:false,curveSegments:2});wg.rotateX(-Math.PI/2);
+ {const p=wg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,p.getY(i)-.07*x*x+.05*Math.max(0,z))}wg.computeVertexNormals()}
+ const wgR=wg.clone();wgR.scale(-1,1,1);
+ const wL=new THREE.Group(),wR=new THREE.Group();wL.position.set(-.16,.58,.04);wR.position.set(.16,.58,.04);
+ const fl=new THREE.Mesh(wg,wingM);fl.castShadow=true;wL.add(fl);const fr=new THREE.Mesh(wgR,wingM);fr.castShadow=true;wR.add(fr);
+ const legs=new THREE.Group();[-.08,.08].forEach(x=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.3,6),beak);l.position.set(x,.15,.05);legs.add(l);
+  for(const a of[-.45,0,.45]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.12,5),beak);t.rotation.x=Math.PI/2;t.rotation.y=a;t.position.set(x+Math.sin(a)*.05,.01,.05+Math.cos(a)*.05);legs.add(t)}
+  const hb=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.08,5),beak);hb.rotation.x=Math.PI/2;hb.position.set(x,.01,0);legs.add(hb)});
+ g.add(body,neck,head,bk,...eyes,tail,wL,wR,legs);g.scale.setScalar(1.25);
+ return {g,eye:.8,anim(t,s,flying){if(flying){const a=Math.sin(t*(9+s*4))*.75;wL.rotation.z=a;wR.rotation.z=-a;wL.rotation.y=wR.rotation.y=0;wL.scale.x=wR.scale.x=1;legs.visible=false;tail.rotation.x=-.12+Math.sin(t*(9+s*4)+1)*.06}
+   else{/* perched: wings folded back along the body */wL.rotation.set(0,-1.5,.12);wR.rotation.set(0,1.5,-.12);wL.scale.x=wR.scale.x=.62;legs.visible=true;body.rotation.x=Math.sin(t*10)*.05*s}}};
 }
 function quad(bodyCol,dims){
  const g=new THREE.Group(),m=phong(bodyCol);const [bw,bh,bl,leg]=dims;

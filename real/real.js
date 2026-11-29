@@ -671,7 +671,9 @@ function build(t,z){
   for(let i=n0;i<SURF.length;i++)if(SURF[i].ramp)SURF[i].F={cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180}}
  /* the auto-filled insulae are off: only buildings with records stand for now (ROME_FILLER=true brings them back) */
  terrain();water();nIns=window.ROME_FILLER?filler():0;if(X&&X.trees)X.trees();else trees();buildColumns();buildGrid();
- for(const [k,list] of Object.entries(BUCKET)){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);const m=new THREE.Mesh(g,MAT[k]);m.castShadow=m.receiveShadow=true;scene.add(m);COLMESH.push(m)}
+ /* merged per material and per 360 m square of the city, so the camera only draws (and the sun only shadows) the squares in view */
+ const CH=360;for(const [k,list] of Object.entries(BUCKET)){const cells={};for(const g of list){if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;const key=Math.floor((bb.min.x+bb.max.x)/2/CH)+","+Math.floor((bb.min.z+bb.max.z)/2/CH);(cells[key]=cells[key]||[]).push(g)}
+  for(const l of Object.values(cells)){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(l,false);g.computeBoundingSphere();const m=new THREE.Mesh(g,MAT[k]);m.castShadow=m.receiveShadow=true;m.userData.chunk=1;scene.add(m);COLMESH.push(m)}}
  /* columns are drawn as instances whose detail changes with distance; for the solid world each one is a 12 sided
     shaft of the same radius and height, kept in the scene but not drawn */
  if(COL.length){const geos=COL.map(c=>{const g=new THREE.CylinderGeometry(c.r*1.04,c.r*1.12,c.h,12,1,false);g.translate(c.x,c.y+c.h/2,c.z);const b=new THREE.BoxGeometry(c.r*2.7,c.r*.32,c.r*2.7);b.translate(c.x,c.y+c.r*.16,c.z);return THREE.BufferGeometryUtils.mergeBufferGeometries([g.toNonIndexed(),b.toNonIndexed()],false)});

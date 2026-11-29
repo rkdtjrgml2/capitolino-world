@@ -148,12 +148,17 @@ function trees(){const Z=K.Z,heightAt=K.heightAt,rectIn=K.rectIn;const R3=rnd(5)
   S.cols=list.map(p=>col.setHSL(0,0,.85+((p.r*7)%1)*.3).clone());SETS[k]=S}
  tick(K.camera.position,0,true);return pts.length}
 let lastTick=-1e9;
+let CHUNKS=null;
 function tick(cp,now,force){if(!SETS)return;const t=performance.now();if(!force&&t-lastTick<300)return;lastTick=t;
+ /* city squares past the end of the fog are not drawn at all */
+ if(!CHUNKS){CHUNKS=[];K.scene.traverse(o=>{if(o.userData&&o.userData.chunk)CHUNKS.push(o)})}
+ const FAR=(K.scene.fog?K.scene.fog.far:1500)+60,FAR2=FAR*FAR;/* follows the fog, which reaches further from high up */
+ for(const m of CHUNKS){const b=m.geometry.boundingSphere;m.visible=b.center.distanceTo(cp)-b.radius<FAR}
  const NEAR=110,NEAR2=NEAR*NEAR;
  for(const S of Object.values(SETS)){const nn=[0,0,0];let nf=0;
   for(let i=0;i<S.list.length;i++){const p=S.list[i];const dx=p.x-cp.x,dz=p.z-cp.z;const d2=dx*dx+dz*dz;
    if(d2<NEAR2){const v=S.vOf[i],N=S.near[v],j=nn[v]++;N.wood.setMatrixAt(j,S.mats[i]);N.leaf.setMatrixAt(j,S.mats[i]);N.core.setMatrixAt(j,S.mats[i]);N.leaf.setColorAt(j,S.cols[i])}
-   else{S.far.setMatrixAt(nf,S.mats[i]);S.far.setColorAt(nf,S.cols[i]);nf++}}
+   else if(d2<FAR2){S.far.setMatrixAt(nf,S.mats[i]);S.far.setColorAt(nf,S.cols[i]);nf++}}
   S.near.forEach((N,v)=>{for(const m of[N.wood,N.leaf,N.core]){m.count=nn[v];m.visible=nn[v]>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
   S.far.count=nf;S.far.visible=nf>0;S.far.instanceMatrix.needsUpdate=true;S.far.instanceColor.needsUpdate=true}}
 
@@ -233,7 +238,7 @@ MAT.tymp=new THREE.MeshStandardMaterial({color:0x34507a,roughness:.75});
 /* shared small parts */
 const IMB=(()=>{const g=new THREE.CylinderGeometry(.11,.13,1,6,1,true,Math.PI/2,Math.PI);g.rotateX(Math.PI/2);return g})();/* half pipe along z, opening down */
 const ANTE=(()=>{const sh=new THREE.Shape();sh.moveTo(-.16,0);sh.lineTo(.16,0);sh.lineTo(.2,.18);for(let i=0;i<=6;i++){const a=Math.PI*(i/6);sh.lineTo(Math.cos(a)*.22,.22+Math.sin(a)*.24+(i%2)*.05)}sh.lineTo(-.2,.18);sh.lineTo(-.16,0);
- const g=new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false});g.translate(0,0,-.025);return g})();
+ const g=new THREE.ShapeGeometry(sh);g.translate(0,0,.02);return g})();/* a flat cut out: seen only from the street */
 /* one roof slope: from the eave line (z=ze,y=ye) to the ridge (z=zr,y=yr), x from -L/2 to L/2 */
 function slope(F,L,ze,ye,zr,yr,gilt,ante,anteMat){const dz=zr-ze,dy=yr-ye,len=Math.hypot(dz,dy),ov=.5;
  const ux=new THREE.Vector3(1,0,0),uv_=new THREE.Vector3(0,dy,dz).normalize();const n=new THREE.Vector3().crossVectors(uv_,ux);if(n.y<0)n.negate();
@@ -284,14 +289,14 @@ K.HOOK.gable=function(F,mat,x,y,z,L,W,r,pedMat){
 const BAYG={};function bayGeo(bay,fh,ow,spring,d){const k=[bay,fh,ow,spring,d].map(v=>v.toFixed(2)).join();if(BAYG[k])return BAYG[k];
  const sh=new THREE.Shape();sh.moveTo(-bay/2,0);sh.lineTo(bay/2,0);sh.lineTo(bay/2,fh);sh.lineTo(-bay/2,fh);sh.lineTo(-bay/2,0);
  const hole=new THREE.Path();hole.moveTo(-ow/2,0);hole.lineTo(ow/2,0);hole.lineTo(ow/2,spring);hole.absarc(0,spring,ow/2,0,Math.PI,false);hole.lineTo(-ow/2,0);sh.holes.push(hole);
- const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:14});g.translate(0,0,-d/2);return BAYG[k]=g}
+ const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:9});g.translate(0,0,-d/2);return BAYG[k]=g}
 /* archivolt: a moulded ring standing proud of the face */
 function archivoltGeo(ow,spring){const k="av"+ow.toFixed(2)+spring.toFixed(2);if(BAYG[k])return BAYG[k];const sh=new THREE.Shape();const r0=ow/2,r1=ow/2+.38;
  sh.absarc(0,spring,r1,0,Math.PI,false);sh.lineTo(-r0,spring);sh.absarc(0,spring,r0,Math.PI,0,true);sh.lineTo(r1,spring);
- const g=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1,curveSegments:14});return BAYG[k]=g}
-const HALFCOL=(()=>{const g=new THREE.CylinderGeometry(1,1.06,1,14,1,true,-Math.PI/2,Math.PI);g.translate(0,.5,0);return g})();
-const TUSCAP=K.lathe([[1.02,0],[1.1,.12],[1.3,.34],[1.42,.44],[1.42,.62],[0,.62]],14);
-const TUSBASE=K.lathe([[1.4,0],[1.4,.2],[1.28,.32],[1.14,.46],[1.05,.55],[1.04,.62]],14);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:.14,bevelEnabled:false,curveSegments:9});return BAYG[k]=g}
+const HALFCOL=(()=>{const g=new THREE.CylinderGeometry(1,1.06,1,10,1,true,-Math.PI/2,Math.PI);g.translate(0,.5,0);return g})();
+const TUSCAP=K.lathe([[1.02,0],[1.1,.12],[1.3,.34],[1.42,.44],[1.42,.62],[0,.62]],10);
+const TUSBASE=K.lathe([[1.4,0],[1.4,.2],[1.28,.32],[1.14,.46],[1.05,.55],[1.04,.62]],10);
 const half=g=>{const c=g.clone();const p=c.attributes.position;for(let i=0;i<p.count;i++)if(p.getZ(i)<0)p.setZ(i,0);c.computeVertexNormals();return c};
 const TUSCAP_H=half(TUSCAP),TUSBASE_H=half(TUSBASE);
 /* one storey of arcade along a facade line: local frame Fs has x along the facade, z outward; bays centred */
@@ -318,7 +323,7 @@ function arcadeRow(Fs,len,y,fh,bayW,d,colR,opts){const nb=Math.max(1,Math.round(
  put(UNITB,"marbleS",mul(T,new THREE.Matrix4().compose(new THREE.Vector3(0,ent*.9,D+colR*.75),new THREE.Quaternion(),new THREE.Vector3(len+colR*2+.6,ent*.2,colR*1.5+.5))));
  return nb}
 const UNITB=new THREE.BoxGeometry(1,1,1).translate(0,0,0);
-const BALU=K.lathe([[.07,0],[.09,.08],[.06,.25],[.1,.55],[.06,.85],[.09,.95],[.08,1.05],[0,1.05]],8);
+const BALU=K.lathe([[.08,0],[.06,.25],[.1,.55],[.06,.85],[.09,1.05],[0,1.05]],6);
 /* frame helper: a facade frame inside building frame F, at (x,z) with the facade's outward normal along +z after rotation ry */
 const side=(F,x,z,ry)=>mul(F,M(x,0,z),new THREE.Matrix4().makeRotationY(ry));
 B.basilica=function(b){const [lo]=groundUnder(b,b.L,b.W);const y0=lo,F=frame(b.cx,b.cz,b.ang,y0),L=b.L,W=b.W,h=b.h,pod=1.4;
@@ -902,5 +907,82 @@ NOTREE.pantheon=1;
 if(!K.Z.buildings.some(b=>b.id==="pantheon"))K.Z.buildings.push({id:"pantheon",type:"pantheon",ko:"판테온 (만신전)",la:"Pantheon",cx:-560,cz:-759,ang:86.1,L:83,W:58,
  cert:{pos:"rec",size:"rec",look:"rec"},note:"하드리아누스가 서기 118~125년에 다시 지은 바로 그 건물. 안지름과 높이 43.3 m, 오쿨루스 8.2 m, 28개씩 5단 격자 천장, 화강암 기둥 16개, 프리즈의 아그리파 비문. 돔의 금도금 청동 기와는 기록(663년에 벗겨 감). 앞 광장 회랑은 추정"});
 
+/* =====================================================================================================
+   Baths of Caracalla (Thermae Antoninianae, opened AD 216: later than Hadrian, built here on purpose so the
+   city shows its great baths). Enclosure and bath block after the surviving plan: natatio, frigidarium,
+   tepidarium, the domed caldarium on the south west, two palaestrae, the side exedrae, the stadium seating
+   over the cisterns with the two libraries. Heights and roofs are reconstructions.
+   ===================================================================================================== */
+const THERMWIN=(()=>{const sh=new THREE.Shape();sh.moveTo(-1,0);sh.lineTo(1,0);sh.absarc(0,0,1,0,Math.PI,false);sh.lineTo(-1,0);const g=new THREE.ShapeGeometry(sh,16);return g})();
+/* a 'thermal' window: a half round opening split by two mullions, drawn on a wall face (frame z outward) */
+function thermWin(Fw,x,y,r){put(THERMWIN,"dark",mul(Fw,M(x,y,.06),SC(r,r,1)));for(const s of[-1,1])box(Fw,"brick",x+s*r/3,y,.1,.5,r*.95,.25)}
+B.thermae=function(b){const L=b.L,W=b.W;const F=frame(b.cx,b.cz,b.ang,0);
+ const y0=b.floor;levelRect(b.cx,b.cz,b.ang,L-30,W,y0-.1,14,false);const Y=y0;
+ const [lo]=groundUnder(b,L,W);box(F,"brick",0,Math.min(lo,Y-3)-1,0,L-60,Y-Math.min(lo,Y-3)+1,W);
+ /* garden over the whole precinct, gravel walks */
+ plane(F,"lawn",0,Y+.02,0,L-62,W-4,0);for(const z of[-95,95])plane(F,"path",0,Y+.04,z,L-70,6,0);for(const x of[-150,150])plane(F,"path",x,Y+.04,0,6,W-20,0);
+ /* --- enclosure: shops behind an arcade on the street front (north east), plain wall elsewhere --- */
+ const hu=L/2-38,hv=W/2-1;/* half sizes of the straight enclosure */
+ {const Fs=mul(F,M(0,0,-hv),RY(Math.PI));arcadeRow(Fs,2*hu,Y,8,5.4,1.6,.0001,{mat:"brick",mat2:"brick"});box(F,"brick",0,Y,-hv+4,2*hu,8.6,.8);box(F,"dark",0,Y,-hv+3.55,2*hu,6.4,.1);box(F,"brick",0,Y+8.6,-hv+1.9,2*hu,.6,5);box(F,"marbleS",0,Y+9.2,-hv-.1,2*hu,.5,.9)}
+ box(F,"brick",0,Y,hv,2*hu,10,1.6);for(const s of[-1,1])box(F,"brick",s*hu,Y,-hv/2-20,1.6,10,hv-40),box(F,"brick",s*hu,Y,hv/2+20,1.6,10,hv-40);
+ /* the side exedrae: half round halls bulging out at both ends, a colonnade across the opening */
+ for(const s of[-1,1]){const R=37;const g=new THREE.CylinderGeometry(R,R,16,28,1,true,s>0?0:Math.PI,Math.PI);g.translate(0,Y+8,0);put(g,"brick",mul(F,M(s*hu,0,0)));
+  const gi=flipIn(new THREE.CylinderGeometry(R-.8,R-.8,16,28,1,true,s>0?0:Math.PI,Math.PI),s>0?Math.PI/2:1.5*Math.PI);gi.translate(0,Y+8,0);put(gi,"plaster",mul(F,M(s*hu,0,0)));
+  for(let i=0;i<=10;i++)column(F,s*hu,Y,-R+1+i*(2*R-2)/10,10,"cor");box(F,"marbleS",s*hu,Y+10,0,1.2,1.2,2*R);
+  const r=new THREE.RingGeometry(0,R+.4,28,1,s>0?-Math.PI/2:Math.PI/2,Math.PI);r.rotateX(-Math.PI/2);put(r,"tile",mul(F,M(s*hu,Y+16,0)))}
+ /* --- the south west side: stadium seating over the cisterns, the two libraries --- */
+ for(let k=0;k<12;k++)box(F,"travertine",0,Y,hv-6-k*.7,150,.45*(k+1),.7);
+ for(const s of[-1,1]){hall(F,s*112,hv-16,38,24,Y,18,{mat:"brick",doors:[{s:"z-",o:0,w:5,h:7}],roof:"flat"});const Fa=mul(F,M(s*112,0,hv-28.2));for(let i=0;i<6;i++)column(Fa,-12.5+i*5,Y,-1.2,9,"cor")}
+ /* --- the bath block, 214 by 110 m, set toward the street side --- */
+ const BV=-22;const FB=mul(F,M(0,0,BV));const BY=Y+1.2;
+ box(FB,"travertine",0,Y,0,216,1.2,112);
+ /* frigidarium: 58 by 24 m, three cross vaults on eight granite columns, about 38 m high */
+ {const fh=34;K.room(FB,"brick",0,0,58,25,BY,fh,2.4,[{s:"z-",o:0,w:10,h:12},{s:"z+",o:0,w:8,h:10},{s:"x-",o:0,w:6,h:9},{s:"x+",o:0,w:6,h:9}],0);
+  for(const s of[-1,1]){const Fw=mul(FB,M(0,0,s*12.5),RY(s>0?0:Math.PI));for(const x of[-17.7,0,17.7])thermWin(Fw,x,BY+fh-8.87,8);for(const x of[-17.7,0,17.7])thermWin(mul(Fw,M(0,0,-2.45),RY(Math.PI)),x,BY+fh-8.87,8)}
+  const spr=fh-8.87;/* the vault springs here: three cross bays, 17.7 m each, over the 20.2 m wide hall */
+  for(const s of[-1,1])for(const x of[-8.87,8.87]){column(FB,x,BY,s*8.6,18,"cor");box(FB,"marbleS",x,BY+18,s*8.9,2.6,1.3,2.4);box(FB,"stucco",x,BY+19.3,s*9.4,2,spr-19.3,1.4)}
+  /* wall linings: marble dado, stucco above, leaving the doors open */
+  for(const s of[-1,1]){for(const [a0,a1] of[[-26.6,-5.3],[5.3,26.6]]){box(FB,"giallo",(a0+a1)/2,BY,s*10.03,a1-a0,5,.12);box(FB,"stucco",(a0+a1)/2,BY+5,s*10.03,a1-a0,spr-5,.12)}
+   box(FB,"stucco",0,BY+12.5,s*10.03,10.6,spr-12.5,.12);
+   for(const [a0,a1] of[[-10.1,-3.2],[3.2,10.1]]){box(FB,"giallo",s*26.53,BY,(a0+a1)/2,.12,5,a1-a0);box(FB,"stucco",s*26.53,BY+5,(a0+a1)/2,.12,spr-5,a1-a0)}
+   box(FB,"stucco",s*26.53,BY+9.5,0,.12,spr-9.5,6.4)}
+  plane(FB,"sectile",0,BY+.03,0,53,20,3);
+  /* the three bays vaulted as coffered barrels across the hall, so each side wall keeps its half round lunette window; the tiled roof over them */
+  for(const x of[-17.7,0,17.7]){const g=flipIn(new THREE.CylinderGeometry(8.87,8.87,20.4,20,1,true,Math.PI/2,Math.PI),Math.PI);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*9,uv.getY(i)*7);put(g,"coffers",mul(FB,M(x,BY+spr,0)),true)}
+  K.gable(FB,"tile",0,BY+fh,0,60,27,6,"brick");
+  /* tepidarium and the natatio */
+  hall(FB,0,19,22,13,BY,20,{mat:"brick",doors:[{s:"z-",o:0,w:6,h:8},{s:"z+",o:0,w:6,h:8}],roof:"flat"});
+  basin(FB,0,-30,54,22,BY,1.4);
+  /* the natatio screen: a three storey facade of columns and niches toward the court (recorded fragments) */
+  box(FB,"brick",0,BY,-42.5,58,22,1.6);for(let st=0;st<3;st++)for(let i=0;i<11;i++){const x=-25+i*5;column(FB,x,BY+st*7.2,-41,6.2,"cor");if(i<10)put(FIG.stand,"marbleS",mul(FB,M(x+2.5,BY+st*7.2+.6,-41.5),SC(1.3,1.3,1.3)))}
+  for(let st=1;st<=3;st++)box(FB,"marbleS",0,BY+st*7.2-.9,-41,56,.9,1.4)}
+ /* caldarium: the great domed rotunda, 35 m across inside, two storeys of big arched windows, projecting south west */
+ {const cz=26+21,R=17.5,Ro=21,h=30;const Fc=mul(FB,M(0,0,cz));
+  const n=16;for(let i=0;i<n;i++){const a=i*TAU/n;const a0=a+.07,a1=a+TAU/n-.07;const pier=new THREE.CylinderGeometry(Ro,Ro,h,4,1,true,a-.07,.14);pier.translate(0,BY+h/2,0);put(pier,"brick",Fc);
+   if(Math.cos(a+TAU/n/2)<-.6)continue;/* the side joining the tepidarium */
+   /* window bays: sill wall, two tiers of arched windows (glazed: the glass is dark from outside) */
+   band(Fc,"brick",Ro,BY,6,a0,a1,false,4);band(Fc,"dark",Ro-.3,BY+6,9,a0,a1,false,4);band(Fc,"brick",Ro,BY+15,3,a0,a1,false,4);band(Fc,"dark",Ro-.3,BY+18,8,a0,a1,false,4);band(Fc,"brick",Ro,BY+26,4,a0,a1,false,4)}
+  band(Fc,"marbleS",R,BY,h,0,TAU,true,64);
+  const d=new THREE.SphereGeometry(Ro+.4,48,12,0,TAU,0,Math.PI/2);d.scale(1,.62,1);put(d,"tile",mul(Fc,M(0,BY+h,0)));
+  const di=flipIn(new THREE.SphereGeometry(R,48,12,0,TAU,0,Math.PI/2),0);di.scale(1,.7,1);{const uv=di.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*32,uv.getY(i)*9)}put(di,"coffers",mul(Fc,M(0,BY+h,0)),true);
+  {const g=new THREE.CircleGeometry(R,48);g.rotateX(-Math.PI/2);put(g,"sectile",mul(Fc,M(0,BY+.03,0)))}
+  /* the hot pools in the window bays */
+  for(let i=0;i<6;i++){const a=(i-2.5)*TAU/16;const p=AX(a).multiplyScalar(R-3);basin(Fc,p.x,p.z,4,4,BY,1)}}
+ /* rooms round the caldarium: the sudatoria and the heated halls, stepped back */
+ for(const s of[-1,1]){hall(FB,s*36,34,26,22,BY,24,{mat:"brick",roof:"flat",doors:[{s:s>0?"x-":"x+",o:0,w:4,h:6}]});hall(FB,s*58,30,18,30,BY,20,{mat:"brick",roof:"flat"})}
+ /* the changing rooms between the frigidarium and the palaestrae */
+ for(const s of[-1,1])hall(FB,s*35,-18,12,50,BY,20,{mat:"brick",roof:"flat",doors:[{s:"x-",o:0,w:4,h:6},{s:"x+",o:0,w:4,h:6}]});
+ /* the two palaestrae: courts with colonnades on three sides, a big half round exedra on the outer side */
+ for(const s of[-1,1]){const cx=s*70;peristyle(FB,cx,-14,54,52,BY,9,"cor",6,{court:"path",wallMat:"brick",doors:[{s:s>0?"x-":"x+",o:0,w:5,h:6}]});
+  hall(FB,s*102,-14,10,52,BY,22,{mat:"brick",roof:"flat"});
+  const g=new THREE.CylinderGeometry(10,10,16,16,1,true,s>0?Math.PI/2:-Math.PI/2,Math.PI);g.translate(0,BY+8,0);put(g,"brick",mul(FB,M(cx,0,-40-6)))}
+ /* the end halls of the block */
+ for(const s of[-1,1])hall(FB,s*86,30,32,30,BY,26,{mat:"brick",roof:"flat"});
+ b._busy=true};
+NOTREE.thermae=1;
+if(!K.Z.buildings.some(b=>b.id==="thermae_antoninianae"))K.Z.buildings.push({id:"thermae_antoninianae",type:"thermae",ko:"카라칼라 목욕장 (안토니누스 목욕장)",la:"Thermae Antoninianae",cx:732,cz:1430,ang:44.6,L:426,W:280,floor:24.5,
+ cert:{pos:"rec",size:"rec",look:"est"},note:"서기 212~216년 카라칼라 황제가 지은 대목욕장. 하드리아누스 시대(130년)에는 아직 없던 건물이지만 도시의 큰 목욕장을 보여 주려고 함께 지음. 평면(나타티오, 프리기다리움, 테피다리움, 원형 칼다리움, 두 팔라이스트라, 옆 엑세드라, 도서관)은 기록, 높이와 지붕은 추정"});
+
+for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
 })();
