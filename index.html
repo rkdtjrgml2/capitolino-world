@@ -473,7 +473,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script src="vendor/GLTFLoader.js"></script><script src="vendor/SkeletonUtils.js"></script><script src="vendor/meshopt_decoder.js"></script>
 <script>/* the real scale Rome map replaces the old hand made map; /classic or ?classic=1 keeps the old one */
 window.ROME_EMBED=!/\/classic/.test(location.pathname)&&new URLSearchParams(location.search).get("classic")!=="1";</script>
-<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261129e"></script><script src="real/real.js?v=20261129e"></script><script src="real/solid.js?v=20261129b"></script>
+<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261129e"></script><script src="real/real.js?v=20261129f"></script><script src="real/solid.js?v=20261129b"></script>
 <script>
 (function(){
 "use strict";
@@ -553,7 +553,7 @@ try{
 const $=id=>document.getElementById(id);
 /* real scale Rome: ground, buildings and collision come from real/real.js; data loaded before the world is built */
 const ROME_DATA=(()=>{if(!window.ROME_EMBED||!window.RomeMap)return null;try{const get=u=>{const x=new XMLHttpRequest();x.open("GET",u,false);x.send();if(x.status!==200&&x.status!==0)throw new Error(u+" "+x.status);return JSON.parse(x.responseText)};
- return {terrain:get("real/terrain.json?v=20261129b"),zone:get("real/zone1.json?v=20261129b")}}catch(e){console.warn("[rome] data",e);return null}})();
+ return {terrain:get("real/terrain.json?v=20261129b"),zone:get("real/zone1.json?v=20261129f")}}catch(e){console.warn("[rome] data",e);return null}})();
 const ROME=!!ROME_DATA;window.__romeOn=ROME;let RM=null;
 /* start: on the Capitoline platform above the Forum, the whole valley to the Colosseum ahead */
 const ROME_SPAWN=[128,-66],ROME_FORUM=[165,-50],ROME_START={x:118,z:-70,yaw:-1.94};
