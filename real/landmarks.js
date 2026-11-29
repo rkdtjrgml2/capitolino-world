@@ -596,6 +596,8 @@ B.circus=function(b){const L=b.L,W=b.W,aw=b.arenaW,F0ang=b.ang;
 MAT.lawn=new THREE.MeshStandardMaterial({color:0x6d8448,roughness:1});
 MAT.hedge=new THREE.MeshStandardMaterial({color:0x3f5a2e,roughness:1});
 MAT.path=new THREE.MeshStandardMaterial({color:0xcbb89a,roughness:1});
+/* turn an open surface inside out about the direction am (cylinder angle): mirror it, keep it in place, normals inward */
+function flipIn(g,am){g.rotateY(-am);g.scale(-1,1,1);g.rotateY(am);const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));return g}
 const RY=a=>new THREE.Matrix4().makeRotationY(a);
 const SC=(x,y,z)=>new THREE.Matrix4().makeScale(x,y,z);
 /* level the ground under a rotated rectangle to y, blending back to the hill over `blend` metres
@@ -639,7 +641,7 @@ function hall(F,cx,cz,L,W,y,h,o){o=o||{};const t=o.t||1.6,mat=o.mat||"plaster";
  if(o.statues){const n=o.statues;for(let i=0;i<n;i++)for(const s of[-1,1]){const p=-L/2+(i+.5)*L/n;put(FIG.stand,"marbleS",mul(F,M(cx+p,y+1.6,cz+s*(W/2-t-.4)),RY(s>0?Math.PI:0),SC(1.6,1.6,1.6)));box(F,"marble",cx+p,y,cz+s*(W/2-t-.6),1.4,1.6,1.2)}}}
 /* an apse: half cylinder wall with a half dome, opening toward -x of the frame Fa */
 function apse(Fa,R,y,h,mat){const g=new THREE.CylinderGeometry(R,R,h,24,1,true,0,Math.PI);g.translate(0,h/2,0);put(g,mat||"plaster",mul(Fa,M(0,y,0)));
- const gi=new THREE.CylinderGeometry(R-1.4,R-1.4,h,24,1,true,0,Math.PI);gi.scale(-1,1,1);gi.rotateY(Math.PI);gi.translate(0,h/2,0);put(gi,"fresco",mul(Fa,M(0,y,0)));
+ const gi=new THREE.CylinderGeometry(R-1.4,R-1.4,h,24,1,true,0,Math.PI);flipIn(gi,Math.PI/2);gi.translate(0,h/2,0);put(gi,"fresco",mul(Fa,M(0,y,0)));
  const d=new THREE.SphereGeometry(R,24,8,Math.PI/2,Math.PI,0,Math.PI/2);put(d,"tile",mul(Fa,M(0,y+h,0)))}
 /* water basin: rim and water plane */
 function basin(F,cx,cz,L,W,y,deep){for(const s of[-1,1]){box(F,"marbleS",cx,y,cz+s*W/2,L+.8,.5,.4);box(F,"marbleS",cx+s*L/2,y,cz,.4,.5,W)}
@@ -719,7 +721,7 @@ B.augustana=function(b){const L=b.L,W=b.W,yU=b.floor,yL=b.lower;const F=frame(b.
   const hE=cX0-R-1.5,hS=lX+20;box(F,"brick",(hS+hE)/2,Math.min(lo2,yE)-1,0,hE-hS,yE-Math.min(lo2,yE)+1,W);hall(F,(hS+hE)/2,0,hE-hS,W,yE,yL+12-yE,{roof:"flat"});
   const n=13;for(let i=0;i<=n;i++){const a=Math.PI/2+i*Math.PI/n;const px=cX0+Math.cos(a)*R,pz=Math.sin(a)*R;if(px>eX)continue;
    column(F,px,yE,pz,9,"cor");column(F,px,yE+10.2,pz,7.5,"ion")}
-  const ring=(r,y,h,mat)=>{const g=new THREE.CylinderGeometry(r,r,h,32,1,true,Math.PI,Math.PI);g.translate(0,h/2,0);put(g,mat,mul(F,M(cX0,y,0)));const gi=g.clone();gi.scale(1,1,-1);put(gi,mat==="plaster"?"fresco":mat,mul(F,M(cX0,y,0)))};
+  const ring=(r,y,h,mat)=>{const g=new THREE.CylinderGeometry(r,r,h,32,1,true,Math.PI,Math.PI);g.translate(0,h/2,0);put(g,mat,mul(F,M(cX0,y,0)));const gi=flipIn(g.clone(),1.5*Math.PI);put(gi,mat==="plaster"?"fresco":mat,mul(F,M(cX0,y,0)))};
   ring(R+4,yE,19,"plaster");ring(R-.2,yE+9,1.2,"marbleS");ring(R-.2,yE+17.7,1.1,"marbleS");
   const g=new THREE.RingGeometry(R-1,R+4.4,32,1,Math.PI/2,Math.PI);g.rotateX(-Math.PI/2);put(g,"tile",mul(F,M(cX0,yE+19,0)));
   const fl=new THREE.CircleGeometry(R+4,32,Math.PI/2,Math.PI);fl.rotateX(-Math.PI/2);put(fl,"sectile",mul(F,M(cX0,yE+.05,0)));
@@ -759,7 +761,7 @@ B.hippodromus=function(b){const L=b.L,W=b.W,y0=b.floor;const F=frame(b.cx,b.cz,b
  for(const k of[-1,1]){const fc=new THREE.CylinderGeometry(4.5,4.5,.6,18,1,true,0,Math.PI);fc.translate(0,.3,0);put(fc,"marbleS",mul(F,M(-6+k*5,y0,0),RY(k>0?0:Math.PI)))}
  box(F,"marbleS",-6,y0,0,8,.6,.6);
  /* the imperial box: a two storey exedra in the middle of the east side */
- {const ez=-(W/2-1),R=9;const g=new THREE.CylinderGeometry(R,R,top-y0+2,20,1,true,Math.PI/2,Math.PI);g.translate(0,(top-y0+2)/2,0);put(g,"plaster",mul(F,M(0,y0,ez)));const gi=g.clone();gi.scale(-1,1,1);put(gi,"fresco",mul(F,M(0,y0,ez)));
+ {const ez=-(W/2-1),R=9;const g=new THREE.CylinderGeometry(R,R,top-y0+2,20,1,true,Math.PI/2,Math.PI);g.translate(0,(top-y0+2)/2,0);put(g,"plaster",mul(F,M(0,y0,ez)));const gi=flipIn(g.clone(),Math.PI);put(gi,"fresco",mul(F,M(0,y0,ez)));
   for(let i=0;i<=6;i++){const a=Math.PI+i*Math.PI/6;column(F,Math.cos(a)*R*.85,y0+fh+1.2,ez-Math.sin(a)*R*.85,6,"cor")}
   box(F,"marble",0,y0,ez+R*.4,2*R,fh+1.2,R*.9);const d2=new THREE.SphereGeometry(R,20,6,Math.PI,Math.PI,0,Math.PI/2);d2.scale(1,.45,1);put(d2,"tile",mul(F,M(0,top+2,ez)))}
  b._busy=true};
@@ -794,6 +796,111 @@ for(const e of[
  {id:"hippodromus",type:"hippodromus",ko:"팔라티노 경기장 (히포드로무스)",la:"Hippodromus Palatii",cx:327,cz:477,ang:131.4,L:164,W:64,floor:40,top:48.5,cert:{pos:"rec",size:"rec",look:"est"},note:"궁전에 딸린 160 x 48 m의 정원 경기장. 2층 회랑, 동쪽 가운데 황제석, 양 끝 분수. 정원 배치는 추정"},
  {id:"dom_tiberiana",type:"tiberiana",ko:"도무스 티베리아나 (옛 황궁)",la:"Domus Tiberiana",cx:226,cz:151,ang:130.4,L:190,W:110,floor:51.5,cert:{pos:"rec",size:"rec",look:"est"},note:"티베리우스가 짓고 도미티아누스와 하드리아누스가 포룸 쪽으로 아치 기단을 덧댄 옛 궁전. 정원 연못은 발굴 기록, 건물 배치는 추정"}
 ])if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(e);
+
+/* =====================================================================================================
+   The Pantheon, rebuilt under Hadrian (about AD 118 to 125): the building of this very moment.
+   Rotunda 43.3 m across inside and 43.3 m to the top of the dome, oculus 8.2 m; porch of sixteen
+   granite columns (shafts 11.8 m), Agrippa's inscription kept on the frieze. Dome tiles of gilded
+   bronze (taken away in 663). Measurements recorded; the forecourt porticoes are a guess.
+   ===================================================================================================== */
+const COFFER=(()=>{const S=256;return surface(S,[1,1],(xc,xh,S_,R)=>{
+  xc.fillStyle="#e9e2d2";xc.fillRect(0,0,S,S);xh.fillStyle="#d0d0d0";xh.fillRect(0,0,S,S);
+  /* four stepped frames sinking into the coffer, a gilt bronze rosette in the middle */
+  const steps=[[14,"#e2dac8",170],[34,"#d6cdb8",130],[52,"#cbc1aa",95],[70,"#c2b79e",60]];
+  for(const [m,c,h] of steps){xc.fillStyle=c;xc.fillRect(m,m*0.9,S-2*m,S-2*m*0.9-6);xh.fillStyle=`rgb(${h},${h},${h})`;xh.fillRect(m,m*0.9,S-2*m,S-2*m*0.9-6)}
+  const g=xc.createRadialGradient(S/2,S/2,2,S/2,S/2,22);g.addColorStop(0,"#f6dc8a");g.addColorStop(1,"#a8812e");xc.fillStyle=g;xc.beginPath();xc.arc(S/2,S/2,20,0,TAU);xc.fill();
+  xh.fillStyle="#8a8a8a";xh.beginPath();xh.arc(S/2,S/2,20,0,TAU);xh.fill();speck(xc,S,R,900,.05,"255,255,255","90,80,60",2)},1.2,41)})();
+MAT.coffers=new THREE.MeshStandardMaterial({map:COFFER.map,normalMap:COFFER.nmap,normalScale:new THREE.Vector2(1.2,1.2),roughness:.75,side:THREE.FrontSide});
+MAT.giltDome=new THREE.MeshStandardMaterial({color:0xc9a55a,roughness:.38,metalness:.75,envMapIntensity:.6});
+MAT.porphyry=new THREE.MeshStandardMaterial({color:0x6e2c2e,roughness:.35});
+MAT.granite2=new THREE.MeshStandardMaterial({color:0x8a8885,roughness:.45});
+MAT.stucco=new THREE.MeshStandardMaterial({color:0xe6dfd0,roughness:.85});
+MAT.giallo=new THREE.MeshStandardMaterial({color:0xd8b66a,roughness:.35});
+/* a ring band (inner or outer face) of a cylinder between two angles */
+function band(F,mat,r,y,h,a0,a1,inner,seg){const g=new THREE.CylinderGeometry(r,r,h,seg||Math.max(4,Math.round((a1-a0)/TAU*96)),1,true,a0,a1-a0);g.translate(0,y+h/2,0);if(inner)flipIn(g,(a0+a1)/2);put(g,mat,F)}
+/* cylinder angle a (three.js: x = r sin a, z = r cos a); the entrance axis is -x of the building frame */
+const AX=a=>new THREE.Vector3(Math.sin(a),0,Math.cos(a));
+B.pantheon=function(b){const L=b.L,W=b.W;const F0=frame(b.cx,b.cz,b.ang,0);
+ /* ground: the Hadrianic paving lay about 1.3 m below the porch floor */
+ const yG=Math.min(heightAt(b.cx,b.cz),b.ground||99);levelRect(b.cx,b.cz,b.ang,L+90,W+30,yG,8,false);
+ const Y=yG+1.3;const uR=L/2-28;/* rotunda centre on the axis */
+ const FR=mul(F0,M(uR,0,0));const Ri=21.65,Ro=28,eA=-Math.PI/2;/* angle of the entrance (toward -x) */
+ /* the floor: one drum of masonry under the rotunda, the porch platform */
+ {const g=new THREE.CylinderGeometry(Ro+.6,Ro+.6,1.3+3,48);g.translate(0,yG-3+(1.3+3)/2,0);put(g,"travertine",FR)}
+ {const g=new THREE.CircleGeometry(Ri,64);g.rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*Ri*2/4.4,uv.getY(i)*Ri*2/4.4);put(g,"sectile",mul(FR,M(0,Y+.02,0)),true)}
+ /* --- inside: eight recesses on the axes (entrance, apse opposite, three each side), columns of giallo antico --- */
+ const rw=.205;/* half width of a recess in radians (8.9 m) */
+ for(let k=0;k<8;k++){const a=eA+k*Math.PI/4;const a0=a+rw,a1=a+Math.PI/4-rw;
+  /* wall piers between the recesses, faced with marble, an aedicula on each */
+  band(FR,"marbleS",Ri,Y,12.4,a0,a1,true);band(FR,"plaster",Ro,Y,1,a0,a1,false);
+  const am=(a0+a1)/2,p=AX(am).multiplyScalar(Ri-.9);box(FR,"marble",p.x,Y,p.z,1.6,1.4,1.6);
+  for(const s of[-1,1]){const q=AX(am+s*.06).multiplyScalar(Ri-1.2);column(FR,q.x,Y+1.4,q.z,4.6,"cor")}
+  {const q=AX(am).multiplyScalar(Ri-1.2);const Fa=mul(FR,M(q.x,0,q.z),RY(am+Math.PI));box(Fa,"marbleS",0,Y+6,0,3.4,.5,.9);box(Fa,"marbleS",0,Y+6.5,0,2.4,.4,.7);box(Fa,"porphyry",0,Y+1.4,-.4,1.8,4.2,.1)}
+  /* the recess */
+  const c=AX(a);if(k===0){/* entrance passage, the bronze doors stand open */
+   continue}
+  const semi=k===2||k===6||k===4;const dep=k===4?5.4:4.6;
+  if(semi){const g=new THREE.CylinderGeometry(4.45,4.45,12.4,20,1,true,a-Math.PI/2,Math.PI);flipIn(g,a);g.translate(0,Y+6.2,0);put(g,k===4?"marbleS":"fresco",mul(FR,M(c.x*Ri,0,c.z*Ri)));const t=new THREE.CircleGeometry(4.45,20,0,Math.PI);t.rotateX(Math.PI/2);t.rotateY(a);put(t,"coffer",mul(FR,M(c.x*Ri,Y+12.4,c.z*Ri)))}
+  else{const Fr=mul(FR,M(c.x*(Ri+dep/2),0,c.z*(Ri+dep/2)),RY(a));box(Fr,"marbleS",0,Y,dep/2,8.9,12.4,.3);for(const s of[-1,1])box(Fr,"marbleS",s*4.45,Y,0,.3,12.4,dep);box(Fr,"marbleS",0,Y+12.4,0,8.9,.6,dep)}
+  if(k!==4)for(const s of[-1,1]){const q=AX(a).multiplyScalar(Ri+.2).add(AX(a+Math.PI/2).multiplyScalar(s*2.3));column(FR,q.x,Y,q.z,10.6,"cor")}
+  /* statue of a god in each recess */
+  {const q=AX(a).multiplyScalar(Ri+dep-1.4);put(FIG.stand,k===4?"bronze":"marbleS",mul(FR,M(q.x,Y+1.2,q.z),RY(a+Math.PI/2),SC(2.2,2.2,2.2)));box(FR,"marble",q.x,Y,q.z,2,1.2,2)}}
+ /* entablature ring, the attic with its porphyry panels and pilasters, cornice at the springing */
+ band(FR,"marbleS",Ri,Y+12.4,1.8,0,TAU,true,96);band(FR,"marble",Ri-.25,Y+14.2,.6,0,TAU,true,96);
+ band(FR,"plaster",Ri,Y+14.8,6.85,0,TAU,true,96);
+ for(let k=0;k<16;k++){const a=k*TAU/16+TAU/32;const q=AX(a).multiplyScalar(Ri-.06);const Fa=mul(FR,M(q.x,0,q.z),RY(a+Math.PI));box(Fa,"porphyry",0,Y+16.2,0,3.4,3.6,.08);
+  for(const s of[-1,1])box(Fa,"giallo",s*2.4,Y+14.9,0,.5,6.5,.1)}
+ band(FR,"marble",Ri-.3,Y+Ri-.5,.6,0,TAU,true,96);
+ /* --- the dome: five rings of 28 coffers, a smooth zone, the oculus --- */
+ {const t0=Math.asin(4.1/Ri),tC=Math.PI/2-.95;/* polar angles: oculus rim and top of the coffers */
+  const g=new THREE.SphereGeometry(Ri,112,30,0,TAU,tC,Math.PI/2-tC);const uv=g.attributes.uv;const pos=g.attributes.position;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*28,uv.getY(i)*5);
+  flipIn(g,0);put(g,"coffers",mul(FR,M(0,Y+Ri,0)),true);
+  const g2=new THREE.SphereGeometry(Ri,96,10,0,TAU,t0,tC-t0);flipIn(g2,0);put(g2,"stucco",mul(FR,M(0,Y+Ri,0)));
+  /* outside: the gilded bronze dome above the step rings, the oculus rim in bronze */
+  const Rd=Ri+1.6;const g3=new THREE.SphereGeometry(Rd,96,16,0,TAU,Math.asin(4.6/Rd),Math.PI/2-.45-Math.asin(4.6/Rd));put(g3,"giltDome",mul(FR,M(0,Y+Ri,0)));
+  const rim=new THREE.TorusGeometry(4.5,.5,8,40);rim.rotateX(Math.PI/2);put(rim,"bronze",mul(FR,M(0,Y+Ri+Math.sqrt(Rd*Rd-4.5*4.5)-.2,0)))}
+ /* --- outside of the drum: three storeys marked by cornices, then the seven step rings --- */
+ {const gap=.24;/* the porch block covers the drum around the entrance */
+  band(FR,"plaster",Ro,Y-1.3,30.5,eA+gap,eA+TAU-gap,false);
+  for(const [yy,hh] of[[Y+10.2,1],[Y+21.6,.9],[Y+29.2,1.2]])band(FR,"marbleS",Ro+.35,yy,hh,eA+gap,eA+TAU-gap,false);
+  /* the drum's flat top from the outer wall in to the dome, under the step rings */
+  const top=new THREE.RingGeometry(Ri+1.2,Ro+.4,64,1);top.rotateX(-Math.PI/2);put(top,"tile",mul(FR,M(0,Y+29.2,0)));
+  for(let k=0;k<6;k++){const r=Ro-1-k*.85;const yy=Y+29.2+k*1.05;band(FR,"plaster",r,yy,1.05,0,TAU,false,64);const t=new THREE.RingGeometry(k===5?18.4:r-.85,r,64,1);t.rotateX(-Math.PI/2);put(t,"plaster",mul(FR,M(0,yy+1.05,0)))}}
+ /* --- the intermediate block and the porch --- */
+ const bx0=uR-Ro-3.6,bx1=uR-Ri+.2;/* block from in front of the drum to the inner face of the rotunda */
+ const pD=15.6,px1=bx0,px0=px1-pD;/* porch depth (front columns to the block) */
+ const hw=17.2;/* half width of the block and porch */
+ /* the block: two masses either side of the passage, the lintel over the 7.5 m door, its own pediment higher up */
+ for(const s of[-1,1])box(F0,"marble",(bx0+bx1)/2,Y,s*(3.75+(hw-3.75)/2),bx1-bx0,30,hw-3.75);
+ box(F0,"marble",(bx0+bx1)/2,Y+12.2,0,bx1-bx0,30-12.2,7.5);
+ box(F0,"marbleS",bx0-.3,Y+30,0,.8,1.4,2*hw+.6);K.gable(F0,"tile",(bx0+bx1)/2,Y+31.4,0,bx1-bx0+.6,2*hw+1,4.4,"marble");
+ /* the bronze doors, standing open against the jambs, and the bronze grille over them */
+ for(const s of[-1,1])box(F0,"bronze",bx0+1.9,Y,s*3.5,3.6,12,.25);box(F0,"bronze",bx0+.15,Y+12.2,0,.15,2.2,7.2);
+ /* the porch floor */
+ box(F0,"marble",(px0+px1)/2-.5,yG-.2,0,pD+1,1.5,2*hw);plane(F0,"sectile",(px0+px1)/2,Y+.02,0,pD,2*hw-.6,2.4);
+ for(let k=0;k<5;k++)box(F0,"marble",px0-1-.4*k-.2,yG-.2,0,.4,1.5-.3*(k+1)+.2,2*hw+4);
+ /* sixteen columns: eight across the front in grey granite, two rows of four behind making three aisles */
+ const zs=[];for(let i=0;i<8;i++)zs.push(-hw+1.6+i*(2*hw-3.2)/7);
+ for(const z of zs)column(F0,px0+1.4,Y,z,14.15,"cor");
+ for(const r of[1,2])for(const i of[0,2,5,7])column(F0,px0+1.4+r*4.6,Y,zs[i],14.15,"cor");
+ /* the side aisles end in apses for the statues of Augustus and Agrippa (recorded by Dio) */
+ for(const s of[-1,1]){const z=s*(zs[6]+zs[7])/2;put(FIG.stand,"bronze",mul(F0,M(px1-1.2,Y+1.4,z),RY(-Math.PI/2),SC(2,2,2)));box(F0,"marble",px1-1.2,Y,z,2,1.4,2);
+  const g=new THREE.CylinderGeometry(2.4,2.4,9,14,1,true,0,Math.PI);flipIn(g,Math.PI/2);g.translate(0,Y+4.5,0);put(g,"marbleS",mul(F0,M(px1,0,z)))}
+ /* entablature, frieze with the inscription, the pediment with the bronze wreath and eagle (fixing holes survive) */
+ const eY=Y+14.15;box(F0,"marbleS",(px0+px1)/2+.7,eY,0,pD+1.4,1.4,2*hw+.4);box(F0,"marble",(px0+px1)/2+.7,eY+1.4,0,pD+1.4,1.25,2*hw+.4);
+ box(F0,"marbleS",(px0+px1)/2+.7,eY+2.65,0,pD+2.2,.9,2*hw+1.2);
+ {MAT.inscr_pantheon=inscriptionMat(["M·AGRIPPA·L·F·COS·TERTIVM·FECIT"],30,1.1);const g=new THREE.PlaneGeometry(26,1);put(g,"inscr_pantheon",mul(F0,M(px0+.68,eY+1.95,0),RY(-Math.PI/2)),true)}
+ const pR=7.3;K.gable(F0,"tile",(px0+px1)/2+.7,eY+3.55,0,pD+2.4,2*hw+1.4,pR,"marble");
+ {const w=new THREE.TorusGeometry(2.1,.28,8,28);put(w,"bronze",mul(F0,M(px0-.05,eY+3.55+pR*.42,0),RY(Math.PI/2)));put(FIG.stand,"bronze",mul(F0,M(px0-.1,eY+3.7,0),RY(-Math.PI/2),SC(1.1,.9,.6)))}
+ /* --- forecourt: a paved square with porticoes either side (the Hadrianic square, layout guessed) --- */
+ const fL=90,fx=px0-6-fL/2;plane(F0,"travertine",fx,yG+.03,0,fL,62,0);
+ for(const s of[-1,1]){const z=s*31;for(let i=0;i<=18;i++)column(F0,fx-fL/2+i*fL/18,yG,z-s*0,7.5,"cor");box(F0,"marbleS",fx,yG+7.5,z,fL+1,1,1);
+  box(F0,"plaster",fx,yG,s*37,fL,9.6,.8);slope(mul(F0,M(fx,0,0)),fL,z,yG+8.5,s*37,yG+9.6+.6,false,true)}
+ b._busy=true};
+NOTREE.pantheon=1;
+if(!K.Z.buildings.some(b=>b.id==="pantheon"))K.Z.buildings.push({id:"pantheon",type:"pantheon",ko:"판테온 (만신전)",la:"Pantheon",cx:-560,cz:-759,ang:86.1,L:83,W:58,
+ cert:{pos:"rec",size:"rec",look:"rec"},note:"하드리아누스가 서기 118~125년에 다시 지은 바로 그 건물. 안지름과 높이 43.3 m, 오쿨루스 8.2 m, 28개씩 5단 격자 천장, 화강암 기둥 16개, 프리즈의 아그리파 비문. 돔의 금도금 청동 기와는 기록(663년에 벗겨 감). 앞 광장 회랑은 추정"});
 
 return {trees,tick}};
 })();
