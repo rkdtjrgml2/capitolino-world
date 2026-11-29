@@ -539,6 +539,10 @@ try{
   const w=localStorage.getItem("cap3d.who");if(["human","crow","hare","deer","boar","wolf","bear","fish"].includes(w))who=w;}catch(e){}
 const $=id=>document.getElementById(id);
 const isTouch=matchMedia("(pointer: coarse)").matches||("ontouchstart" in window);
+/* a browser drawing WebGL with the CPU (graphics acceleration off) gets the light path: no antialias here,
+   low quality below and shorter view distance and tiles in perf.js */
+const SOFTGL=(()=>{try{const c=document.createElement("canvas"),g=c.getContext("webgl");if(!g)return false;const d=g.getExtension("WEBGL_debug_renderer_info");
+ const n=d?String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)):"";const l=g.getExtension("WEBGL_lose_context");l&&l.loseContext();return /swiftshader|basic render|llvmpipe|softpipe|software/i.test(n)}catch(e){return false}})();
 
 /* ============ signs (links) ============ */
 /* Sign sets can differ per server later (key by server.id). For now one set with per language text. */
@@ -608,7 +612,7 @@ const RIDGE=[-128,-50,-136,150,20,22];
 const RIVER=[[-20,-340],[-30,-260],[-48,-200],[-72,-150],[-100,-112],[-112,-82],[-102,-56],[-78,-36],[-56,-12],[-44,14],[-42,40],[-50,72],[-56,108],[-66,150],[-86,200],[-112,262],[-130,330]];
 const ISLE=[-43,27];
 const MSIZE=660,MCX=-25,MCZ=-5;
-const SIZE=MSIZE*G,CX=MCX*G,CZ=MCZ*G,SEG=isTouch?220:270;
+const SIZE=MSIZE*G,CX=MCX*G,CZ=MCZ*G,SEG=SOFTGL?190:isTouch?220:270;
 const LABELS=[["cap",0,0],["pal",42,42],["ave",8,102],["cae",105,72],["esq",125,-20],["vim",88,-52],["qui",48,-58],["pin",45,-165],["jan",-132,50],["vat",-172,-105],["tib",-80,-60],["cmp",-45,-90],["for",20,22]].map(([k,x,z])=>[k,x*G,z*G]);
 
 function fract(x){return x-Math.floor(x)}
@@ -643,7 +647,7 @@ function heightAt(X,Z){
 const ORE={iron:new THREE.Color(0x8a3f24),silver:new THREE.Color(0xd9e2ea),gold:new THREE.Color(0xf4c430),stone:new THREE.Color(0xf2ead6)};
 /* ============ three setup ============ */
 const stage=$("stage");
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+const renderer=new THREE.WebGLRenderer({antialias:!SOFTGL,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouch?1.5:1.75));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -2507,4 +2511,4 @@ window.__ui2={toggleBuild,renderStore,PLOTS,BLD:()=>BLD,ICON_OK:()=>ICON_OK};
 
 })();
 </script>
-<script src="collide.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js"></script>
+<script src="collide.js"></script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js"></script>
