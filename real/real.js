@@ -495,10 +495,34 @@ B.meta=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,0,y0),r=
  const lathe=(pts,mat,seg)=>{const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg||48);put(g,mat,F)};
  lathe([[r-.6,.3],[r-.6,.8],[r,.8],[r,-.5]],"marbleS",64);
  {const g=new THREE.CircleGeometry(r-.6,48);g.rotateX(-Math.PI/2);M4.makeTranslation(0,.3,0);put(g,"travertine",new THREE.Matrix4().multiplyMatrices(F,M4))}
- lathe([[4.5,.3],[4.5,1.4],[4.2,2.2],[2.6,b.h*.5],[1.2,b.h-1.2],[.5,b.h-1],[.35,b.h-.4],[0,b.h]],"brick",32);
- lathe([[4.33,2.2],[4.33,2.6],[3.6,3.2]],"marble",32);
+ lathe([[3.2,.3],[3.2,1.4],[3.0,2.2],[1.9,b.h*.5],[1,b.h-1.2],[.45,b.h-1],[.3,b.h-.4],[0,b.h]],"brick",32);
+ lathe([[3.1,2.2],[3.1,2.6],[2.6,3.2]],"marble",32);
  const wg=new THREE.CircleGeometry(r-.62,48);wg.rotateX(-Math.PI/2);wg.translate(b.cx,y0+.62,b.cz);
  const wm=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x4f7f8a,roughness:.08,metalness:.1,transparent:true,opacity:.78}));scene.add(wm)};
+/* Ludus Magnus: the gladiators' school by the amphitheatre. A ring of rooms round a court, an oval training arena with a few rows of seats,
+   gates on the long axis. Plan after the excavated north half (OSM) mirrored; heights estimated */
+/* flatten the terrain under a rectangle (plus a margin) to height y, blending back to the hill over 'blend' metres */
+function levelRect(b,L,W,y,margin,blend){const a=b.ang*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);for(let j=0;j<T.nz;j++)for(let i=0;i<T.nx;i++){const x=T.x0+i*T.step,z=T.z0+j*T.step,dx=x-b.cx,dz=z-b.cz;
+  const u=Math.abs(dx*c+dz*sn)-L/2-margin,v=Math.abs(-dx*sn+dz*c)-W/2-margin,d=Math.max(u,v);if(d>blend)continue;const k=Math.max(0,d)/blend,o=j*T.nx+i;T.h[o]=Math.round(y*10*(1-k)+T.h[o]*k)}}
+B.ludus=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const y0=Math.round((lo+hi)*5)/10;levelRect(b,b.L,b.W,y0,3,12);F=frame(b.cx,b.cz,b.ang,y0),L=b.L,W=b.W,h=b.h,d=b.d||6,gw=5,TAU=Math.PI*2;
+ box(F,"tufa",0,-(hi-lo)-1,0,L,hi-lo+1.05,W);
+ for(const sz of[-1,1])box(F,"brick",0,0,sz*(W/2-d/2),L,h,d);
+ const gl=(W-2*d-gw)/2;for(const sx of[-1,1])for(const t of[-1,1])box(F,"brick",sx*(L/2-d/2),0,t*(gw/2+gl/2),d,h,gl);
+ for(const sx of[-1,1]){box(F,"brick",sx*(L/2-d/2),5.5,0,d,h-5.5,gw);box(F,"travertine",sx*(L/2-d/2),0,0,d,.05,gw)}
+ box(F,"tile",0,h,0,L,.4,W);box(F,"travertine",0,0,0,L-2*d,.05,W-2*d);
+ const E={ai:b.arena[0]/2,ci:b.arena[1]/2,ao:b.arena[0]/2+b.cavea,co:b.arena[1]/2+b.cavea};
+ {const g=new THREE.CircleGeometry(1,48);g.rotateX(-Math.PI/2);M4.compose(V.set(0,.07,0),Q4.identity(),S3.set(E.ai,1,E.ci));put(g,"sand",new THREE.Matrix4().multiplyMatrices(F,M4))}
+ const ROWS=5,POD=1.2,RISE=.45,GA=.09,ranges=[[GA,Math.PI-GA],[Math.PI+GA,TAU-GA]];
+ for(const [t0,t1] of ranges){const n=40;
+  for(let k=0;k<ROWS;k++){const top=POD+RISE*k,s0=k/ROWS,s1=(k+1)/ROWS;ringFlat(F,"seat",E,s0,s1,top,t0,t1,n);ringWall(F,"seat",E,s0,k?top-RISE:0,top,t0,t1,n)}
+  ringWall(F,"seat",E,1,0,POD+RISE*(ROWS-1),t0,t1,n);
+  for(const th of[t0,t1]){const pos=[];for(let k=0;k<ROWS;k++){const top=POD+RISE*k,a=ringPt(E,k/ROWS,th),c=ringPt(E,(k+1)/ROWS,th);
+    pos.push(a[0],0,a[1],c[0],0,c[1],c[0],top,c[1],a[0],0,a[1],c[0],top,c[1],a[0],top,a[1])}flush(F,"seat",pos)}}
+ const iL=L-2*d-2,iW=W-2*d-2,nc=Math.floor(iL/4);for(let i=0;i<=nc;i++)for(const sz of[-1,1])column(F,-iL/2+i*iL/nc,0,sz*iW/2,4.5,"tus")};
+/* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
+B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
+ box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
+ const p=new THREE.Vector3(0,b.base,0).applyMatrix4(F);INSIDE.push({id:b.id,x:p.x,z:p.z,y:p.y,r:0,statue:{x:p.x,y:p.y,z:p.z,yaw:-(b.ang+90)*Math.PI/180,scale:b.h/1.8,look:"cit",gilt:1}})};
 B.precinct=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const F=frame(b.cx,b.cz,b.ang,hi),L=b.L,W=b.W,h=b.h;
  box(F,"travertine",0,lo-hi-1,0,L,hi-lo+1.4,W);addSurf(F,0,0,L,W,hi+.4);room(F,"tufa",0,0,L+2,W+2,.4,h,2,[{s:"x+",w:9,h:8},{s:"x-",w:9,h:8},{s:"z+",w:9,h:8},{s:"z-",w:9,h:8}],hi);
  for(const [ax,e,dir] of [["u",L/2+1,1],["u",-L/2-1,-1],["v",W/2+1,1],["v",-W/2-1,-1]]){const g=ax==="u"?rot(b,e+dir*3,0):rot(b,0,e+dir*3);stairs(F,b,ax,e,dir,0,9,heightAt(...g),hi+.4,hi,"travertine")}

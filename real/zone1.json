@@ -675,16 +675,78 @@
    "ko": "메타 수단스 (원뿔 분수)",
    "la": "Meta Sudans",
    "type": "meta",
-   "cx": 603,
-   "cz": 205,
+   "cx": 586.5,
+   "cz": 192.1,
    "D": 16,
    "h": 17,
    "cert": {
-    "pos": "est",
+    "pos": "rec",
     "size": "rec",
     "look": "est"
    },
-   "note": "Flavian fountain between the amphitheatre and the Palatine; base about 16 m across, cone about 17 m high."
+   "note": "플라비우스기 원뿔 분수. 땀 흘리는 결승 기둥이라는 뜻. 기초 지름 약 16 m, 높이 약 17 m. 자리는 발굴된 기초 그대로"
+  },
+  {
+   "id": "atrium_vestae",
+   "ko": "베스타 무녀의 집 (아트리움 베스타이)",
+   "la": "Atrium Vestae",
+   "type": "court",
+   "cx": 247.3,
+   "cz": 44.7,
+   "ang": 25,
+   "L": 68,
+   "W": 40,
+   "h": 10,
+   "front": -1,
+   "cert": {
+    "pos": "rec",
+    "size": "est",
+    "look": "est"
+   },
+   "note": "베스타 무녀들이 살던 집. 베스타 신전 뒤 안마당을 2층 회랑이 두름. 세베루스기에 다시 늘렸으므로 하드리아누스기 길이는 추정"
+  },
+  {
+   "id": "colossus",
+   "ko": "네로 거상 (태양신 상)",
+   "la": "Colossus Solis",
+   "type": "colossus",
+   "cx": 612.6,
+   "cz": 103.6,
+   "ang": 20,
+   "L": 17.6,
+   "W": 14.75,
+   "base": 7,
+   "h": 35,
+   "cert": {
+    "pos": "rec",
+    "size": "rec",
+    "look": "est"
+   },
+   "note": "네로의 35 m 청동상을 태양신으로 고친 것. 하드리아누스가 128년 무렵 코끼리 24마리로 이 자리로 옮김. 받침은 발굴, 받침 높이와 상의 모습은 추정"
+  },
+  {
+   "id": "ludus_magnus",
+   "ko": "루두스 마그누스 (검투사 양성소)",
+   "la": "Ludus Magnus",
+   "type": "ludus",
+   "cx": 935.4,
+   "cz": 205.9,
+   "ang": 17,
+   "L": 86,
+   "W": 84,
+   "h": 11,
+   "d": 6,
+   "arena": [
+    62,
+    45
+   ],
+   "cavea": 6,
+   "cert": {
+    "pos": "rec",
+    "size": "est",
+    "look": "est"
+   },
+   "note": "도미티아누스와 트라야누스의 검투사 양성소. 콜로세움과 지하 통로로 이어짐. 북쪽 절반 발굴, 남쪽은 대칭으로 복원. 연습장 62 × 45 m"
   }
  ]
 }
