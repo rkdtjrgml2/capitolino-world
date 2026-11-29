@@ -15,7 +15,12 @@
 "use strict";
 const H=window.__gfxHooks;if(!H||!window.THREE)return;
 const CELL=.25,INV=1/CELL,STEP=.62,HEAD=1.55,RAD=.32;
-const cells=new Map();const owners=new Map();let seq=0;
+/* storage: cells maps a cell key to the first record of a linked list in one shared arena (two typed views of
+   the same slots). A record is [owner index, next record, span count, spans...]. One arena instead of a small
+   array and typed array per cell keeps memory near 10 MB instead of about 50 MB for the whole map. */
+const cells=new Map();const owners=new Map();const OWN=[];let seq=0;
+let I=new Int32Array(1<<20),D=new Float32Array(I.buffer),top=0;
+function alloc(n){if(top+n>I.length){const J=new Int32Array(Math.max(I.length*2,top+n));J.set(I);I=J;D=new Float32Array(I.buffer)}const r=top;top+=n;return r}
 const ck=(i,j)=>(i+32768)*65536+(j+32768);
 const A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),M=new THREE.Matrix4(),MI=new THREE.Matrix4();
 
@@ -70,8 +75,8 @@ function spans(L,W){
  const m=[];for(const [b,t] of r){if(m.length&&t>=m[m.length-2]-.02){m[m.length-2]=Math.min(m[m.length-2],b)}else m.push(b,t)}
  return new Float32Array(m)}
 
-function drop(key){const o=owners.get(key);if(!o)return;owners.delete(key);
- for(const k of o.cells){const L=cells.get(k);if(!L)continue;const f=L.filter(e=>e.o!==o);if(f.length)cells.set(k,f);else cells.delete(k)}}
+function drop(key){const o=owners.get(key);if(!o)return;owners.delete(key);OWN[o.id]=null;
+ for(const k of o.cells){let r=cells.get(k),prev=-1;while(r!=null&&r>=0){const nx=I[r+1];if(I[r]===o.id){if(prev<0){if(nx<0)cells.delete(k);else cells.set(k,nx)}else I[prev+1]=nx}else prev=r;r=nx}}}
 
 function add(key,obj,opt){opt=opt||{};drop(key);if(!obj)return;
  const o={key,obj,vis:opt.vis||obj,id:++seq,cells:[]};const acc=new Map(),wall=new Map();
@@ -81,7 +86,9 @@ function add(key,obj,opt){opt=opt||{};drop(key);if(!obj)return;
   if(m.isInstancedMesh){const n=m.count;for(let i=0;i<n;i++){m.getMatrixAt(i,MI);if(Math.abs(MI.elements[0])+Math.abs(MI.elements[5])+Math.abs(MI.elements[10])<.01)continue;M.multiplyMatrices(m.matrixWorld,MI);raster(m.geometry,M,acc,wall)}}
   else raster(m.geometry,m.matrixWorld,acc,wall)});
  for(const k of wall.keys())if(!acc.has(k))acc.set(k,null);
- for(const [k,L] of acc){const s=spans(L,wall.get(k));if(!s.length)continue;let C2=cells.get(k);if(!C2)cells.set(k,C2=[]);C2.push({o,s});o.cells.push(k)}
+ OWN[o.id]=o;
+ for(const [k,L] of acc){const s=spans(L,wall.get(k));if(!s.length)continue;const r=alloc(3+s.length);I[r]=o.id;I[r+2]=s.length;D.set(s,r+3);
+  const h=cells.get(k);I[r+1]=h==null?-1:h;cells.set(k,r);o.cells.push(k)}
  owners.set(key,o);return o}
 
 function live(o){let v=o.vis;if(o.obj!==v&&!inScene(o.obj))return false;while(v){if(!v.visible)return false;if(v===H.scene)return true;v=v.parent}return false}
@@ -89,18 +96,18 @@ function inScene(v){while(v){if(v===H.scene)return true;v=v.parent}return false}
 const lv=new Map();let lvF=-1;
 function alive(o){const f=H.renderer&&H.renderer.info?H.renderer.info.render.frame:0;if(f!==lvF){lv.clear();lvF=f}let r=lv.get(o);if(r===undefined){r=live(o);lv.set(o,r)}return r}
 
-function cellAt(x,z){return cells.get(ck(Math.floor(x*INV),Math.floor(z*INV)))}
+function cellAt(x,z){const r=cells.get(ck(Math.floor(x*INV),Math.floor(z*INV)));return r==null?-1:r}
 /* highest standing surface at x,z reachable from feet at foot (a step up of at most STEP) */
-function support(x,z,foot,ground){let best=ground;const L=cellAt(x,z);if(!L)return best;
- for(const e of L){if(!alive(e.o))continue;const s=e.s;for(let k=0;k<s.length;k+=2){const t=s[k+1];if(t>best&&t<=foot+STEP)best=t}}return best}
-function solidIn(x,z,lo,hi){const L=cellAt(x,z);if(!L)return false;
- for(const e of L){if(!alive(e.o))continue;const s=e.s;for(let k=0;k<s.length;k+=2)if(s[k+1]>lo&&s[k]<hi)return true}return false}
+function support(x,z,foot,ground){let best=ground;
+ for(let r=cellAt(x,z);r>=0;r=I[r+1]){const o=OWN[I[r]];if(!o||!alive(o))continue;const e=r+3+I[r+2];for(let k=r+3;k<e;k+=2){const t=D[k+1];if(t>best&&t<=foot+STEP)best=t}}return best}
+function solidIn(x,z,lo,hi){
+ for(let r=cellAt(x,z);r>=0;r=I[r+1]){const o=OWN[I[r]];if(!o||!alive(o))continue;const e=r+3+I[r+2];for(let k=r+3;k<e;k+=2)if(D[k+1]>lo&&D[k]<hi)return true}return false}
 /* does a body standing with its feet at foot overlap something solid at x,z */
 const RING=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[.7,-.7],[-.7,.7],[-.7,-.7]];
 function blocked(x,z,foot,r){r=r==null?RAD:r;for(const [a,b] of RING)if(solidIn(x+a*r,z+b*r,foot+STEP,foot+HEAD))return true;return false}
 function solidAt(x,z,y){return solidIn(x,z,y-.05,y+.05)}
 
-function spansAt(x,z){const L=cellAt(x,z);return L?L.map(e=>e.o.key+(alive(e.o)?'':'(off)')+':'+Array.from(e.s).map(v=>v<-1e3?'-inf':v.toFixed(2)).join(',')):[]}
+function spansAt(x,z){const out=[];for(let r=cellAt(x,z);r>=0;r=I[r+1]){const o=OWN[I[r]];if(!o)continue;const a=[];for(let k=r+3;k<r+3+I[r+2];k++)a.push(D[k]<-1e3?'-inf':D[k].toFixed(2));out.push(o.key+(alive(o)?'':'(off)')+':'+a.join(','))}return out}
 window.__col={add,drop,support,blocked,solidAt,spansAt,STEP,HEAD,get size(){return cells.size},owners};
 window.__colAdd=(k,o,opt)=>add(k,o,opt);
 const T0=performance.now();const Q=window.__colQ||[];window.__colQ=null;for(const [k,o,opt] of Q)add(k,o,opt);

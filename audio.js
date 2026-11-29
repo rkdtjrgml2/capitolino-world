@@ -81,7 +81,8 @@ function ambInit(){if(A)return A;const ac=S._ctx();if(!ac)return null;const nb=S
  const cr=ac.createGain();cr.gain.value=0;cr.connect(out);const forms=[];
  for(const [f,q,r] of [[340,4,.9],[780,5,1.1],[1350,6,1.3]]){const b=chain(loop(r),"bandpass",f,q);const g=ac.createGain();g.gain.value=.3;b.connect(g);g.connect(cr);forms.push({g,f,b})}
  A={ac,out,w1,w2,rv,cr,forms,birdAt:0,gustAt:0,formAt:0,waterAt:0,water:99,ham:0};return A}
-function setT(p,v,tc){p.setTargetAtTime(v,A.ac.currentTime,tc||.4)}
+/* skip tiny changes: a new automation event every frame for every layer piles up work on the audio thread */
+function setT(p,v,tc){if(p.__v!==undefined&&Math.abs(p.__v-v)<.004&&(v!==0||p.__v===0))return;p.__v=v;p.setTargetAtTime(v,A.ac.currentTime,tc||.4)}
 function waterDist(x,z){for(const r of [3,7,13,22,34,50]){for(let i=0;i<14;i++){const a=i/14*Math.PI*2;if(heightAt(x+Math.cos(a)*r,z+Math.sin(a)*r)<-.6)return r}}return 99}
 function forumDist(x,z){const dx=Math.max(FORUM.x0-x,0,x-FORUM.x1),dz=Math.max(FORUM.z0-z,0,z-FORUM.z1);return Math.hypot(dx,dz)}
 function bird(pan,far){const ac=A.ac,t0=ac.currentTime;const type=Math.floor(Math.random()*4);const base=rnd(2300,4200);const vol=far?rnd(.012,.025):rnd(.025,.05);
