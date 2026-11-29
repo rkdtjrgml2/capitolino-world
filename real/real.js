@@ -153,7 +153,8 @@ function stairs(F,b,ax,e,dir,c,wd,yFrom,yTo,Fy,mat){const rise=yTo-yFrom;if(rise
  for(let k=0;k<n;k++){const rk=run*(1-k/n),hk=rise*(k+1)/n;if(ax==="u")box(F,mat||"marble",e+dir*rk/2,yFrom-Fy-1,c,rk,hk+1,wd);else box(F,mat||"marble",c,yFrom-Fy-1,e+dir*rk/2,wd,hk+1,rk)}
  if(ax==="u")addSurf(F,e+dir*run/2,c,run,wd,null,{u0:e+dir*run,u1:e,y0:yFrom,y1:yTo,n});else addSurf(F,c,e+dir*run/2,wd,run,null,{v:1,u0:e+dir*run,u1:e,y0:yFrom,y1:yTo,n})}
 /* gable roof prism: along local x, length L, width W, eave height y, ridge rise r */
-function gable(F,mat,x,y,z,L,W,r,pedMat){const g=new THREE.BufferGeometry();const a=-L/2,b=L/2,w=W/2;
+const HOOK={};
+function gable(F,mat,x,y,z,L,W,r,pedMat){if(HOOK.gable&&HOOK.gable(F,mat,x,y,z,L,W,r,pedMat))return;const g=new THREE.BufferGeometry();const a=-L/2,b=L/2,w=W/2;
  const P=[ [a,0,-w],[b,0,-w],[b,r,0], [a,0,-w],[b,r,0],[a,r,0],  [a,0,w],[a,r,0],[b,r,0], [a,0,w],[b,r,0],[b,0,w] ];
  g.setAttribute("position",new THREE.Float32BufferAttribute(P.flat(),3));g.computeVertexNormals();
  M4.makeTranslation(x,y,z);put(g,mat,new THREE.Matrix4().multiplyMatrices(F,M4));
@@ -643,29 +644,31 @@ loop=function(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
  camera.position.set(tx+Math.sin(P.yaw)*d*cp,ty+Math.sin(P.pitch)*d,tz+Math.cos(P.yaw)*d*cp);
  const gy=heightAt(camera.position.x,camera.position.z)+.6;if(camera.position.y<gy)camera.position.y=gy;camera.lookAt(tx,ty,tz);
  sun.position.set(P.x+SUNDIR.x*350,P.y+SUNDIR.y*350,P.z+SUNDIR.z*350);sun.target.position.set(P.x,P.y,P.z);
- if(window.__realTick)window.__realTick(dt,now);updateColumns(camera.position);updateCard();$("alt").textContent=`해발 ${P.y.toFixed(1)} m`;
+ if(window.__realTick)window.__realTick(dt,now);updateColumns(camera.position);if(X&&X.tick)X.tick(camera.position,now);updateCard();$("alt").textContent=`해발 ${P.y.toFixed(1)} m`;
  renderer.render(scene,camera);perf(now);requestAnimationFrame(loop)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
 }
 /* ---------- start ---------- */
 const SPOTS={saturn:{x:41,z:-69,yaw:2.53,pitch:.12,dist:3.2},colosseum:{x:590,z:150,yaw:-1.57,pitch:.15,dist:14},arena:{x:727,z:170,y:24,yaw:-1.15,pitch:.25,dist:9},forum:{x:128,z:-66,yaw:2.2,pitch:.18,dist:9}};
-let nIns=0;
+let nIns=0,X=null;
 function build(t,z){
  if(!t.h){const bin=atob(t.data),buf=new ArrayBuffer(bin.length),u8=new Uint8Array(buf);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);t.h=new Int16Array(buf)}T=t;Z=z;
+ /* landmarks.js: extra builders (Circus Maximus), detailed trees and per frame updates; gets the builder kit */
+ if(window.RomeExtra)try{X=window.RomeExtra({THREE,B,Z,T,MAT,BUCKET,PROF,COL,CUST,INSIDE,SOLID,SURF,scene,camera,renderer,sun,box,put,gable,molding,dentils,column,frame,addSolid,addSurf,heightAt,groundUnder,rot,canvasTex,rnd,worldUV,rectIn,sacraDist,merge,lathe,leaf,HOOK,room,stairs,yawOf,flatRoof,cellaInside})}catch(e){console.warn("[real] extra",e)}
  const fc=[Z.forum.cx,Z.forum.cz];
  for(const b of Z.buildings){if(b.front==null&&b.ang!=null){const a=b.ang*Math.PI/180;b.front=(Math.cos(a)*(fc[0]-b.cx)+Math.sin(a)*(fc[1]-b.cz))>=0?1:-1}
   const n0=SURF.length;try{(B[b.type]||B.box)(b)}catch(err){console.warn("[real]",b.id,err)}
   /* remember the frame for ramp surfaces */
   for(let i=n0;i<SURF.length;i++)if(SURF[i].ramp)SURF[i].F={cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180}}
  /* the auto-filled insulae are off: only buildings with records stand for now (ROME_FILLER=true brings them back) */
- terrain();nIns=window.ROME_FILLER?filler():0;trees();buildColumns();buildGrid();
+ terrain();nIns=window.ROME_FILLER?filler():0;if(X&&X.trees)X.trees();else trees();buildColumns();buildGrid();
  for(const [k,list] of Object.entries(BUCKET)){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);const m=new THREE.Mesh(g,MAT[k]);m.castShadow=m.receiveShadow=true;scene.add(m)}}
 /* a solid at a point and height: for the game's camera, which must not pass into walls */
 function solidAt(x,z,y){return blocked(x,z,y-1)&&standAt(x,z,y+60)>y}
 if(EMB){build(EMB.terrain,EMB.zone);
  const api={SPOTS,INSIDE,P,T,Z,heightAt,standAt,blocked,solidAt,rectIn,SACRA,SOLID,SURF,BOXES,COL,scene,camera,insulae:nIns,columns:COL.length,renderer,
-  tick(dt,now){if(window.__realTick)window.__realTick(dt,now);updateColumns(camera.position);updateCard()}};
+  tick(dt,now){if(window.__realTick)window.__realTick(dt,now);updateColumns(camera.position);if(X&&X.tick)X.tick(camera.position,now);updateCard()}};
  window.__real=api;if(window.__realReady)window.__realReady(api);return api}
 Promise.all([fetch("real/terrain.json").then(r=>r.json()),fetch("real/zone1.json").then(r=>r.json())]).then(([t,z])=>{
  build(t,z);const fc=[Z.forum.cx,Z.forum.cz];const n=nIns;
