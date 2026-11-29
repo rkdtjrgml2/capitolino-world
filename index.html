@@ -1230,7 +1230,7 @@ function spawn(kind){
  if(P.c)scene.remove(P.c.g);P.kind=kind;P.c=MAKERS[kind]();scene.add(P.c.g);
  P.x=SPAWN[0];P.z=SPAWN[1];P.y=heightAt(P.x,P.z);P.face=Math.PI;cam.yaw=0;
  if(RM){const sp=RM.SPOTS[(location.hash||"").slice(1)]||ROME_START;P.x=sp.x;P.z=sp.z;P.y=RM.standAt(P.x,P.z,sp.y!=null?sp.y:RM.heightAt(P.x,P.z)+.5);cam.yaw=sp.yaw;P.face=sp.yaw+Math.PI}cam.pitch=kind==="crow"?.42:.3;cam.dist=kind==="crow"?13:kind==="human"?8.5:9.5;
- P.flying=false;P.agl=NaN;if(kind==="crow"){P.y+=6;P.flying=true}if(RM&&kind!=="crow")cam.pitch=.22;
+ P.flying=false;P.agl=NaN;if(kind==="crow"){P.y+=RM?35:6;P.flying=true}if(RM&&kind!=="crow")cam.pitch=.22;
  P.slots=[null,null,null,null,null,null,null,kind==="human"?"rod":null];P.sel=0;P.vy=0;P.jy=0;P.air=false;P.fy=NaN;if(window.__invReady){toggleInv(false);stopFishing()}
  P.hpMax={wolf:12,deer:8,hare:4,boar:12,bear:20,fish:5}[kind]||10;
  if(kind==="fish"){P.x=FISH_SPAWN[0];P.z=FISH_SPAWN[1];P.y=-1.3;P.face=Math.PI;cam.pitch=.45;cam.dist=8}P.hp=P.hpMax;P.hand=null;P.handMesh=null;P.dead=false;P.cd=0;P.swing=0;
@@ -1481,7 +1481,7 @@ function updatePlayer(dt){
  if(P.kind==="crow"){const v=((keys.Space?1:0)+flyUp-(keys.KeyC||keys.ControlLeft?1:0)-flyDown)*11;P.y+=v*dt;
   const floor=(RM?Math.max(g2,RM.standAt(P.x,P.z,P.y+.4)):Math.max(g2,-.05))+.02;
   /* height is kept above the ground below, so hills and roofs lift the crow; Space climbs, C or Ctrl dives */
-  if(!isFinite(P.agl))P.agl=Math.max(0,P.y-floor);P.agl=Math.max(0,Math.min(RM?160:120,P.agl+v*dt));
+  if(!isFinite(P.agl))P.agl=Math.max(0,P.y-floor);P.agl=Math.max(0,Math.min(RM?400:120,P.agl+v*dt*(RM?1.8:1)));
   if(mag>.05&&P.agl<.6&&v>=0)P.agl=Math.min(P.agl+dt*6,3);
   const want=floor+P.agl;P.y+=(want-P.y)*Math.min(1,dt*(want>P.y?9:3));if(P.y<floor)P.y=floor;P.flying=P.agl>.05||v>0}
  else if(P.kind==="fish"){const target=Math.max(g2+.3,-1.6)+(keys.Space?1.4:0);P.y+=(target-P.y)*Math.min(1,dt*6)}
