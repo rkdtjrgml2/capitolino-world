@@ -539,6 +539,10 @@ try{
   const w=localStorage.getItem("cap3d.who");if(["human","crow","hare","deer","boar","wolf","bear","fish"].includes(w))who=w;}catch(e){}
 const $=id=>document.getElementById(id);
 const isTouch=matchMedia("(pointer: coarse)").matches||("ontouchstart" in window);
+/* a browser drawing WebGL with the CPU (graphics acceleration off) gets the light path: no antialias here,
+   low quality below and shorter view distance and tiles in perf.js */
+const SOFTGL=(()=>{try{const c=document.createElement("canvas"),g=c.getContext("webgl");if(!g)return false;const d=g.getExtension("WEBGL_debug_renderer_info");
+ const n=d?String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)):"";const l=g.getExtension("WEBGL_lose_context");l&&l.loseContext();return /swiftshader|basic render|llvmpipe|softpipe|software/i.test(n)}catch(e){return false}})();
 
 /* ============ signs (links) ============ */
 /* Sign sets can differ per server later (key by server.id). For now one set with per language text. */
@@ -608,7 +612,7 @@ const RIDGE=[-128,-50,-136,150,20,22];
 const RIVER=[[-20,-340],[-30,-260],[-48,-200],[-72,-150],[-100,-112],[-112,-82],[-102,-56],[-78,-36],[-56,-12],[-44,14],[-42,40],[-50,72],[-56,108],[-66,150],[-86,200],[-112,262],[-130,330]];
 const ISLE=[-43,27];
 const MSIZE=660,MCX=-25,MCZ=-5;
-const SIZE=MSIZE*G,CX=MCX*G,CZ=MCZ*G,SEG=isTouch?220:270;
+const SIZE=MSIZE*G,CX=MCX*G,CZ=MCZ*G,SEG=SOFTGL?190:isTouch?220:270;
 const LABELS=[["cap",0,0],["pal",42,42],["ave",8,102],["cae",105,72],["esq",125,-20],["vim",88,-52],["qui",48,-58],["pin",45,-165],["jan",-132,50],["vat",-172,-105],["tib",-80,-60],["cmp",-45,-90],["for",20,22]].map(([k,x,z])=>[k,x*G,z*G]);
 
 function fract(x){return x-Math.floor(x)}
@@ -643,7 +647,7 @@ function heightAt(X,Z){
 const ORE={iron:new THREE.Color(0x8a3f24),silver:new THREE.Color(0xd9e2ea),gold:new THREE.Color(0xf4c430),stone:new THREE.Color(0xf2ead6)};
 /* ============ three setup ============ */
 const stage=$("stage");
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+const renderer=new THREE.WebGLRenderer({antialias:!SOFTGL,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouch?1.5:1.75));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1776,9 +1780,33 @@ function openMe(){const t=ST(),R=T[lang].res;closeSocial();let worth=RES.denariu
  <div class="mrow"><span>${t.held}</span><b>${curHand()?T[lang].weapons[curHand()]:t.none}</b></div><div class="mrow"><span>${R.denarius}</span><b>${RES.denarius}</b></div><div class="mrow"><span>${t.worth}</span><b>${worth}</b></div>`;
  $("me").hidden=false;wireClose("me")}
 /* system menu and settings */
-function applyQuality(){const q=SET.quality;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q==="high"?(isTouch?1.5:1.75):q==="mid"?1.25:.85));renderer.setSize(innerWidth,innerHeight);
+function applyQuality(){const q=SET.quality;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q==="high"?(isTouch?1.5:1.75):q==="mid"?1.25:window.__gpu&&window.__gpu.soft?.6:.85));renderer.setSize(innerWidth,innerHeight);
  sun.castShadow=q!=="low";{const ms=q==="high"&&!isTouch?3072:q==="high"?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}for(const n of NPCS)n.tag.visible=SET.tags}
 applyQuality();
+/* auto quality: a browser drawing with the CPU (graphics acceleration off) starts on low and shows how to turn
+   acceleration on; any device that stays under about 25 frames a second steps down one level at a time.
+   A quality the player picks in settings always wins (qAuto false). */
+{let saved={};try{saved=JSON.parse(localStorage.getItem("cap3d.set")||"{}")}catch(e){}
+ const chosen=saved.quality!==undefined&&!saved.qAuto;
+ let gpu="";try{const gl=renderer.getContext(),d=gl.getExtension("WEBGL_debug_renderer_info");gpu=d?String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)):""}catch(e){}
+ const soft=/swiftshader|basic render|llvmpipe|softpipe|software/i.test(gpu);window.__gpu={name:gpu,soft};
+ const down=()=>{const nq=SET.quality==="high"?"mid":"low";if(nq===SET.quality)return false;SET.quality=nq;SET.qAuto=true;saveSet();applyQuality();return true};
+ if(!chosen&&soft&&SET.quality!=="low"){SET.quality="low";SET.qAuto=true;saveSet()}
+ /* an earlier automatic step down is retried from high on each visit (acceleration may be on now) */
+ if(!chosen&&!soft&&saved.qAuto&&SET.quality!=="high"){SET.quality="high";saveSet()}
+ applyQuality();
+ if(soft){const NOTE={ko:"브라우저의 그래픽 가속이 꺼져 있어 게임이 아주 느립니다. 크롬 설정 > 시스템 > <b>가능한 경우 그래픽 가속 사용</b>을 켜고 다시 실행해 주세요.",
+   en:"Graphics acceleration is off in your browser, so the game runs very slowly. In Chrome open Settings > System, turn on <b>Use graphics acceleration when available</b> and relaunch.",
+   ja:"ブラウザのグラフィック アクセラレーションがオフのため、とても遅くなっています。Chrome の設定 > システム で<b>グラフィック アクセラレーションが使用可能な場合は使用する</b>をオンにして再起動してください。"};
+  const n=document.createElement("div");n.id="accelNote";n.setAttribute("translate","no");
+  n.style.cssText="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;max-width:min(560px,calc(100% - 32px));box-sizing:border-box;padding:10px 38px 10px 14px;border-radius:6px;background:rgba(22,19,15,.92);color:#efe7d6;border:1px solid rgba(201,162,90,.7);font:13px/1.5 system-ui,sans-serif";
+  n.innerHTML=(NOTE[lang]||NOTE.en)+'<button aria-label="close" style="position:absolute;right:6px;top:6px;background:none;border:0;color:#c9a25a;font-size:18px;cursor:pointer">×</button>';
+  n.lastChild.onclick=()=>n.remove();document.body.appendChild(n)}
+ /* frame watch while playing: median of 90 frames over 40 ms (under 25 fps) lowers quality, at most twice */
+ if(!chosen){let ts=[],last=0,steps=0,wait=0;const watch=now=>{
+   if(mode==="play"&&!document.hidden&&now-wait>3000){if(last)ts.push(now-last);if(ts.length>=90){ts.sort((x,y)=>x-y);const med=ts[45];ts=[];
+     if(med>40&&SET.quality!=="low"&&down()){steps++;wait=now}else if(med<=40)steps=2}}else ts=[];
+   last=now;if(steps<2)requestAnimationFrame(watch)};requestAnimationFrame(watch)}}
 function openSys(view){const t=ST();let h;
  if(view==="set")h=`<h3>${t.settings}${xBtn}</h3><div class="setrow"><span style="font-size:12.5px">${t.quality}</span><div class="seg">${["high","mid","low"].map(q=>`<button data-q="${q}" class="${SET.quality===q?"on":""}">${t[q]}</button>`).join("")}</div></div>
   <div class="setrow"><span style="font-size:12.5px">${t.tags}</span><div class="seg"><button data-tg="1" class="${SET.tags?"on":""}">${t.on}</button><button data-tg="0" class="${SET.tags?"":"on"}">${t.off}</button></div></div>
@@ -1788,7 +1816,7 @@ function openSys(view){const t=ST();let h;
  sbx("sys").innerHTML=h;$("sys").hidden=false;wireClose("sys");const b=sbx("sys");
  b.querySelectorAll("[data-v]").forEach(e=>e.onclick=()=>{const v=e.dataset.v;if(v==="set"||v==="keys")openSys(v);else{$("sys").hidden=true;if(v==="fb")$("fbBtn").click();else if(v==="home")goHome();else if(v==="me")openMe();else if(v==="shop")openMyShopPanel()}});
  b.querySelectorAll("[data-back]").forEach(e=>e.onclick=()=>openSys());
- b.querySelectorAll("[data-q]").forEach(e=>e.onclick=()=>{SET.quality=e.dataset.q;saveSet();applyQuality();openSys("set")});
+ b.querySelectorAll("[data-q]").forEach(e=>e.onclick=()=>{SET.quality=e.dataset.q;SET.qAuto=false;saveSet();applyQuality();openSys("set")});
  b.querySelectorAll("[data-tg]").forEach(e=>e.onclick=()=>{SET.tags=e.dataset.tg==="1";saveSet();applyQuality();openSys("set")});
  b.querySelectorAll("[data-snd]").forEach(e=>e.onclick=()=>{const m=e.dataset.snd==="0";if(window.__sfx)window.__sfx.muted=m;else try{localStorage.setItem("capSfxMute",m?"1":"0")}catch(_){}openSys("set")})}
 /* hooks into the existing input and loop */
@@ -2483,4 +2511,4 @@ window.__ui2={toggleBuild,renderStore,PLOTS,BLD:()=>BLD,ICON_OK:()=>ICON_OK};
 
 })();
 </script>
-<script src="collide.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js"></script>
+<script src="collide.js"></script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js"></script>

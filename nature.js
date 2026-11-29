@@ -99,7 +99,7 @@ function plotTrees(){if(!oakParts||!TREES.oak)return;const found=[];
   for(const p of oakParts){const m=new THREE.Mesh(p.geo,p.mat);m.castShadow=true;m.receiveShadow=true;const d=depthFor(p.mat);if(d)m.customDepthMaterial=d;tg.add(m)}}}
 const sets=[];let ready=false,lastX=1e9,lastZ=1e9,lastT=0;
 function findIM(type,count){let f=null;scene.traverse(o=>{if(!f&&o.isInstancedMesh&&o.geometry.type===type&&o.instanceMatrix.count===count)f=o});return f}
-function findIMBy(pred){let f=null;scene.traverse(o=>{if(!f&&o.isInstancedMesh&&pred(o))f=o});return f}
+function findIMBy(pred){let f=null;scene.traverse(o=>{if(!f&&o.isInstancedMesh&&!o.userData.tileOf&&pred(o))f=o});return f}
 
 function setup(gl){
  const root=gl.scene;root.updateMatrixWorld(true);
