@@ -133,9 +133,25 @@ function put(geo,mat,m,keepUV){let g=geo.index?geo.toNonIndexed():geo.clone();g.
  for(const k of Object.keys(g.attributes))if(k!=="position"&&k!=="normal"&&k!=="uv")g.deleteAttribute(k);
  (BUCKET[mat]=BUCKET[mat]||[]).push(g)}
 const UNIT_BOX=new THREE.BoxGeometry(1,1,1);
+/* the frame's turn about y. Euler angles fold any turn past 90 degrees into x and z flips and give a wrong y,
+   which once left the collision of half the buildings pointing the wrong way; read it from the x axis instead */
+function yawOf(F){const e=F.elements;return -Math.atan2(e[2],e[0])}
 /* a frame per building: local x along the axis, local z across, y up */
 function frame(cx,cz,ang,y){const f=new THREE.Object3D();f.position.set(cx,y,cz);f.rotation.y=-ang*Math.PI/180;f.updateMatrixWorld();return f.matrixWorld.clone()}
-function box(F,mat,x,y,z,sx,sy,sz){M4.compose(V.set(x,y+sy/2,z),Q4.identity(),S3.set(sx,sy,sz));put(UNIT_BOX,mat,new THREE.Matrix4().multiplyMatrices(F,M4))}
+const BOXES=[];/* every box placed, for the collision audit */
+function box(F,mat,x,y,z,sx,sy,sz){M4.compose(V.set(x,y+sy/2,z),Q4.identity(),S3.set(sx,sy,sz));const m=new THREE.Matrix4().multiplyMatrices(F,M4);put(UNIT_BOX,mat,m);BOXES.push({m,mat,sy})}
+/* a room you can walk into: walls of thickness t round an L x W floor at local height y, door gaps with a lintel above;
+   wall pieces are solid, lintels are not. doors: [{s:"x+"|"x-"|"z+"|"z-",w,h,o}], Fy = world height of the frame origin */
+function room(F,mat,cx,cz,L,W,y,h,t,doors,Fy){
+ const sides=[["x+",cx+L/2-t/2,cz,true,W],["x-",cx-L/2+t/2,cz,true,W],["z+",cx,cz+W/2-t/2,false,L],["z-",cx,cz-W/2+t/2,false,L]];
+ for(const [k,px,pz,alongZ,len] of sides){const ds=doors.filter(d=>d.s===k).sort((a,b)=>(a.o||0)-(b.o||0));let a=-len/2;
+  const seg=(u0,u1,y0,hh)=>{if(u1-u0<.05||hh<.05)return;const um=(u0+u1)/2,ul=u1-u0;
+   if(alongZ){box(F,mat,px,y+y0,pz+um,t,hh,ul);if(!y0)addSolid(F,px,pz+um,t,ul,Fy+y+hh)}else{box(F,mat,px+um,y+y0,pz,ul,hh,t);if(!y0)addSolid(F,px+um,pz,ul,t,Fy+y+hh)}};
+  for(const d of ds){const o=d.o||0;seg(a,o-d.w/2,0,h);seg(o-d.w/2,o+d.w/2,d.h,h-d.h);a=o+d.w/2}seg(a,len/2,0,h)}}
+/* stairs from the ground outside up to a floor: along local x (ax="u") or z (ax="v"), dir +1/-1, starting at the edge e */
+function stairs(F,b,ax,e,dir,c,wd,yFrom,yTo,Fy,mat){const rise=yTo-yFrom;if(rise<=.7)return;const n=Math.ceil(rise/.3),run=n*.4;
+ for(let k=0;k<n;k++){const rk=run*(1-k/n),hk=rise*(k+1)/n;if(ax==="u")box(F,mat||"marble",e+dir*rk/2,yFrom-Fy-1,c,rk,hk+1,wd);else box(F,mat||"marble",c,yFrom-Fy-1,e+dir*rk/2,wd,hk+1,rk)}
+ if(ax==="u")addSurf(F,e+dir*run/2,c,run,wd,null,{u0:e+dir*run,u1:e,y0:yFrom,y1:yTo,n});else addSurf(F,c,e+dir*run/2,wd,run,null,{v:1,u0:e+dir*run,u1:e,y0:yFrom,y1:yTo,n})}
 /* gable roof prism: along local x, length L, width W, eave height y, ridge rise r */
 function gable(F,mat,x,y,z,L,W,r,pedMat){const g=new THREE.BufferGeometry();const a=-L/2,b=L/2,w=W/2;
  const P=[ [a,0,-w],[b,0,-w],[b,r,0], [a,0,-w],[b,r,0],[a,r,0],  [a,0,w],[a,r,0],[b,r,0], [a,0,w],[b,r,0],[b,0,w] ];
@@ -165,7 +181,7 @@ function flatRoof(F,x,y,z,L,W){box(F,"tile",x,y,z,L+.6,.5,W+.6)}
 
 /* columns: one InstancedMesh per part for the whole zone */
 const COL=[];/* {x,y,z,h,r,order,a} */
-function column(F,x,y,z,h,order){const v=new THREE.Vector3(x,y,z).applyMatrix4(F);const r=h/(order==="ion"?9:10)/2;const a=new THREE.Euler().setFromRotationMatrix(F).y;
+function column(F,x,y,z,h,order){const v=new THREE.Vector3(x,y,z).applyMatrix4(F);const r=h/(order==="ion"?9:10)/2;const a=yawOf(F);
  COL.push({x:v.x,y:v.y,z:v.z,h,r,order,a});SOLID.push({cx:v.x,cz:v.z,a:0,L:r*2.3,W:r*2.3,top:v.y+h,bot:v.y})}
 /* column parts in units of the lower shaft radius r. Proportions after Vitruvius and the surviving Forum columns:
    attic base about r tall on a plinth, shaft with entasis and 24 flutes, Ionic capital about 0.9 r, Corinthian about 2.3 r */
@@ -222,8 +238,8 @@ function updateColumns(cp,force){const S=colSets;if(!S)return;const now=performa
 /* walkable surfaces and solid blocks (rectangles in a building frame) */
 const SURF=[],SOLID=[];
 function rectIn(o,x,z){const dx=x-o.cx,dz=z-o.cz,c=Math.cos(o.a),s=Math.sin(o.a);const u=dx*c+dz*s,v=-dx*s+dz*c;return Math.abs(u)<=o.L/2&&Math.abs(v)<=o.W/2?[u,v]:null}
-function addSurf(F,x,z,L,W,top,ramp){const p=new THREE.Vector3(x,0,z).applyMatrix4(F);const a=-new THREE.Euler().setFromRotationMatrix(F).y;SURF.push({cx:p.x,cz:p.z,a,L,W,top,ramp})}
-function addSolid(F,x,z,L,W,top){const p=new THREE.Vector3(x,0,z).applyMatrix4(F);const a=-new THREE.Euler().setFromRotationMatrix(F).y;SOLID.push({cx:p.x,cz:p.z,a,L,W,top})}
+function addSurf(F,x,z,L,W,top,ramp){const p=new THREE.Vector3(x,0,z).applyMatrix4(F);const a=-yawOf(F);SURF.push({cx:p.x,cz:p.z,a,L,W,top,ramp})}
+function addSolid(F,x,z,L,W,top){const p=new THREE.Vector3(x,0,z).applyMatrix4(F);const a=-yawOf(F);SOLID.push({cx:p.x,cz:p.z,a,L,W,top})}
 
 function groundUnder(b,L,W){let lo=1e9,hi=-1e9;const a=(b.ang||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const u=i*L/4,v=j*W/4;const h=heightAt(b.cx+u*c-v*s,b.cz+u*s+v*c);lo=Math.min(lo,h);hi=Math.max(hi,h)}return [lo,hi]}
@@ -254,7 +270,8 @@ B.temple=function(b){const L=b.L,W=b.W,pod=b.pod,C=b.cols;const [lo,hi]=groundUn
  else{front(fr,C.rows);cellaL=L-C.rows*sp-inset*2;cellaX=-fr*(L/2-cellaL/2-.2)}
  const seen=new Set();for(const [x,z] of pts){const k=Math.round(x*10)+","+Math.round(z*10);if(seen.has(k))continue;seen.add(k);column(F,x,top,z,ch,C.order)}
  const cw=C.peri==="peripteral"?Wc-2*sp*1.1:(C.peri==="sine_postico"?Wc-2*sp*.9:W-2*inset);
- if(b.inside)cellaInside(b,F,y0,top,ch,cellaX,cellaL,cw,fr);
+ if(b.inside&&fr===0){cellaInside(b,F,y0,top,ch,cellaX-cellaL/4,cellaL/2,cw,-1,b.inside.statue2);cellaInside(b,F,y0,top,ch,cellaX+cellaL/4,cellaL/2,cw,1)}
+ else if(b.inside)cellaInside(b,F,y0,top,ch,cellaX,cellaL,cw,fr);
  else{box(F,"marble",cellaX,top,0,cellaL,ch,cw);addSolid(F,cellaX,0,cellaL,cw,y0+top+ch);
   for(const e of ends)box(F,"bronze",cellaX+e*(cellaL/2+.05),top,0,.2,ch*.62,Math.min(6,cw*.3))}
  /* entablature: architrave, painted frieze, cornice */
@@ -265,14 +282,15 @@ B.temple=function(b){const L=b.L,W=b.W,pod=b.pod,C=b.cols;const [lo,hi]=groundUn
  gable(F,b.roof==="gold"?"gold":"tile",0,top+ch+ent,0,eL+1.2,eW+1.2,eW*.2,"marble");
  /* blue tympanum inset at the front */
  for(const e of ends)gable(F,"blue",e*(eL/2+.65),top+ch+ent+.25,0,.1,eW*.86,eW*.2*.86,"blue");
- if(b.precinct){const P=b.precinct;const pw=2;for(const s of[-1,1]){box(F,"plaster",0,-deep,s*P.W/2,P.L,deep+9,pw);box(F,"plaster",s*P.L/2,-deep,0,pw,deep+9,P.W)}
+ if(b.precinct){const P=b.precinct;const pw=2;box(F,"plaster",0,-deep,0,P.L+pw,deep,P.W+pw);
+  room(F,"plaster",0,0,P.L+pw,P.W+pw,0,9,pw,[{s:"x+",w:10,h:7},{s:"x-",w:10,h:7},{s:"z+",w:10,h:7},{s:"z-",w:10,h:7}],y0)
   box(F,"travertine",0,-deep,0,P.L,deep+.4,P.W);addSurf(F,0,0,P.L,P.W,y0+.4);
   for(const s of[-1,1])for(let i=0;i<=24;i++)column(F,-P.L/2+3+i*(P.L-6)/24,.4,s*(P.W/2-4),8.5,"cor");
   gable(F,"tile",0,9,P.W/2-3,P.L,6.5,1.2);gable(F,"tile",0,9,-P.W/2+3,P.L,6.5,1.2)}
 };
 /* a cella you can walk into: walls, a bronze door standing open, painted walls, inlaid floor, coffered ceiling and the cult statue */
 const INSIDE=[];
-function cellaInside(b,F,y0,top,ch,cx,cL,cw,fr){const t=1.3,dw=Math.min(5.2,cw*.36),dh=ch*.66,fx=cx+fr*(cL/2-t/2);
+function cellaInside(b,F,y0,top,ch,cx,cL,cw,fr,look2){const t=1.3,dw=Math.min(5.2,cw*.36),dh=ch*.66,fx=cx+fr*(cL/2-t/2);
  /* walls: back, two sides, front either side of the door and the lintel above it */
  box(F,"marble",cx-fr*(cL/2-t/2),top,0,t,ch,cw);addSolid(F,cx-fr*(cL/2-t/2),0,t,cw,y0+top+ch);
  for(const s of[-1,1]){box(F,"marble",cx,top,s*(cw/2-t/2),cL,ch,t);addSolid(F,cx,s*(cw/2-t/2),cL,t,y0+top+ch);
@@ -298,9 +316,9 @@ function cellaInside(b,F,y0,top,ch,cx,cL,cw,fr){const t=1.3,dw=Math.min(5.2,cw*.
  /* the cult statue stands on a high base at the back, facing the door */
  const sx=cx-fr*(iL/2-2.6);box(F,"marbleS",sx,top,0,2.6,1.6,2.6);molding(F,"marbleS",sx,top,0,2.6,2.6,PROF.podBase(.3));molding(F,"marbleS",sx,top+1.3,0,2.6,2.6,PROF.podCrown(.3));
  addSolid(F,sx,0,2.6,2.6,y0+top+1.6);
- const sp=new THREE.Vector3(sx,top+1.6,0).applyMatrix4(F);const yaw=new THREE.Euler().setFromRotationMatrix(F).y+(fr>0?Math.PI/2:-Math.PI/2);
+ const sp=new THREE.Vector3(sx,top+1.6,0).applyMatrix4(F);const yaw=yawOf(F)+(fr>0?Math.PI/2:-Math.PI/2);
  const ip=new THREE.Vector3(cx,top,0).applyMatrix4(F);
- INSIDE.push({id:b.id,x:ip.x,z:ip.z,y:ip.y,r:Math.max(iL,iW)/2+1,statue:{x:sp.x,y:sp.y,z:sp.z,yaw,scale:2.4,look:b.inside.statue||"beard"},light:new THREE.Vector3(cx,top+ch*.55,0).applyMatrix4(F)})}
+ INSIDE.push({id:b.id,x:ip.x,z:ip.z,y:ip.y,r:Math.max(iL,iW)/2+1,statue:{x:sp.x,y:sp.y,z:sp.z,yaw,scale:2.4,look:look2||b.inside.statue||"beard"},light:new THREE.Vector3(cx,top+ch*.55,0).applyMatrix4(F)})}
 function rot(b,u,v){const a=b.ang*Math.PI/180;return [b.cx+u*Math.cos(a)-v*Math.sin(a),b.cz+u*Math.sin(a)+v*Math.cos(a)]}
 B.concordia=function(b){const [lo]=groundUnder(b,b.cellaD+b.pronD,b.cellaW);const y0=lo,F=frame(b.cx,b.cz,b.ang,y0),pod=b.pod,fr=b.front,ch=b.cols.h,ent=ch*.24;
  const cx=-fr*b.pronD/2;box(F,"marble",cx,-1,0,b.cellaD,pod+1,b.cellaW);box(F,"marble",cx,pod,0,b.cellaD,ch,b.cellaW);addSolid(F,cx,0,b.cellaD,b.cellaW,y0+pod+ch);
@@ -323,25 +341,35 @@ B.basilica=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const y0=lo,F=frame(
  /* outer two storey arcade of piers, the floors and the attic */
  const bay=5.2,nb=Math.floor((L-2)/bay),nw=Math.floor((W-2)/bay),fh=(h*.62)/2;
  for(let f=0;f<2;f++){const y=pod+f*fh;
-  for(let i=0;i<=nb;i++){const x=-L/2+1+i*(L-2)/nb;for(const s of[-1,1])box(F,"marble",x,y,s*(W/2-1),1.6,fh*.78,1.6)}
-  for(let i=0;i<=nw;i++){const z=-W/2+1+i*(W-2)/nw;for(const s of[-1,1])box(F,"marble",s*(L/2-1),y,z,1.6,fh*.78,1.6)}
+  for(let i=0;i<=nb;i++){const x=-L/2+1+i*(L-2)/nb;for(const s of[-1,1]){box(F,"marble",x,y,s*(W/2-1),1.6,fh*.78,1.6);if(!f)addSolid(F,x,s*(W/2-1),1.6,1.6,y0+y+fh*.78)}}
+  for(let i=0;i<=nw;i++){const z=-W/2+1+i*(W-2)/nw;for(const s of[-1,1]){box(F,"marble",s*(L/2-1),y,z,1.6,fh*.78,1.6);if(!f)addSolid(F,s*(L/2-1),z,1.6,1.6,y0+y+fh*.78)}}
   box(F,"marble",0,y+fh*.78,-(W/2-1),L-.4,fh*.22,1.8);box(F,"marble",0,y+fh*.78,W/2-1,L-.4,fh*.22,1.8);
   box(F,"marble",-(L/2-1),y+fh*.78,0,1.8,fh*.22,W-.4);box(F,"marble",L/2-1,y+fh*.78,0,1.8,fh*.22,W-.4)}
- box(F,"travertine",0,pod+fh*.78,0,L-3,.4,W-3);
- /* inner hall and clerestory nave */
- const nW=W*.36;box(F,"plaster",0,pod,0,L-9,h*.62,W-9);box(F,"plaster",0,pod+h*.62,0,L-12,h*.38,nW);
- addSolid(F,0,0,L-9,W-9,y0+pod+h);
+ for(const s of[-1,1]){box(F,"travertine",0,pod+fh*.78,s*(W-6)/4*2/2*1,L-3,.4,3);box(F,"travertine",s*(L-6)/2,pod+fh*.78,0,3,.4,W-9)}
+ /* inner hall: walls with a door on every side, a marble floor, two rows of columns along the nave; clerestory above */
+ const nW=W*.36,hL=L-9,hW=W-9;room(F,"plaster",0,0,hL,hW,pod,h*.62,1.2,[{s:"x+",w:6,h:8},{s:"x-",w:6,h:8},{s:"z+",w:6,h:8,o:-hL/4},{s:"z+",w:6,h:8},{s:"z+",w:6,h:8,o:hL/4},{s:"z-",w:6,h:8,o:-hL/4},{s:"z-",w:6,h:8},{s:"z-",w:6,h:8,o:hL/4}],y0);
+ box(F,"sectile",0,pod,0,hL-2.4,.05,hW-2.4);box(F,"plaster",0,pod+h*.62,0,L-12,h*.38,nW);
+ {const nc=Math.floor((hL-8)/6);for(let i=0;i<=nc;i++)for(const s of[-1,1])column(F,-(hL-8)/2+i*(hL-8)/nc,pod,s*nW/2,h*.62-.6,"cor")}
  flatRoof(F,0,pod+h*.62,0,L-1,W-1);gable(F,"tile",0,pod+h,0,L-11,nW+1,nW*.2,"plaster");
  box(F,"red",0,pod+h*.62-.9,-(W/2-.1),L,.7,.3);box(F,"red",0,pod+h*.62-.9,W/2-.1,L,.7,.3)};
 B.curia=function(b){const [lo]=groundUnder(b,b.L,b.W);const y0=lo,F=frame(b.cx,b.cz,b.ang,y0),L=b.L,W=b.W,h=b.h,fr=b.front;
- box(F,"brick",0,-1,0,L,h*.82+1,W);box(F,"plaster",0,0,0,L+.15,h*.3,W+.15);addSolid(F,0,0,L,W,y0+h);
+ box(F,"brick",0,-1,0,L,2.5,W);addSurf(F,0,0,L,W,y0+1.5);
+ room(F,"brick",0,0,L,W,1.5,h*.82-1.5,1.6,[{s:fr>0?"x+":"x-",w:4,h:7.5}],y0);
+ box(F,"sectile",0,1.5,0,L-3.2,.05,W-3.2);for(const sd of[-1,1])for(let k=0;k<3;k++){const zz=sd*(W/2-1.6-.6-k*1.2),hh=.4*(3-k);box(F,"marble",0,1.5,zz,L-8,hh,1.2);addSurf(F,0,zz,L-8,1.2,y0+1.5+hh)}
+ box(F,"marbleS",-fr*(L/2-3.2),1.5,0,1.4,1.1,1.4);addSolid(F,-fr*(L/2-3.2),0,1.4,1.4,y0+2.6);
  box(F,"marble",0,h*.82,0,L+.8,1,W+.8);gable(F,"tile",0,h*.82+1,0,L+1,W+1,W*.32,"brick");
- box(F,"bronze",fr*(L/2+.1),0,0,.2,7,3.5);for(let k=0;k<5;k++){box(F,"marble",fr*(L/2+2.5-k*.5),-1,0,5-k,1.3+k*.3,9);addSurf(F,fr*(L/2+2.5-k*.5),0,5-k,9,y0+.3+k*.3)}
+ for(const sd of[-1,1])box(F,"bronze",fr*(L/2-1.6)-fr*.9,1.5,sd*1.95,1.8,7.4,.15);for(let k=0;k<5;k++){box(F,"marble",fr*(L/2+2.5-k*.5),-1,0,5-k,1.3+k*.3,9);addSurf(F,fr*(L/2+2.5-k*.5),0,5-k,9,y0+.3+k*.3)}
  for(let i=0;i<3;i++)box(F,"dark",fr*(L/2+.1),h*.5,-5+i*5,.15,3.6,1.6)};
-B.box=function(b){const [lo]=groundUnder(b,b.L,b.W);const F=frame(b.cx,b.cz,b.ang,lo);box(F,b.mat||"plaster",0,-1,0,b.L,b.h+1,b.W);box(F,"marble",0,b.h,0,b.L+.5,.5,b.W+.5);flatRoof(F,0,b.h+.5,0,b.L-.5,b.W-.5);addSolid(F,0,0,b.L,b.W,lo+b.h)};
+B.box=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);if(b.door){const fl=hi-lo+.2,F=frame(b.cx,b.cz,b.ang,lo),fr=b.front||1;box(F,b.mat||"plaster",0,-1,0,b.L,fl+1,b.W);addSurf(F,0,0,b.L,b.W,lo+fl);
+  room(F,b.mat||"plaster",0,0,b.L,b.W,fl,b.h-fl,1.2,[{s:fr>0?"x+":"x-",w:3.4,h:4.6}],lo);box(F,"sectile",0,fl,0,b.L-2.4,.05,b.W-2.4);
+  stairs(F,b,"u",fr*b.L/2,fr,0,4,heightAt(...rot(b,fr*(b.L/2+2),0)),lo+fl,lo);box(F,"marble",0,b.h,0,b.L+.5,.5,b.W+.5);flatRoof(F,0,b.h+.5,0,b.L-.5,b.W-.5);return}
+ const F=frame(b.cx,b.cz,b.ang,lo);box(F,b.mat||"plaster",0,-1,0,b.L,b.h+1,b.W);box(F,"marble",0,b.h,0,b.L+.5,.5,b.W+.5);flatRoof(F,0,b.h+.5,0,b.L-.5,b.W-.5);addSolid(F,0,0,b.L,b.W,lo+b.h)};
 B.court=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const F=frame(b.cx,b.cz,b.ang,lo),L=b.L,W=b.W,h=b.h,d=11;
  box(F,"tufa",0,-(hi-lo)-1,0,L,hi-lo+1.3,W);
- for(const s of[-1,1]){box(F,"brick",0,0,s*(W/2-d/2),L,h,d);box(F,"brick",s*(L/2-d/2),0,0,d,h,W-2*d);addSolid(F,0,s*(W/2-d/2),L,d,lo+h);addSolid(F,s*(L/2-d/2),0,d,W-2*d,lo+h)}
+ const gate=b.front||1,gw=5,gl=(W-2*d-gw)/2;
+ for(const s of[-1,1]){box(F,"brick",0,0,s*(W/2-d/2),L,h,d);addSolid(F,0,s*(W/2-d/2),L,d,lo+h);
+  if(s!==gate){box(F,"brick",s*(L/2-d/2),0,0,d,h,W-2*d);addSolid(F,s*(L/2-d/2),0,d,W-2*d,lo+h)}
+  else{for(const t of[-1,1]){box(F,"brick",s*(L/2-d/2),0,t*(gw/2+gl/2),d,h,gl);addSolid(F,s*(L/2-d/2),t*(gw/2+gl/2),d,gl,lo+h)}box(F,"brick",s*(L/2-d/2),5.5,0,d,h-5.5,gw);box(F,"travertine",s*(L/2-d/2),0,0,d,.3,gw);addSurf(F,s*(L/2-d/2),0,d,gw,lo+.3)}}
  for(const s of[-1,1]){gable(F,"tile",0,h,s*(W/2-d/2),L,d+.8,2.2,"brick");gable(F,"tile",s*(L/2-d/2),h,0,d+.8,W-2*d,1,"brick")}
  box(F,"travertine",0,0,0,L-2*d,.3,W-2*d);addSurf(F,0,0,L-2*d,W-2*d,lo+.3);
  const iL=L-2*d-3,iW=W-2*d-3;for(let i=0;i<=Math.floor(iL/4);i++)for(const s of[-1,1])column(F,-iL/2+i*iL/Math.floor(iL/4),.3,s*iW/2,5,"ion")};
@@ -454,7 +482,8 @@ B.amphi=function(b){const y0=heightAt(b.cx,b.cz)-.5;const F=frame(b.cx,b.cz,b.an
    return false}});
  INSIDE.push({id:b.id,x:b.cx,z:b.cz,y:y0,r:E.ao,amphi:1})};
 B.precinct=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const F=frame(b.cx,b.cz,b.ang,hi),L=b.L,W=b.W,h=b.h;
- box(F,"travertine",0,lo-hi-1,0,L,hi-lo+1.4,W);addSurf(F,0,0,L,W,hi+.4);for(const s of[-1,1]){box(F,"tufa",0,0,s*W/2,L,h,2);box(F,"tufa",s*L/2,0,0,2,h,W);addSolid(F,0,s*W/2,L,2,lo+h);addSolid(F,s*L/2,0,2,W,lo+h)}
+ box(F,"travertine",0,lo-hi-1,0,L,hi-lo+1.4,W);addSurf(F,0,0,L,W,hi+.4);room(F,"tufa",0,0,L+2,W+2,.4,h,2,[{s:"x+",w:9,h:8},{s:"x-",w:9,h:8},{s:"z+",w:9,h:8},{s:"z-",w:9,h:8}],hi);
+ for(const [ax,e,dir] of [["u",L/2+1,1],["u",-L/2-1,-1],["v",W/2+1,1],["v",-W/2-1,-1]]){const g=ax==="u"?rot(b,e+dir*3,0):rot(b,0,e+dir*3);stairs(F,b,ax,e,dir,0,9,heightAt(...g),hi+.4,hi,"travertine")}
  for(const s of[-1,1]){gable(F,"tile",0,h*.6,s*(W/2-4),L-2,8,1.3,"tufa");for(let i=0;i<=16;i++)column(F,-L/2+5+i*(L-10)/16,.4,s*(W/2-7.5),h*.6-.4,"cor")}};
 
 /* ---------- city filler: blocks of insulae outside the monuments ---------- */
@@ -558,14 +587,16 @@ const GRID=new Map(),GC=16;
 function gridAdd(o,kind){const r=Math.hypot(o.L,o.W)/2;for(let i=Math.floor((o.cx-r)/GC);i<=Math.floor((o.cx+r)/GC);i++)for(let j=Math.floor((o.cz-r)/GC);j<=Math.floor((o.cz+r)/GC);j++){const k=i*100003+j;let c=GRID.get(k);if(!c)GRID.set(k,c={s:[],f:[]});c[kind].push(o)}}
 function buildGrid(){GRID.clear();SOLID.forEach(o=>gridAdd(o,"s"));SURF.forEach(o=>gridAdd(o,"f"))}
 const EMPTY={s:[],f:[]};function cell(x,z){return GRID.get(Math.floor(x/GC)*100003+Math.floor(z/GC))||EMPTY}
-function surfTop(s,x,z){if(!s.ramp)return s.top;const R=s.ramp;const tt=Math.max(0,Math.min(1,(projU(s,x,z)-R.u0)/(R.u1-R.u0)));return R.y0+(R.y1-R.y0)*(R.n?Math.min(1,(Math.floor(R.n*tt+1e-6)+1)/R.n):tt)}
+function surfTop(s,x,z){if(!s.ramp)return s.top;const R=s.ramp;const tt=Math.max(0,Math.min(1,((R.v?projV(s,x,z):projU(s,x,z))-R.u0)/(R.u1-R.u0)));return R.y0+(R.y1-R.y0)*(R.n?Math.min(1,(Math.floor(R.n*tt+1e-6)+1)/R.n):tt)}
 function standAt(x,z,feet){let g=heightAt(x,z);for(const c of CUST)if(Math.abs(x-c.cx)<c.R&&Math.abs(z-c.cz)<c.R)g=c.stand(x,z,feet,g);
  for(const s of cell(x,z).f){if(!rectIn(s,x,z))continue;const t=surfTop(s,x,z);if(t<=feet+.7&&t>g)g=t}return g}
 /* the ramp's u coordinates are in the building frame; store the frame origin with the surface */
 function projU(s,x,z){const F=s.F;if(!F)return 0;const c=Math.cos(F.a),sn=Math.sin(F.a);return (x-F.cx)*c+(z-F.cz)*sn}
+function projV(s,x,z){const F=s.F;if(!F)return 0;const c=Math.cos(F.a),sn=Math.sin(F.a);return -(x-F.cx)*sn+(z-F.cz)*c}
 /* blocked: a solid taller than a step, or a raised floor (podium, terrace) whose edge is higher than a step */
 function blocked(x,z,feet){for(const k of CUST)if(Math.abs(x-k.cx)<k.R&&Math.abs(z-k.cz)<k.R&&k.block(x,z,feet))return true;const c=cell(x,z);for(const o of c.s){if(o.top<=feet+.7||(o.bot!=null&&o.bot>feet+1.9))continue;if(rectIn(o,x,z))return true}
- for(const s of c.f){if(s.ramp||s.top<=feet+.7||s.top>feet+60)continue;if(s.thin&&s.top-2.5>feet)continue;if(rectIn(s,x,z))return true}return false}
+ for(const s of c.f){if(s.ramp){/* a flight of steps is climbed from below, never walked into from the side */if(rectIn(s,x,z)){const t=surfTop(s,x,z);if(t>feet+.7&&t<feet+60)return true}continue}
+  if(s.top<=feet+.7||s.top>feet+60)continue;if(s.thin&&s.top-2.5>feet)continue;if(rectIn(s,x,z))return true}return false}
 const KEY={};const stick={on:false,x:0,y:0,dx:0,dy:0};let drag=null;
 if(!EMB){
 addEventListener("keydown",e=>{KEY[e.code]=true;if(e.code==="KeyF"){P.fly=!P.fly;hint()}if(e.code==="F3"){e.preventDefault();perfOn=!perfOn}if(e.code==="KeyH")$("help").hidden=!$("help").hidden});
@@ -618,7 +649,7 @@ addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 
 }
 /* ---------- start ---------- */
-const SPOTS={saturn:{x:41,z:-69,yaw:2.53,pitch:.12,dist:3.2},colosseum:{x:590,z:150,yaw:-1.57,pitch:.15,dist:14},arena:{x:719,z:156,y:24,yaw:-1.15,pitch:.25,dist:9},forum:{x:128,z:-66,yaw:2.2,pitch:.18,dist:9}};
+const SPOTS={saturn:{x:41,z:-69,yaw:2.53,pitch:.12,dist:3.2},colosseum:{x:590,z:150,yaw:-1.57,pitch:.15,dist:14},arena:{x:727,z:170,y:24,yaw:-1.15,pitch:.25,dist:9},forum:{x:128,z:-66,yaw:2.2,pitch:.18,dist:9}};
 let nIns=0;
 function build(t,z){
  if(!t.h){const bin=atob(t.data),buf=new ArrayBuffer(bin.length),u8=new Uint8Array(buf);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);t.h=new Int16Array(buf)}T=t;Z=z;
@@ -627,12 +658,13 @@ function build(t,z){
   const n0=SURF.length;try{(B[b.type]||B.box)(b)}catch(err){console.warn("[real]",b.id,err)}
   /* remember the frame for ramp surfaces */
   for(let i=n0;i<SURF.length;i++)if(SURF[i].ramp)SURF[i].F={cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180}}
- terrain();nIns=filler();trees();buildColumns();buildGrid();
+ /* the auto-filled insulae are off: only buildings with records stand for now (ROME_FILLER=true brings them back) */
+ terrain();nIns=window.ROME_FILLER?filler():0;trees();buildColumns();buildGrid();
  for(const [k,list] of Object.entries(BUCKET)){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);const m=new THREE.Mesh(g,MAT[k]);m.castShadow=m.receiveShadow=true;scene.add(m)}}
 /* a solid at a point and height: for the game's camera, which must not pass into walls */
 function solidAt(x,z,y){return blocked(x,z,y-1)&&standAt(x,z,y+60)>y}
 if(EMB){build(EMB.terrain,EMB.zone);
- const api={SPOTS,INSIDE,P,T,Z,heightAt,standAt,blocked,solidAt,rectIn,SACRA,SOLID,scene,camera,insulae:nIns,columns:COL.length,renderer,
+ const api={SPOTS,INSIDE,P,T,Z,heightAt,standAt,blocked,solidAt,rectIn,SACRA,SOLID,SURF,BOXES,COL,scene,camera,insulae:nIns,columns:COL.length,renderer,
   tick(dt,now){if(window.__realTick)window.__realTick(dt,now);updateColumns(camera.position);updateCard()}};
  window.__real=api;if(window.__realReady)window.__realReady(api);return api}
 Promise.all([fetch("real/terrain.json").then(r=>r.json()),fetch("real/zone1.json").then(r=>r.json())]).then(([t,z])=>{
