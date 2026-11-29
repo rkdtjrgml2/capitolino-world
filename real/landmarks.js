@@ -115,7 +115,7 @@ function trees(){const Z=K.Z,heightAt=K.heightAt,rectIn=K.rectIn;const R3=rnd(5)
  const busy=Z.buildings.map(b=>({cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180,L:(b.precinct?b.precinct.L:(b.L||b.D||b.cellaD+b.pronD||20))+8,W:(b.precinct?b.precinct.W:(b.W||b.D||b.cellaW||20))+8}));
  busy.push({cx:Z.forum.cx+Math.cos(fa)*90,cz:Z.forum.cz+Math.sin(fa)*90,a:fa,L:420,W:118});
  const pts=[];const near=(x,z,d)=>pts.some(p=>Math.abs(p.x-x)<d&&Math.abs(p.z-z)<d&&Math.hypot(p.x-x,p.z-z)<d);
- const free=(x,z,gap)=>{const h=heightAt(x,z);if(h<9)return false;if(busy.some(r=>rectIn(r,x,z))||K.SOLID.some(o=>rectIn(o,x,z)))return false;if(K.sacraDist(x,z)<9)return false;if(K.CUST.some(c=>Math.hypot(x-c.cx,z-c.cz)<c.R+6))return false;if(K.Z.buildings.some(b=>{if(!NOTREE[b.type])return false;const a=b.ang*Math.PI/180,dx=x-b.cx,dz=z-b.cz;return Math.abs(dx*Math.cos(a)+dz*Math.sin(a))<b.L/2+30&&Math.abs(-dx*Math.sin(a)+dz*Math.cos(a))<b.W/2+30}))return false;return !near(x,z,gap)};
+ const free=(x,z,gap)=>{const h=heightAt(x,z);if(h<9)return false;if(K.streetBusy&&K.streetBusy(x,z))return false;if(busy.some(r=>rectIn(r,x,z))||K.SOLID.some(o=>rectIn(o,x,z)))return false;if(K.sacraDist(x,z)<9)return false;if(K.CUST.some(c=>Math.hypot(x-c.cx,z-c.cz)<c.R+6))return false;if(K.Z.buildings.some(b=>{if(!NOTREE[b.type])return false;const a=b.ang*Math.PI/180,dx=x-b.cx,dz=z-b.cz;return Math.abs(dx*Math.cos(a)+dz*Math.sin(a))<b.L/2+30&&Math.abs(-dx*Math.sin(a)+dz*Math.cos(a))<b.W/2+30}))return false;return !near(x,z,gap)};
  const slope=(x,z)=>Math.abs(heightAt(x+5,z)-heightAt(x-5,z))+Math.abs(heightAt(x,z+5)-heightAt(x,z-5));
  /* groves: a centre and a mix chosen by setting; trees keep a natural spacing of 5 to 9 m */
  for(let gi=0;gi<140;gi++){const x0=-320+R3()*820,z0=-330+R3()*720;const garden=Math.hypot(x0-230,z0-250)<190;const sl=slope(x0,z0);
@@ -982,6 +982,186 @@ B.thermae=function(b){const L=b.L,W=b.W;const F=frame(b.cx,b.cz,b.ang,0);
 NOTREE.thermae=1;
 if(!K.Z.buildings.some(b=>b.id==="thermae_antoninianae"))K.Z.buildings.push({id:"thermae_antoninianae",type:"thermae",ko:"카라칼라 목욕장 (안토니누스 목욕장)",la:"Thermae Antoninianae",cx:732,cz:1430,ang:44.6,L:426,W:280,floor:24.5,
  cert:{pos:"rec",size:"rec",look:"est"},note:"서기 212~216년 카라칼라 황제가 지은 대목욕장. 하드리아누스 시대(130년)에는 아직 없던 건물이지만 도시의 큰 목욕장을 보여 주려고 함께 지음. 평면(나타티오, 프리기다리움, 테피다리움, 원형 칼다리움, 두 팔라이스트라, 옆 엑세드라, 도서관)은 기록, 높이와 지붕은 추정"});
+
+
+/* =====================================================================================================
+   Streets and houses round the Forum: the Subura, the Velabrum, the Carinae, the valley south of the
+   Colosseum. Street routes follow the recorded ancient lines (Argiletum, Clivus Suburanus, Vicus Patricius,
+   Vicus Tuscus, Vicus Iugarius, Clivus Argentarius, the street between Palatine and Caelian, Via Labicana);
+   the side lanes and every single house are reconstructions in the manner of Ostia: brick insulae with shops
+   on the ground floor, wooden balconies, tiled roofs, and closed plaster domus with red dados.
+   ===================================================================================================== */
+/* ---- facade textures: each tile is two bays (7.2 m) wide and one storey high ---- */
+function bricks(xc,xh,S,R,course,tone){xc.fillStyle=tone;xc.fillRect(0,0,S,S);
+ for(let y=0;y<S;y+=course){const off=(y/course%2)*9;for(let x=-off;x<S;x+=18){const v=R();const u=R();xc.fillStyle=`rgb(${148+v*38-u*18|0},${84+v*22-u*10|0},${58+v*16|0})`;xc.fillRect(x+1.2,y+1.2,16,course-2)}
+  xc.fillStyle="rgba(196,184,160,.75)";xc.fillRect(0,y,S,1.3);xh.fillStyle="#606060";xh.fillRect(0,y,S,1)}}
+function windowAt(xc,xh,x0,x1,y0,y1,shut){/* dark opening, travertine sill, flat brick arch over it */
+ xc.fillStyle="#1b1410";xc.fillRect(x0,y0,x1-x0,y1-y0);const g=xc.createLinearGradient(0,y0,0,y1);g.addColorStop(0,"rgba(60,44,32,.0)");g.addColorStop(1,"rgba(70,52,36,.6)");xc.fillStyle=g;xc.fillRect(x0,y0,x1-x0,y1-y0);
+ xh.fillStyle="#202020";xh.fillRect(x0,y0,x1-x0,y1-y0);
+ xc.fillStyle="#d7cdb6";xc.fillRect(x0-5,y1,x1-x0+10,6);xh.fillStyle="#c8c8c8";xh.fillRect(x0-5,y1,x1-x0+10,6);
+ for(let k=0;k<9;k++){const t=k/8;xc.fillStyle=k%2?"#a5583a":"#b8694a";xc.fillRect(x0-6+t*(x1-x0+4),y0-10,(x1-x0+12)/9,10)}xh.fillStyle="#a0a0a0";xh.fillRect(x0-6,y0-10,x1-x0+12,10);
+ if(shut){/* wooden shutters folded back on both sides */for(const s of[-1,1]){const xs=s<0?x0-(x1-x0)/2-2:x1+2;xc.fillStyle="#5b3f28";xc.fillRect(xs,y0+2,(x1-x0)/2,y1-y0-4);xc.fillStyle="rgba(0,0,0,.35)";for(let p=1;p<4;p++)xc.fillRect(xs+p*(x1-x0)/8,y0+2,1,y1-y0-4);xh.fillStyle="#b0b0b0";xh.fillRect(xs,y0+2,(x1-x0)/2,y1-y0-4)}}}
+const FAC={
+ up:surface(256,[1,1],(xc,xh,S,R)=>{bricks(xc,xh,S,R,4,"#c9b79a");for(const b of[0,1]){const c=b*128+64;windowAt(xc,xh,c-19,c+19,72,184,b===0)}
+  xc.fillStyle="#b9a27f";xc.fillRect(0,S-6,S,6);xh.fillStyle="#b4b4b4";xh.fillRect(0,S-6,S,6)},1.1,31),
+ shop:surface(256,[1,1],(xc,xh,S,R)=>{bricks(xc,xh,S,R,3,"#c9b79a");
+  for(const b of[0,1]){const c=b*128+64,x0=c-44,x1=c+44,y0=96;
+   /* the doorway: travertine jambs and lintel, a relieving arch, the mezzanine window above */
+   xc.fillStyle=b?"#4e3522":"#21170f";xc.fillRect(x0,y0,x1-x0,S-y0);xh.fillStyle="#262626";xh.fillRect(x0,y0,x1-x0,S-y0);
+   if(b){for(let p=0;p<11;p++){xc.fillStyle=p%2?"#5d4029":"#543823";xc.fillRect(x0+p*8,y0,8,S-y0);xc.fillStyle="rgba(0,0,0,.45)";xc.fillRect(x0+p*8,y0,1,S-y0)}
+    xc.fillStyle="#3a281a";xc.fillRect(x0,y0+40,x1-x0,4);xc.fillRect(x0,y0+110,x1-x0,4);xh.fillStyle="#6a6a6a";xh.fillRect(x0,y0,x1-x0,S-y0)}
+   else{const g=xc.createLinearGradient(0,y0,0,S);g.addColorStop(0,"#120c08");g.addColorStop(1,"#3a2a1c");xc.fillStyle=g;xc.fillRect(x0,y0,x1-x0,S-y0);
+    /* a masonry counter across the front and jars on it */
+    xc.fillStyle="#cfc3a8";xc.fillRect(x0,S-56,(x1-x0)*.62,56);xc.fillStyle="#b8ab90";xc.fillRect(x0,S-56,(x1-x0)*.62,5);xh.fillStyle="#9a9a9a";xh.fillRect(x0,S-56,(x1-x0)*.62,56);
+    for(let j=0;j<3;j++){xc.fillStyle="#8a5132";xc.beginPath();xc.ellipse(x0+10+j*16,S-62,6,8,0,0,TAU);xc.fill()}}
+   xc.fillStyle="#d9cfb8";xc.fillRect(x0-6,y0-8,x1-x0+12,8);xc.fillRect(x0-6,y0,6,S-y0);xc.fillRect(x1,y0,6,S-y0);xh.fillStyle="#d0d0d0";xh.fillRect(x0-6,y0-8,x1-x0+12,8);xh.fillRect(x0-6,y0,6,S-y0);xh.fillRect(x1,y0,6,S-y0);
+   xc.strokeStyle="#a4573a";xc.lineWidth=7;xc.beginPath();xc.arc(c,y0-4,46,Math.PI*1.12,Math.PI*1.88);xc.stroke();xh.strokeStyle="#b0b0b0";xh.lineWidth=7;xh.beginPath();xh.arc(c,y0-4,46,Math.PI*1.12,Math.PI*1.88);xh.stroke();
+   windowAt(xc,xh,c-14,c+14,14,40,false)}},1.1,33),
+ pl:surface(256,[1,1],(xc,xh,S,R)=>{xc.fillStyle="#f1e9da";xc.fillRect(0,0,S,S);speck(xc,S,R,2200,.08,"255,255,255","120,100,80",3);
+  for(let i=0;i<6;i++){const g=xc.createLinearGradient(0,0,0,S);const x=R()*S;g.addColorStop(0,"rgba(120,100,80,0)");g.addColorStop(1,"rgba(120,100,80,.12)");xc.fillStyle=g;xc.fillRect(x,S*.4,8+R()*20,S*.6)}
+  for(const b of[0,1]){const c=b*128+64;windowAt(xc,xh,c-17,c+17,76,176,b===1)}
+  xc.fillStyle="#e2d6c2";xc.fillRect(0,S-8,S,8);xh.fillStyle="#b0b0b0";xh.fillRect(0,S-8,S,8)},.6,35),
+ dom:surface(256,[1,1],(xc,xh,S,R)=>{xc.fillStyle="#f1e9da";xc.fillRect(0,0,S,S);speck(xc,S,R,2200,.08,"255,255,255","120,100,80",3);
+  /* the red dado and a dark band over it; one small high window per bay */
+  xc.fillStyle="#8f3a26";xc.fillRect(0,S-70,S,70);xc.fillStyle="#3b2a22";xc.fillRect(0,S-74,S,4);speck(xc,S,R,600,.1,"200,120,90","40,20,10",2);
+  for(const b of[0,1]){const c=b*128+64;xc.fillStyle="#1b1410";xc.fillRect(c-9,40,18,26);xh.fillStyle="#303030";xh.fillRect(c-9,40,18,26)}},.6,37)};
+for(const [k,s] of Object.entries(FAC))MAT["fac_"+k]=new THREE.MeshStandardMaterial({map:s.map,normalMap:s.nmap,normalScale:new THREE.Vector2(s.nScale,s.nScale),roughness:.92});
+/* tinted plaster: ochre, cream, Pompeian red; the tint multiplies the light texture */
+for(const [k,c] of[["plA",0xe2b980],["plB",0xece0cc],["plC",0xd99a7c]])MAT["fac_"+k]=new THREE.MeshStandardMaterial({map:FAC.pl.map,normalMap:FAC.pl.nmap,normalScale:new THREE.Vector2(.6,.6),roughness:.95,color:c});
+for(const [k,c] of[["domA",0xf2e6d4],["domB",0xe6cfa8]])MAT["fac_"+k]=new THREE.MeshStandardMaterial({map:FAC.dom.map,normalMap:FAC.dom.nmap,normalScale:new THREE.Vector2(.6,.6),roughness:.95,color:c});
+/* basalt paving (selce): polygonal blocks with dark joints; sidewalks of beaten tufa slabs */
+MAT.selce=(()=>{const s=surface(256,[1/5,1/5],(xc,xh,S,R)=>{xc.fillStyle="#26241f";xc.fillRect(0,0,S,S);xh.fillStyle="#303030";xh.fillRect(0,0,S,S);
+  const P=[];for(let i=0;i<60;i++)P.push([R()*S,R()*S]);
+  /* Voronoi cells drawn as rounded blocks: wraps so the tile repeats */
+  const img=xc.getImageData(0,0,S,S),hm=xh.getImageData(0,0,S,S);const tone=P.map(()=>{const v=62+R()*34;return [v+6,v+2,v-4]});
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){let d1=1e9,d2=1e9,bi=0;for(let i=0;i<P.length;i++){let dx=Math.abs(x-P[i][0]),dy=Math.abs(y-P[i][1]);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy);const d=dx*dx+dy*dy;if(d<d1){d2=d1;d1=d;bi=i}else if(d<d2)d2=d}
+   const e=Math.sqrt(d2)-Math.sqrt(d1);const k=(y*S+x)*4;const t=tone[bi];const j=e<2.2?.35:1;const n=(R()-.5)*10;
+   img.data[k]=t[0]*j+n;img.data[k+1]=t[1]*j+n;img.data[k+2]=t[2]*j+n;const h=e<2.2?40:Math.min(220,120+e*6);hm.data[k]=hm.data[k+1]=hm.data[k+2]=h}
+  xc.putImageData(img,0,0);xh.putImageData(hm,0,0)},1.2,41);
+ return new THREE.MeshStandardMaterial({map:s.map,normalMap:s.nmap,normalScale:new THREE.Vector2(.8,.8),roughness:.82,metalness:0,color:0xd8d0c4,envMapIntensity:.3})})();
+MAT.crepido=(()=>{const s=surface(256,[1/2.4,1/2.4],(xc,xh,S,R)=>{ashlar(xc,xh,S,R,4,2,R=>{const v=150+R()*24;return `rgb(${v+14|0},${v-2|0},${v-30|0})`},"#6d5d48",3,"#a0a0a0")},.9,43);
+ return new THREE.MeshStandardMaterial({map:s.map,normalMap:s.nmap,normalScale:new THREE.Vector2(.9,.9),roughness:.92,envMapIntensity:.3})})();
+MAT.water2=MAT.water2||new THREE.MeshStandardMaterial({color:0x5a7f86,roughness:.15,metalness:.2});
+
+/* ---- the street network ---- */
+/* routes: points [x,z]; hw half width of the carriageway; d district key; rec true for a recorded line */
+const ROUTES=[
+ {id:"argiletum",d:"sub",hw:3,rec:true,p:[[322,-212],[400,-243],[489,-267]]},
+ {id:"suburanus",d:"sub",hw:3.4,rec:true,p:[[489,-267],[560,-283],[640,-300],[760,-338],[880,-380],[1000,-415]]},
+ {id:"patricius",d:"sub",hw:3,rec:true,p:[[575,-287],[640,-380],[720,-480],[820,-600],[945,-745]]},
+ {id:"carinae",d:"car",hw:2.8,p:[[489,-267],[500,-180],[545,-80],[605,-10]]},
+ {id:"tuscus",d:"vel",hw:3,rec:true,p:[[128,22],[112,70],[86,130],[58,196],[10,246],[-83,278]]},
+ {id:"iugarius",d:"vel",hw:3,rec:true,p:[[46,-24],[0,0],[-80,40],[-170,80],[-249,111]]},
+ {id:"argentarius",d:"vel",hw:2.8,rec:true,p:[[66,-160],[35,-205],[-20,-285],[-60,-380]]},
+ {id:"gregorio",d:"cael",hw:3.6,rec:true,p:[[660,300],[600,410],[530,560],[470,700]]},
+ {id:"labicana",d:"esq",hw:3.2,rec:true,p:[[880,190],[1000,225],[1150,262],[1300,300]]}];
+/* sites kept free: the Forum and the Colosseum valley, and the great works that come later or already stand */
+const KEEP=[{cx:120,cz:-405,a:.4,L:330,W:260,n:"Trajan's Forum and Markets (AD 112)"},{cx:990,cz:-170,a:.5,L:350,W:340,n:"Baths of Trajan"},
+ {cx:900,cz:40,a:.3,L:150,W:140,n:"Baths of Titus"},{cx:815,cz:120,a:.3,L:110,W:80,n:"Ludus Magnus"},{cx:740,cz:470,a:.2,L:220,W:200,n:"Temple of Claudius"}];
+const CARD={sub:{ko:"수부라 (서민 주거 지구)",la:"Subura",x:600,z:-330,note:"포룸 북동쪽 골짜기, 로마에서 가장 붐비던 서민 동네. 아르길레툼, 클리부스 수부라누스, 비쿠스 파트리키우스 길은 기록된 노선이고, 1층 가게와 나무 발코니를 단 인술라 하나하나는 오스티아를 본떠 지은 추정"},
+ vel:{ko:"벨라브룸과 비쿠스 투스쿠스",la:"Velabrum, Vicus Tuscus",x:40,z:150,note:"포룸에서 티베리스 강가 시장으로 내려가는 상점 거리. 길 노선은 기록, 가게와 집은 추정"},
+ car:{ko:"카리나이 (부유층 주택가)",la:"Carinae",x:520,z:-140,note:"에스퀼리누스 언덕 끝의 부촌. 붉은 아래띠를 두른 닫힌 도무스가 많았다. 길과 집은 추정"},
+ cael:{ko:"팔라티누스와 카일리우스 사이 거리",la:"Vicus inter Palatium et Caelium",x:590,z:450,note:"콜로세움에서 키르쿠스 막시무스 동쪽 끝으로 가는 개선 행렬 길. 노선은 기록, 집은 추정"},
+ esq:{ko:"라비카나 길",la:"Via Labicana",x:1050,z:235,note:"콜로세움 동쪽으로 나가는 큰길. 노선은 기록, 집은 추정"}};
+const DIST={sub:{ins:.92,fl:[3,5]},vel:{ins:.8,fl:[2,4]},car:{ins:.3,fl:[1,3]},cael:{ins:.6,fl:[2,4]},esq:{ins:.75,fl:[2,4]}};
+const SIDE=1.7;/* sidewalk width */
+const LOTS=[],LANES=[];let streetsBuilt=false;
+function segDist(x,z,p){let m=1e9;for(let i=0;i<p.length-1;i++){const [ax,az]=p[i],[bx,bz]=p[i+1];const dx=bx-ax,dz=bz-az;let t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));m=Math.min(m,Math.hypot(x-ax-t*dx,z-az-t*dz))}return m}
+function onStreet(x,z,pad){for(const r of ROUTES.concat(LANES))if(segDist(x,z,r.p)<r.hw+SIDE+(pad||0))return true;return false}
+K.streetBusy=(x,z)=>onStreet(x,z,1.5)||LOTS.some(o=>K.rectIn(o,x,z));
+/* a ribbon over the ground along a polyline, from offset o0 to o1 across, lifted by dy */
+function ribbon(p,o0,o1,dy,mat,step){const pos=[],idx=[];step=step||2.5;const pts=[];
+ for(let i=0;i<p.length-1;i++){const [ax,az]=p[i],[bx,bz]=p[i+1];const L=Math.hypot(bx-ax,bz-az);const n=Math.max(1,Math.ceil(L/step));for(let k=(i?1:0);k<=n;k++)pts.push([ax+(bx-ax)*k/n,az+(bz-az)*k/n,i,k===n])}
+ const nrm=pts.map((q,j)=>{const a=pts[Math.max(0,j-1)],b=pts[Math.min(pts.length-1,j+1)];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return [-dz/l,dx/l]});
+ const C=3;for(let j=0;j<pts.length;j++)for(let c=0;c<=C;c++){const o=o0+(o1-o0)*c/C;const x=pts[j][0]+nrm[j][0]*o,z=pts[j][1]+nrm[j][1]*o;pos.push(x,K.heightAt(x,z)+dy,z)}
+ for(let j=0;j<pts.length-1;j++)for(let c=0;c<C;c++){const a=j*(C+1)+c,b=a+C+1;if(o1>o0)idx.push(a,b,a+1,a+1,b,b+1);else idx.push(a,a+1,b,a+1,b+1,b)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+ /* faces must look up whichever way the ribbon runs */
+ const nn=g.attributes.normal;let up=0;for(let i=0;i<nn.count;i++)up+=nn.getY(i);if(up<0){const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t}g.computeVertexNormals()}
+ put(g,mat,new THREE.Matrix4())}
+/* the vertical curb face along one edge of the carriageway */
+function curb(p,o,y0,y1,mat){const pos=[],idx=[];let n=0;
+ for(let i=0;i<p.length-1;i++){const [ax,az]=p[i],[bx,bz]=p[i+1];const L=Math.hypot(bx-ax,bz-az),st=Math.max(1,Math.ceil(L/2.5));const nx=-(bz-az)/L,nz=(bx-ax)/L;
+  for(let k=0;k<st;k++){const t0=k/st,t1=(k+1)/st;const P0=[ax+(bx-ax)*t0+nx*o,az+(bz-az)*t0+nz*o],P1=[ax+(bx-ax)*t1+nx*o,az+(bz-az)*t1+nz*o];const h0=K.heightAt(P0[0],P0[1]),h1=K.heightAt(P1[0],P1[1]);
+   pos.push(P0[0],h0+y0,P0[1],P1[0],h1+y0,P1[1],P1[0],h1+y1,P1[1],P0[0],h0+y1,P0[1]);if(o>0)idx.push(n,n+2,n+1,n,n+3,n+2);else idx.push(n,n+1,n+2,n,n+2,n+3);n+=4}}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();put(g,mat,new THREE.Matrix4())}
+function buildStreet(r,i){const dy=.06+i*.004;ribbon(r.p,-r.hw,r.hw,dy,"selce");
+ for(const s of[-1,1]){ribbon(r.p,s*r.hw,s*(r.hw+SIDE),.3,"crepido");curb(r.p,s*r.hw,dy-.02,.3,"travertine")}}
+/* a street fountain (lacus): a basin of travertine slabs and a pillar with a bronze spout */
+function lacus(x,z,ang){const y=K.heightAt(x,z)+.3;const F=frame(x,z,ang,0);
+ box(F,"travertine",0,y-.3,0,2.6,.15,1.6);for(const s of[-1,1]){box(F,"travertine",0,y-.15,s*.72,2.6,.9,.16);box(F,"travertine",s*1.22,y-.15,0,.16,.9,1.6)}
+ plane(F,"water2",0,y+.55,0,2.3,1.3,0);box(F,"travertine",0,y-.15,-.95,.5,1.7,.3);box(F,"bronze",0,y+1.1,-.72,.1,.1,.22)}
+/* ---- houses ---- */
+function wallsUV(F,mat,w,d,y,h,vh){/* four walls, texture tile vh high and 7.2 m wide */
+ for(const [len,x,z,ry] of[[w,0,d/2,0],[w,0,-d/2,Math.PI],[d,w/2,0,Math.PI/2],[d,-w/2,0,-Math.PI/2]]){const g=new THREE.PlaneGeometry(len,h);g.translate(0,h/2,0);const uv=g.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*len/7.2,uv.getY(i)*h/vh);put(g,mat,mul(F,M(x,y,z),RY(ry)),true)}}
+function roof(F,w,d,y,pitch,mat){/* gable along x with overhang; gable ends in brick */
+ const o=.55,W=w+o*2,D=d/2+o,rise=(d/2)*pitch;const g=new THREE.BufferGeometry();
+ const v=[-W/2,y-o*pitch,D, W/2,y-o*pitch,D, W/2,y+rise,0, -W/2,y+rise,0, W/2,y-o*pitch,-D, -W/2,y-o*pitch,-D];
+ g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));g.setIndex([0,1,2,0,2,3,4,5,3,4,3,2]);g.computeVertexNormals();put(g,mat,F);
+ const t=new THREE.BufferGeometry();t.setAttribute("position",new THREE.Float32BufferAttribute([w/2,y,d/2, w/2,y,-d/2, w/2,y+rise,0, -w/2,y,-d/2, -w/2,y,d/2, -w/2,y+rise,0],3));t.computeVertexNormals();put(t,"brick",F)}
+function insula(F,w,d,y,floors,R){const gh=4.4,fh=3.2,H=gh+floors*fh;
+ const pl=R()<.35?["fac_plA","fac_plB","fac_plC"][Math.floor(R()*3)]:null;
+ wallsUV(F,"fac_shop",w,d,y,gh,4.4);wallsUV(F,pl||"fac_up",w,d,y+gh,floors*fh,fh);
+ /* string courses at every floor on the street front */
+ for(let k=0;k<=floors;k++)box(F,pl?"travertine":"brick",0,y+gh+k*fh-.12,d/2+.08,w+.2,.22,.18);
+ /* a wooden balcony along the first floor on most blocks, on beams */
+ if(R()<.65){const bw=w-1.2;box(F,"wood",0,y+gh+.05,d/2+.65,bw,.16,1.3);box(F,"wood",0,y+gh+.21,d/2+1.26,bw,.9,.06);
+  for(let k=0;k<=Math.floor(bw/1.8);k++){const x=-bw/2+k*bw/Math.floor(bw/1.8);box(F,"wood",x,y+gh-.25,d/2+.6,.14,.3,1.2);box(F,"wood",x,y+gh+.21,d/2+1.24,.08,.95,.08)}}
+ roof(F,w,d,y+H,.36,"tile");return H}
+function domus(F,w,d,y,floors,R){const h=floors===1?5.6:4.4+3.6;const m=R()<.5?"fac_domA":"fac_domB";
+ /* shops either side of the entrance on the street, closed plaster walls elsewhere */
+ wallsUV(F,m,w,d,y,h,h>6?8:5.6);
+ const sw=Math.max(3.6,Math.floor((w-4)/2/3.6)*3.6);if(w>=11){for(const s of[-1,1]){const g=new THREE.PlaneGeometry(sw,4.4);g.translate(0,2.2,0);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*sw/7.2,uv.getY(i));put(g,"fac_shop",mul(F,M(s*(w/2-sw/2-.2),y,d/2+.03)),true)}}
+ /* the entrance (fauces): a tall door with a travertine frame and a little pediment */
+ box(F,"dark",0,y,d/2+.02,1.8,3.2,.05);box(F,"wood",0,y,d/2+.05,1.6,3.0,.04);for(const s of[-1,1])box(F,"travertine",s*1.05,y,d/2+.1,.3,3.4,.22);box(F,"travertine",0,y+3.4,d/2+.12,2.5,.3,.28);
+ roof(F,w,d,y+h,.3,"tile");return h}
+/* lots along one side of a route: front at the sidewalk edge, facing the street */
+function frontage(r,side,R,dist){const off=r.hw+SIDE;const P=r.p;let carry=R()*4;
+ for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1];const L=Math.hypot(bx-ax,bz-az);const ux=(bx-ax)/L,uz=(bz-az)/L,nx=-uz*side,nz=ux*side;
+  let s=carry+3;while(s<L-6){const ins=R()<dist.ins;const nb=ins?3+Math.floor(R()*4):3+Math.floor(R()*3);const w=nb*3.6,d=ins?12+Math.floor(R()*4)*3.6:14+R()*10;
+   if(s+w>L-3)break;const sc=s+w/2;const cx=ax+ux*sc+nx*(off+d/2),cz=az+uz*sc+nz*(off+d/2);
+   const ang=Math.atan2(-nx,nz);if(tryLot(cx,cz,ang,w,d,r,ins,dist,R)){
+    /* a second house behind, across a narrow back alley */
+    if(R()<.75){const ins2=R()<dist.ins,d2=ins2?12+Math.floor(R()*3)*3.6:14+R()*8,w2=Math.max(3,nb-(R()<.5?1:0))*3.6,o2=off+d+2.6+d2/2;tryLot(ax+ux*sc+nx*o2,az+uz*sc+nz*o2,ang,w2,d2,r,ins2,dist,R)}
+    s+=w+(R()<.25?2.5+R()*3:.3)}else s+=4}
+  carry=0}}
+function tryLot(cx,cz,ang,w,d,r,ins,dist,R){const o={cx,cz,a:ang,L:w,W:d};const c=Math.cos(ang),s=Math.sin(ang);
+ const pts=[];for(const u of[-.5,0,.5])for(const v of[-.5,0,.5])pts.push([cx+c*u*w-s*v*d,cz+s*u*w+c*v*d]);
+ let lo=1e9,hi=-1e9;for(const [x,z] of pts){const h=K.heightAt(x,z);if(h<9.5)return false;lo=Math.min(lo,h);hi=Math.max(hi,h)}
+ if(hi-lo>7)return false;
+ for(const [x,z] of pts){if(BUSY.some(b=>K.rectIn(b,x,z)))return false;if(Math.hypot((x-719)/1.2,z-160)<150)return false;
+  for(const q of ROUTES.concat(LANES))if(segDist(x,z,q.p)<q.hw+SIDE-.35)return false}
+ const sh={cx,cz,a:ang,L:w-.4,W:d-.4};for(const L2 of LOTS){if(Math.hypot(L2.cx-cx,L2.cz-cz)>(w+d+L2.L+L2.W)/2)continue;
+  if(pts.some(([x,z])=>K.rectIn(L2,x,z)))return false;const c2=Math.cos(L2.a),s2=Math.sin(L2.a);for(const u of[-.5,.5])for(const v of[-.5,.5])if(K.rectIn(sh,L2.cx+c2*u*L2.L-s2*v*L2.W,L2.cz+s2*u*L2.L+c2*v*L2.W))return false}
+ LOTS.push(o);
+ /* the front sits at street level; the lot is levelled on a brick plinth down to the lowest ground */
+const yF=Math.max(lo+.3,Math.min(hi,K.heightAt(cx+(-s)*(d/2),cz+c*(d/2))+.3));
+ const F=frame(cx,cz,ang*180/Math.PI,0);if(yF-lo>.2)box(F,"brick",0,lo-1,0,w,yF-lo+1,d);
+ const fl=dist.fl[0]+Math.floor(R()*(dist.fl[1]-dist.fl[0]+1));
+ if(ins)insula(F,w,d,yF,fl,R);else domus(F,w,d,yF,Math.min(2,fl),R);return true}
+let BUSY=null;
+/* side lanes: narrow vici leaving a route at right angles, cut short where they meet anything */
+function lanes(r,R){const P=r.p;for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1];const L=Math.hypot(bx-ax,bz-az);const ux=(bx-ax)/L,uz=(bz-az)/L;
+ for(let s=35+R()*30;s<L-20;s+=55+R()*45){const side=R()<.5?-1:1;const nx=-uz*side,nz=ux*side;const x0=ax+ux*s+nx*(r.hw+.5),z0=az+uz*s+nz*(r.hw+.5);
+  const tw=.25*(R()-.5);const dx=nx*Math.cos(tw)-nz*Math.sin(tw),dz=nx*Math.sin(tw)+nz*Math.cos(tw);let len=0;
+  for(let t=4;t<110;t+=4){const x=x0+dx*t,z=z0+dz*t;if(K.heightAt(x,z)<9.5||BUSY.some(b=>K.rectIn(b,x,z))||Math.hypot((x-719)/1.2,z-160)<150||LOTS.some(o=>K.rectIn(o,x,z)))break;
+   if(ROUTES.concat(LANES).some(q=>q!==r&&segDist(x,z,q.p)<q.hw+SIDE+4))break;len=t}
+  if(len>=40)LANES.push({id:r.id+"_v"+LANES.length,d:r.d,hw:2.1,p:[[x0,z0],[x0+dx*len,z0+dz*len]]})}}}
+B.district=function(b){if(streetsBuilt)return;streetsBuilt=true;const Z=K.Z;const R=rnd(77);
+ BUSY=Z.buildings.filter(o=>o.type!=="district").map(o=>({cx:o.cx,cz:o.cz,a:(o.ang||0)*Math.PI/180,L:(o.precinct?o.precinct.L:(o.L||o.D||o.cellaD+o.pronD||20))+10,W:(o.precinct?o.precinct.W:(o.W||o.D||o.cellaW||20))+10}));
+ const fa=Z.forum.ang*Math.PI/180;BUSY.push({cx:Z.forum.cx+Math.cos(fa)*90,cz:Z.forum.cz+Math.sin(fa)*90,a:fa,L:430,W:130},{cx:-90,cz:-150,a:0,L:180,W:230},{cx:230,cz:240,a:.7,L:340,W:310});
+ for(const k of KEEP)BUSY.push(k);
+ for(const r of ROUTES)lanes(r,R);for(const r of LANES.slice())lanes(r,R);
+ ROUTES.concat(LANES).forEach((r,i)=>buildStreet(r,i));
+ for(const r of ROUTES)for(const side of[-1,1])frontage(r,side,R,DIST[r.d]);
+ for(const r of LANES)for(const side of[-1,1])frontage(r,side,R,DIST[r.d]);
+ /* a fountain near the start of each recorded street, on the sidewalk */
+ for(const r of ROUTES){const [ax,az]=r.p[0],[bx,bz]=r.p[1];const L=Math.hypot(bx-ax,bz-az);const t=Math.min(.5,24/L);const nx=-(bz-az)/L,nz=(bx-ax)/L;
+  const x=ax+(bx-ax)*t+nx*(r.hw+SIDE*.5),z=az+(bz-az)*t+nz*(r.hw+SIDE*.5);if(!LOTS.some(o=>K.rectIn(o,x,z)))lacus(x+nx*1.2,z+nz*1.2,Math.atan2(-nx,nz)*180/Math.PI)}
+ window.__romeStreets=ROUTES.concat(LANES).map(r=>({p:r.p,hw:r.hw}));
+ console.log("[streets]",ROUTES.length+LANES.length,"streets,",LOTS.length,"houses");b._busy=true};
+for(const [k,c] of Object.entries(CARD)){const id="district_"+k;if(!K.Z.buildings.some(b=>b.id===id))K.Z.buildings.push({id,type:"district",ko:c.ko,la:c.la,cx:c.x,cz:c.z,ang:0,L:90,W:90,cert:{pos:"rec",size:"est",look:"est"},note:c.note})}
 
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
