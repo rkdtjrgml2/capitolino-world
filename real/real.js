@@ -639,7 +639,9 @@ const CERT={rec:["기록","rec"],est:["추정","est"]};let near=null;
 function updateCard(){let best=null,bd=1e9;for(const b of Z.buildings){const r=Math.max(b.L||b.D||45,b.W||b.D||30)/2+18;const d=Math.hypot(b.cx-P.x,b.cz-P.z);if(d<r&&d<bd){bd=d;best=b}}
  if(best===near)return;near=best;const el=$(EMB?"rcard":"card");if(!el)return;if(!best){el.hidden=true;return}el.hidden=false;
  const c=best.cert||{};const tag=(k,l)=>{const v=CERT[c[k]]||CERT.est;return `<span class="tag ${v[1]}">${l} ${v[0]}</span>`};
- el.innerHTML=`<div class="la">${best.la}</div><div class="ko">${best.ko}</div><div>${tag("pos","위치")}${tag("size","크기")}${tag("look","모습")}</div>${best.note?`<p>${best.note}</p>`:""}`}
+ const B=window.CAPL&&CAPL.bld?CAPL.bld(best):{name:best.ko,note:best.note,pos:"위치",size:"크기",look:"모습",rec:"기록",est:"추정"};CERT.rec[0]=B.rec;CERT.est[0]=B.est;
+ el.innerHTML=`<div class="la">${best.la}</div>${B.name?`<div class="ko">${B.name}</div>`:""}<div>${tag("pos",B.pos)}${tag("size",B.size)}${tag("look",B.look)}</div>${B.note?`<p>${B.note}</p>`:""}`}
+window.addEventListener("caplang",()=>{near=undefined});
 
 /* ---------- performance panel ---------- */
 let perfOn=Q.get("perf")==="1",frames=0,last=performance.now(),fps=0;

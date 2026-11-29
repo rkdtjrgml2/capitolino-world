@@ -238,12 +238,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 
 <div id="stage"></div><div id="rcard" hidden></div>
 <div id="loading"><div class="lt">CAPITOLINO</div><div class="ls" id="ldSub"></div><div class="lb"><i id="ldBar"></i></div><div class="tip" id="ldTip"></div></div>
+<script src="lang/i18n.js?v=20261129a"></script><script src="lang/zh.js?v=20261129a"></script><script src="lang/es.js?v=20261129a"></script><script src="lang/hi.js?v=20261129a"></script><script src="lang/ar.js?v=20261129a"></script><script src="lang/buildings.js?v=20261129a"></script>
 <script>
 (function(){var L="en";try{var q=new URLSearchParams(location.search).get("server")||localStorage.getItem("cap3d.server")||"",n=(navigator.language||"").toLowerCase();
  L=q==="kr"?"ko":q==="jp"?"ja":q==="us"?"en":n.indexOf("ko")===0?"ko":n.indexOf("ja")===0?"ja":"en"}catch(e){}
  var D={ko:{s:"로마로 가는 길을 닦는 중",h:"팁",t:["나무를 모아 포룸 시장에 팔면 데나리우스를 법니다","땅을 사고 나무를 베어 낸 자리에 도무스를 지을 수 있습니다","내 간판에 링크를 걸면 지나가는 시민이 봅니다","M을 누르면 지도, I를 누르면 가방이 열립니다","좋은 무기를 들면 사냥이 빨라집니다"]},
  en:{s:"Paving the road to Rome",h:"Tip",t:["Gather wood and sell it at the Forum market for denarii","Buy land, clear the trees, then build a domus","Hang your link on a sign and passing citizens will see it","Press M for the map and I for your bag","A better weapon makes hunting faster"]},
- ja:{s:"ローマへの道を整えています",h:"ヒント",t:["木を集めてフォルムの市場で売るとデナリウスが手に入ります","土地を買って木を切り開けばドムスを建てられます","看板にリンクを掛けると通りかかる市民が見ます","Mで地図、Iでかばんが開きます","良い武器を持つと狩りが速くなります"]}}[L];
+ ja:{s:"ローマへの道を整えています",h:"ヒント",t:["木を集めてフォルムの市場で売るとデナリウスが手に入ります","土地を買って木を切り開けばドムスを建てられます","看板にリンクを掛けると通りかかる市民が見ます","Mで地図、Iでかばんが開きます","良い武器を持つと狩りが速くなります"]}};if(window.CAPL){L=CAPL.pick(L);CAPL.fill("D",D);document.documentElement.lang=L}D=D[L]||D.en;
  var $=function(i){return document.getElementById(i)},k=Math.floor(Math.random()*D.t.length),p=0;
  $("ldSub").textContent=D.s;function tip(){$("ldTip").innerHTML="<b>"+D.h+"</b>"+D.t[k%D.t.length];k++}tip();
  var ti=setInterval(tip,3200),bi=setInterval(function(){p+=(92-p)*.06;$("ldBar").style.width=p.toFixed(1)+"%"},120);
@@ -473,14 +474,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script src="vendor/GLTFLoader.js"></script><script src="vendor/SkeletonUtils.js"></script><script src="vendor/meshopt_decoder.js"></script>
 <script>/* the real scale Rome map replaces the old hand made map; /classic or ?classic=1 keeps the old one */
 window.ROME_EMBED=!/\/classic/.test(location.pathname)&&new URLSearchParams(location.search).get("classic")!=="1";</script>
-<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261129e"></script><script src="real/real.js?v=20261129f"></script><script src="real/solid.js?v=20261129b"></script>
+<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261129e"></script><script src="real/real.js?v=20261129g"></script><script src="real/solid.js?v=20261129b"></script>
 <script>
 (function(){
 "use strict";
 /* ============ text ============ */
 const T={
  ko:{sub:"혼자 걷는 로마",tag:"돈이라는 말이 태어난 언덕, 카피톨리노에서 시작합니다",
-  human:"사람",crow:"까마귀",deer:"사슴",wolf:"늑대",humanCap:"걷기, 사냥",crowCap:"날기",deerCap:"달리기",serverPick:"국가 서버",whoPick:"나그네로 둘러보기",visNote:"동물이나 사람을 골라 가볍게 돌아다닙니다. 계정에는 저장되지 않습니다",acctPick:"시민으로 입장",google:"Google로 로그인 · 회원가입",acctNote:"회원이 되면 데나리우스, 땅, 간판이 저장됩니다. 로그인은 준비 중이고, 지금은 나그네로 둘러볼 수 있습니다",acctSoon:"로그인은 곧 열립니다. 지금은 나그네로 들어가 주세요",soon:"준비 중",srvOpenNote:"한국어 서버입니다. 미국, 일본 서버도 열려 있습니다",srvSoonNote:"서버는 준비 중입니다",wolfCap:"사냥",hare:"토끼",hareCap:"재빠름",boar:"멧돼지",boarCap:"돌진",bear:"곰",bearCap:"강함",fish:"물고기",fishCap:"강에서만",hintKeyFish:"WASD 헤엄 · Q E 시점 회전 · Shift 빠르게 · 강 안에서만 움직입니다",
+  human:"사람",crow:"까마귀",deer:"사슴",wolf:"늑대",humanCap:"걷기, 사냥",crowCap:"날기",deerCap:"달리기",serverPick:"국가 서버",whoPick:"나그네로 둘러보기",visNote:"동물이나 사람을 골라 가볍게 돌아다닙니다. 계정에는 저장되지 않습니다",acctPick:"시민으로 입장",google:"Google로 로그인 · 회원가입",acctNote:"회원이 되면 데나리우스, 땅, 간판이 저장됩니다. 로그인은 준비 중이고, 지금은 나그네로 둘러볼 수 있습니다",acctSoon:"로그인은 곧 열립니다. 지금은 나그네로 들어가 주세요",soon:"준비 중",srvOpenNote:"한국, 미국, 일본 서버가 열려 있습니다. 언어는 오른쪽 위 국기에서 바꿉니다",srvSoonNote:"서버는 준비 중입니다",wolfCap:"사냥",hare:"토끼",hareCap:"재빠름",boar:"멧돼지",boarCap:"돌진",bear:"곰",bearCap:"강함",fish:"물고기",fishCap:"강에서만",hintKeyFish:"WASD 헤엄 · Q E 시점 회전 · Shift 빠르게 · 강 안에서만 움직입니다",
   enter:"입장",note:"시제품 0.2 · 지형은 실제 로마의 언덕과 테베레 강 배치를 줄여 손으로 놓은 추정치입니다",
   hintKey:"WASD 이동 · Space 점프 · 클릭 공격 · F 줍기, 채집 · G 버리기 · 1~8 단축 칸 · I 소지품 · M 지도 · H 도움말",hintKeyCrow:"WASD 날기 · Q E 시점 회전 · Space 위로 · C 아래로",hintKeyBeast:"WASD 이동 · Space 점프 · 클릭이나 F 공격 · Q E 시점 회전 · H 도움말",
   hintTouch:"왼쪽 아래를 끌어 이동 · 오른쪽을 끌어 시점 회전",hintTouchCrow:"왼쪽 아래를 끌어 날기 · 화살표로 높이",
@@ -494,7 +495,7 @@ const T={
   zones:{mint:"유노 모네타 조폐소",market:"광장 시장",wood:"숲 · 나무",game:"사냥터",fish:"물고기 터",stone:"채석장",iron:"철광",silver:"은광",gold:"금광"},grade:["하급","중급","상급"],danger:"위험",mapTip:"지도를 누르면 넓게 봅니다",
   inv:"소지품",slots:{hand:"손",body:"몸",feet:"발",back:"등"},empty:"빈 칸",bag:"가방",denarius:"데나리우스",bagFull:"가방이 가득 찼습니다",tooFar:"가까이 가서 주우세요",equip:"바꿔 들기",invTip:"가방의 도구를 누르면 손에 듭니다",soonSlot:"방어구는 곧 열립니다",hotbar:"단축 칸",res:{denarius:"데나리우스",food:"식량",wood:"나무",stone:"돌",iron:"철",silver:"은",gold:"금",hide:"가죽"},drop:"버리기",dropped:"버렸습니다",needPick:"곡괭이가 필요합니다",depleted:"다 캤습니다. 잠시 뒤 다시 생깁니다",trade:"광장 상인",sell:"팔기",sellAll:"모두",buy:"사기",noMoney:"데나리우스가 모자랍니다",noItem:"팔 것이 없습니다",bagFull2:"단축 칸이 가득 찼습니다",talk:"상인과 거래",tradeNote:"데나리우스는 광장 상인에게서만 나옵니다. 자원을 팔고 도구를 사세요",cast:"찌를 던졌습니다. 느낌표가 뜨면 클릭",bite:"지금!",miss:"놓쳤습니다",needWater:"물가에서 던지세요",needRod:"낚싯대를 들고 물가에서 F",keys:"<b>조작</b> WASD 이동 · Shift 달리기 · Space 점프 · 왼쪽 클릭 공격 · F 줍기, 채집, 거래 · G 버리기 · 1~8 단축 칸 · I 또는 Tab 소지품 · M 지도 · H 도움말 · Esc 닫기 · Q E 또는 오른쪽 끌기 시점 회전"},
  en:{sub:"Walk Rome Alone",tag:"Start on the Capitoline, the hill where the word money was born",
-  human:"Human",crow:"Crow",deer:"Deer",wolf:"Wolf",humanCap:"walk, hunt",crowCap:"fly",deerCap:"run",serverPick:"Country server",whoPick:"Look around as a visitor",visNote:"Pick an animal or a person and wander freely. Nothing is saved to an account",acctPick:"Enter as a citizen",google:"Sign in with Google",acctNote:"Members keep their denarii, land and signs. Sign in is coming soon",acctSoon:"Sign in opens soon. Enter as a visitor for now",soon:"coming soon",srvOpenNote:"English server. Korea and Japan are open too",srvSoonNote:"server is coming soon",wolfCap:"hunt",hare:"Hare",hareCap:"quick",boar:"Boar",boarCap:"charge",bear:"Bear",bearCap:"strong",fish:"Fish",fishCap:"river only",hintKeyFish:"WASD swim · Q E turn view · Shift faster · stays in the river",
+  human:"Human",crow:"Crow",deer:"Deer",wolf:"Wolf",humanCap:"walk, hunt",crowCap:"fly",deerCap:"run",serverPick:"Country server",whoPick:"Look around as a visitor",visNote:"Pick an animal or a person and wander freely. Nothing is saved to an account",acctPick:"Enter as a citizen",google:"Sign in with Google",acctNote:"Members keep their denarii, land and signs. Sign in is coming soon",acctSoon:"Sign in opens soon. Enter as a visitor for now",soon:"coming soon",srvOpenNote:"Korea, US and Japan servers are open. Change the language with the flag at top right",srvSoonNote:"server is coming soon",wolfCap:"hunt",hare:"Hare",hareCap:"quick",boar:"Boar",boarCap:"charge",bear:"Bear",bearCap:"strong",fish:"Fish",fishCap:"river only",hintKeyFish:"WASD swim · Q E turn view · Shift faster · stays in the river",
   enter:"Enter",note:"Prototype 0.2 · Terrain is a hand placed estimate of Rome's real hills and the Tiber",
   hintKey:"WASD move · Space jump · Click attack · F pick up, gather · G drop · 1 to 8 hotbar · I inventory · M map · H help",hintKeyCrow:"WASD fly · Q E turn view · Space up · C down",hintKeyBeast:"WASD move · Space jump · Click or F attack · Q E turn · H help",
   hintTouch:"Drag bottom left to move · drag right side to turn the view",hintTouchCrow:"Drag bottom left to fly · arrows for height",
@@ -508,7 +509,7 @@ const T={
   zones:{mint:"Mint of Juno Moneta",market:"Market square",wood:"Forest · wood",game:"Hunting ground",fish:"Fishing spot",stone:"Quarry",iron:"Iron mine",silver:"Silver mine",gold:"Gold mine"},grade:["poor","fair","rich"],danger:"danger",mapTip:"Tap the map to zoom out",
   inv:"Inventory",slots:{hand:"Hand",body:"Body",feet:"Feet",back:"Back"},empty:"empty",bag:"Bag",denarius:"denarii",bagFull:"Your bag is full",tooFar:"Walk closer to pick it up",equip:"Equip",invTip:"Tap a tool in the bag to hold it",soonSlot:"armor coming soon",hotbar:"Hotbar",res:{denarius:"denarii",food:"food",wood:"wood",stone:"stone",iron:"iron",silver:"silver",gold:"gold",hide:"hide"},drop:"Drop",dropped:"Dropped",needPick:"You need a pickaxe",depleted:"Mined out. It comes back in a while",trade:"Market trader",sell:"Sell",sellAll:"All",buy:"Buy",noMoney:"Not enough denarii",noItem:"Nothing to sell",bagFull2:"Hotbar is full",talk:"Trade",tradeNote:"Denarii only come from the market traders. Sell resources, buy tools",cast:"Line cast. Click when the ! appears",bite:"Now!",miss:"It got away",needWater:"Cast from the water edge",needRod:"Hold a fishing rod by water and press F",keys:"<b>Controls</b> WASD move · Shift run · Space jump · Left click attack · F pick up, gather, trade · G drop · 1 to 8 hotbar · I or Tab inventory · M map · H help · Esc close · Q E or drag to turn"},
  ja:{sub:"ひとりで歩くローマ",tag:"お金という言葉が生まれた丘、カピトリーノから始まります",
-  human:"人",crow:"カラス",deer:"シカ",wolf:"オオカミ",humanCap:"歩く、狩る",crowCap:"飛ぶ",deerCap:"走る",serverPick:"国別サーバー",whoPick:"旅人として見て回る",visNote:"動物か人を選んで気軽に歩き回れます。アカウントには保存されません",acctPick:"市民として入る",google:"Googleでログイン・新規登録",acctNote:"会員になるとデナリウス、土地、看板が保存されます。ログインは準備中です。今は旅人として見て回れます",acctSoon:"ログインはまもなく開きます。今は旅人として入ってください",soon:"準備中",srvOpenNote:"日本語サーバーです。韓国、アメリカも開いています",srvSoonNote:"サーバーは準備中です",wolfCap:"狩る",hare:"ウサギ",hareCap:"すばやい",boar:"イノシシ",boarCap:"突進",bear:"クマ",bearCap:"強い",fish:"魚",fishCap:"川の中だけ",hintKeyFish:"WASD 泳ぐ · Q E 視点回転 · Shift 速く · 川の中だけ動けます",
+  human:"人",crow:"カラス",deer:"シカ",wolf:"オオカミ",humanCap:"歩く、狩る",crowCap:"飛ぶ",deerCap:"走る",serverPick:"国別サーバー",whoPick:"旅人として見て回る",visNote:"動物か人を選んで気軽に歩き回れます。アカウントには保存されません",acctPick:"市民として入る",google:"Googleでログイン・新規登録",acctNote:"会員になるとデナリウス、土地、看板が保存されます。ログインは準備中です。今は旅人として見て回れます",acctSoon:"ログインはまもなく開きます。今は旅人として入ってください",soon:"準備中",srvOpenNote:"韓国、アメリカ、日本のサーバーが開いています。言語は右上の国旗で変えられます",srvSoonNote:"サーバーは準備中です",wolfCap:"狩る",hare:"ウサギ",hareCap:"すばやい",boar:"イノシシ",boarCap:"突進",bear:"クマ",bearCap:"強い",fish:"魚",fishCap:"川の中だけ",hintKeyFish:"WASD 泳ぐ · Q E 視点回転 · Shift 速く · 川の中だけ動けます",
   enter:"入場",note:"試作 0.2 · 地形は実際のローマの丘とテヴェレ川の配置を縮めて手で置いた推定です",
   hintKey:"WASD 移動 · Space ジャンプ · クリック 攻撃 · F 拾う・採集 · G 捨てる · 1〜8 ホットバー · I 持ち物 · M 地図 · H ヘルプ",hintKeyCrow:"WASD 飛ぶ · Q E 視点回転 · Space 上へ · C 下へ",hintKeyBeast:"WASD 移動 · Space ジャンプ · クリックか F 攻撃 · Q E 視点回転 · H ヘルプ",
   hintTouch:"左下をドラッグで移動 · 右側をドラッグで視点回転",hintTouchCrow:"左下をドラッグで飛ぶ · 矢印で高さ",
@@ -525,6 +526,7 @@ const T={
 if(window.ROME_EMBED){T.ko.note="시제품 0.3 · 하드리아누스 시대(서기 130년) 로마 도심을 실제 크기로 재현했습니다. 기록이 없는 부분은 추정입니다";
  T.en.note="Prototype 0.3 · Rome under Hadrian (AD 130) at real scale. Where records are silent, the city is an informed guess";
  T.ja.note="試作 0.3 · ハドリアヌス帝の時代（130年）のローマ中心部を実寸で再現しました。記録のない部分は推定です"}
+if(window.CAPL)CAPL.fill("T",T);
 /* Country servers: each server is one copy of the world in one language. Add a server by adding a row here and a T entry for its language. */
 const SERVERS=[
  {id:"kr",name:"대한민국",en:"Korea",lang:"ko",lon:127,lat:37,open:true,lab:"u"},
@@ -541,11 +543,11 @@ let server=SERVERS[0];
 try{const q=new URLSearchParams(location.search).get("server"),st=localStorage.getItem("cap3d.server"),nl=(navigator.language||"").toLowerCase();
  const pick=id=>SERVERS.find(v=>v.id===id&&v.open);
  server=pick(q)||pick(st)||(nl.startsWith("ja")?pick("jp"):nl.startsWith("ko")?pick("kr"):nl.startsWith("en")?pick("us"):null)||SERVERS[0]}catch(e){}
-let lang=server.lang,who="human";
+let lang=window.CAPL?CAPL.pick(server.lang):server.lang,who="human";if(window.CAPL)CAPL.lang=lang;
 const SVN={ko:{kr:"대한민국",us:"미국",jp:"일본",gb:"영국",ca:"캐나다",au:"호주",es:"스페인",mx:"멕시코",br:"브라질",it:"이탈리아"},
  en:{kr:"Korea",us:"United States",jp:"Japan",gb:"United Kingdom",ca:"Canada",au:"Australia",es:"Spain",mx:"Mexico",br:"Brazil",it:"Italy"},
  ja:{kr:"韓国",us:"アメリカ",jp:"日本",gb:"イギリス",ca:"カナダ",au:"オーストラリア",es:"スペイン",mx:"メキシコ",br:"ブラジル",it:"イタリア"}};
-const SVSH={en:{us:"USA",gb:"UK"}};
+const SVSH={en:{us:"USA",gb:"UK"}};if(window.CAPL)CAPL.fill("SVN",SVN);
 const svName=sv=>(SVN[lang]||SVN.en)[sv.id]||sv.name;
 function pinHTML(sv){const n=svName(sv),sh=(SVSH[lang]||{})[sv.id];return sh?`<span class="fl">${n}</span><span class="sh">${sh}</span>`:n}
 try{
@@ -579,6 +581,7 @@ const SIGNS=[
   title:{ko:"카피톨리노 레터",en:"Capitolino Letter",ja:"カピトリーノ・レター"},
   desc:{ko:"Substack 뉴스레터. 숫자가 왜 중요한지 끝까지 설명합니다.",en:"Substack newsletter. Numbers explained until they make sense.",ja:"Substack ニュースレター。数字の意味を最後まで説明します。"},at:[10,-3]}
 ];
+if(window.CAPL)SIGNS.forEach(x=>{CAPL.fillObj(x.title);CAPL.fillObj(x.desc)});
 if(ROME)SIGNS.length=0;/* Rome: no link signs for now (owner asked) */
 const SPAWN=ROME?ROME_SPAWN.slice():[0,13];
 const FISH_SPAWN=[-50*2.2,1*2.2];
@@ -1011,7 +1014,7 @@ function drawSignTexture(s){
   x.strokeStyle="#8f3a24";x.lineWidth=5;x.strokeRect(24,24,W-48,H-48);
   x.fillStyle="#d8281f";const bx=W/2-95,by=110,bw=190,bh=134,r=36;x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+bw,by,bx+bw,by+bh,r);x.arcTo(bx+bw,by+bh,bx,by+bh,r);x.arcTo(bx,by+bh,bx,by,r);x.arcTo(bx,by,bx+bw,by,r);x.fill();
   x.fillStyle="#fff";x.beginPath();x.moveTo(W/2-26,by+36);x.lineTo(W/2+38,by+67);x.lineTo(W/2-26,by+98);x.fill();
-  x.fillStyle="#2b1e14";x.font=font(kr,lang==="en"?50:58);x.fillText({ko:"카피톨리노",ja:"カピトリーノ",en:"CAPITOLINO"}[lang]||"CAPITOLINO",W/2,335);
+  x.fillStyle="#2b1e14";x.font=font(kr,lang==="en"?50:58);x.fillText((window.CAPL?CAPL.t({ko:"카피톨리노",ja:"カピトリーノ",en:"CAPITOLINO"},lang):{ko:"카피톨리노",ja:"カピトリーノ",en:"CAPITOLINO"}[lang])||"CAPITOLINO",W/2,335);
   x.font=font(disp,26);x.fillStyle="#8f3a24";x.fillText("YOUTUBE",W/2,395);x.font=font(kr,24);x.fillStyle="#5a4530";x.fillText("@Capitolino_Official",W/2,445)}
  if(s.id==="org"){x.fillStyle="#13203a";x.fillRect(0,0,W,H);
   x.fillStyle="#c9a25a";const cx=W/2;x.beginPath();x.moveTo(cx-120,170);x.lineTo(cx,96);x.lineTo(cx+120,170);x.fill();
@@ -1434,9 +1437,10 @@ $("card").querySelector(".box").addEventListener("click",()=>{if(cardSign)window
 let nearSign=null;$("nearBtn").onclick=()=>{if(nearSign)openCard(nearSign);else openTrade()};
 
 /* ============ UI wiring ============ */
-function applyLang(){document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(el=>{const v=T[lang][el.dataset.t];if(typeof v==="string")el.textContent=v});
+function applyLang(){document.documentElement.lang=lang;if(window.CAPL)CAPL.lang=lang;{const rtl=lang==="ar"?"rtl":"ltr";for(const id of ["help","card","rcard","toast","entry"]){const e=$(id);if(e)e.dir=rtl}}document.querySelectorAll("[data-t]").forEach(el=>{const v=T[lang][el.dataset.t];if(typeof v==="string")el.textContent=v});
  $("srvName").textContent=svName(server);document.querySelectorAll("#srvMap .pin").forEach(b=>{const sv=SERVERS.find(v=>v.id===b.dataset.srv);if(sv){b.innerHTML=pinHTML(sv);b.title=sv.open?svName(sv):`${svName(sv)} · ${T[lang].soon}`}});
  $("help").innerHTML=T[lang].keys+"<br>"+T[lang].help;$("nearBtn").lastElementChild.textContent=T[lang].near;setHint()}
+addEventListener("caplang",e=>{lang=e.detail;applyLang();for(const f of [updateStats,renderInv,renderTrade])try{f()}catch(_){}});
 function applyWho(){["human","crow","hare","deer","boar","wolf","bear","fish"].forEach(k=>$("who-"+k).setAttribute("aria-pressed",k===who))}
 function setHint(){const t=T[lang];$("hint").textContent=isTouch?(P.kind==="crow"?t.hintTouchCrow:t.hintTouch):(P.kind==="crow"?t.hintKeyCrow:P.kind==="fish"?t.hintKeyFish:P.kind==="human"?t.hintKey:t.hintKeyBeast)}
 /* server map: coarse continents drawn as dots */
@@ -1608,7 +1612,7 @@ function loop(){
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
 /* ============ boot ============ */
-function boot(){if(ROME){$("who-fish").hidden=true;if(who==="fish")who="human"}SIGNS.forEach(buildSign);buildMapBase();applyLang();applyWho();if(window.__loadDone)window.__loadDone();else $("loading").hidden=true;$("entry").hidden=false;mode="entry";loop()}
+function boot(){if(ROME){$("who-fish").hidden=true;if(who==="fish")who="human"}SIGNS.forEach(buildSign);buildMapBase();applyLang();if(window.CAPL&&!$("caplEntry")){const c=CAPL.chip();c.id="caplEntry";c.style.cssText="position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:40";document.body.appendChild(c);const en=$("entry"),sync=()=>{c.hidden=en.hidden};sync();new MutationObserver(sync).observe(en,{attributes:true,attributeFilter:["hidden"]})}applyWho();if(window.__loadDone)window.__loadDone();else $("loading").hidden=true;$("entry").hidden=false;mode="entry";loop()}
 const fontsReady=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('700 40px Cinzel'),document.fonts.load('700 40px "Noto Sans KR"','카피톨리노')]):Promise.resolve();
 Promise.race([fontsReady,new Promise(r=>setTimeout(r,1800))]).catch(()=>{}).then(boot);
 /* address shortcuts in Rome: #saturn, #colosseum, #arena, #forum */
@@ -1623,7 +1627,7 @@ const OPS_T={
  ja:{title:"ご意見を送る",kinds:{bug:"バグ",idea:"提案",question:"質問",other:"その他"},ph:"なんでも書いてください。運営が読んで返信します。",send:"送信",sent:"送信しました。ありがとうございます",fail:"今は送信できません。少し後でお試しください",empty:"内容を書いてください",mine:"送ったご意見",none:"まだありません",st:{new:"受付",reviewing:"確認中",fixed:"修正済み",wontfix:"見送り",done:"回答済み"},reply:"運営からの返信",newReply:"運営から返信が届きました",maintT:"メンテナンス中",maintS:"ローマを改善しています。しばらくしてから再度お越しください",update:"新しいバージョンがあります。再読み込みしてください",online:"人"}};
 (function(){
  if(!window.CapOps)return;
- const ot=()=>OPS_T[lang]||OPS_T.en;
+ if(window.CAPL)CAPL.fill("OPS_T",OPS_T);const ot=()=>OPS_T[lang]||OPS_T.en;
  let fbKind="bug",opsSettings={},motdShown=false,annDismissed=(()=>{try{return JSON.parse(localStorage.getItem("cap_ann_x")||"[]")}catch(e){return[]}})();
  const esc=x=>String(x==null?"":x).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
  function renderKinds(){const t=ot();$("fbKinds").innerHTML=Object.keys(t.kinds).map(k=>`<button data-k="${k}" class="${k===fbKind?"on":""}">${t.kinds[k]}</button>`).join("");
@@ -1647,7 +1651,7 @@ const OPS_T={
  $("annClose").onclick=()=>{if(curAnn){annDismissed.push(curAnn.id);try{localStorage.setItem("cap_ann_x",JSON.stringify(annDismissed.slice(-50)))}catch(e){}}$("annBar").hidden=true};
  const verNum=v=>String(v||"0").split(".").map(n=>parseInt(n)||0);
  const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
- function showMotd(){const m=opsSettings.motd;if(!m||motdShown||mode!=="play")return;motdShown=true;setTimeout(()=>toast(String(m)),900)}
+ function showMotd(){const m=opsSettings.motd;if(!m||motdShown||mode!=="play")return;motdShown=true;setTimeout(()=>toast(String(window.CAPL?(opsSettings["motd_"+lang]||CAPL.s(String(m),lang)):m)),900)}
  CapOps.on("settings",st=>{opsSettings=st||{};const t=ot();
   $("fbBtn").hidden=opsSettings.feedback_enabled===false||opsSettings.feedback_enabled==="false";
   const mm=opsSettings.maintenance_mode===true||opsSettings.maintenance_mode==="true";$("maintT").textContent=t.maintT;$("maintS").textContent=t.maintS;$("maint").hidden=!mm;
@@ -1691,10 +1695,10 @@ const SOC_T={
   keyRows:[["WASD、矢印","移動"],["Shift","走る"],["Space","ジャンプ、カラスは飛ぶ"],["Q E、ドラッグ","視点回転"],["ホイール","距離"],["F、クリック","操作（拾う、話す、採集、攻撃）"],["1〜8","ショートカット"],["I、Tab","持ち物"],["G","持ち物を捨てる"],["B","自分の店"],["C","自分の情報"],["M","地図"],["H","ヘルプ"],["Esc","閉じる、メニュー"]],
   roles:{marcus:"木こり",julia:"狩人",lucius:"鉱夫",claudia:"商人",gaius:"漁師",flavia:"巡礼者"},
   lines:["ようこそ旅人さん。フォルムはいつもにぎやかです","北の森で木を切れば商人が買ってくれます","良い鉱脈ほど遠くて狼が多いですよ","ユピテル神殿は丘の上。眺めがいいです","テヴェレ川で釣りをどうぞ。浮きが動いたらすぐ引いて","取引したいときは取引を申し込むを押してください","土地が売りに出たら丘の上が一番高くなるでしょう"]}};
-const ST=()=>SOC_T[lang]||SOC_T.en;
+if(window.CAPL)CAPL.fill("SOC_T",SOC_T);const ST=()=>SOC_T[lang]||SOC_T.en;
 const NPC_NAMES={marcus:{ko:"마르쿠스",en:"Marcus",ja:"マルクス"},julia:{ko:"율리아",en:"Julia",ja:"ユリア"},lucius:{ko:"루키우스",en:"Lucius",ja:"ルキウス"},
  claudia:{ko:"클라우디아",en:"Claudia",ja:"クラウディア"},gaius:{ko:"가이우스",en:"Gaius",ja:"ガイウス"},flavia:{ko:"플라비아",en:"Flavia",ja:"フラウィア"}};
-const npcName=n=>(NPC_NAMES[n.id]||{})[lang]||n.id;
+const npcName=n=>{const o=NPC_NAMES[n.id];return o?(o[lang]||(window.CAPL?CAPL.t(o,lang):o.en)):n.id};
 const ITEM_VAL=k=>{const s=SHOP.find(x=>x[0]===k);return s?Math.round(s[1]*.6):5};
 const resVal=(k,n)=>k==="denarius"?n:(PRICE[k]||1)*n;
 const FCX=ROME?ROME_FORUM[0]:22*G,FCZ=ROME?ROME_FORUM[1]:24*G;
@@ -1879,7 +1883,7 @@ applyQuality();
    ja:"ブラウザのグラフィック アクセラレーションがオフのため、とても遅くなっています。Chrome の設定 > システム で<b>グラフィック アクセラレーションが使用可能な場合は使用する</b>をオンにして再起動してください。"};
   const n=document.createElement("div");n.id="accelNote";n.setAttribute("translate","no");
   n.style.cssText="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;max-width:min(560px,calc(100% - 32px));box-sizing:border-box;padding:10px 38px 10px 14px;border-radius:6px;background:rgba(22,19,15,.92);color:#efe7d6;border:1px solid rgba(201,162,90,.7);font:13px/1.5 system-ui,sans-serif";
-  n.innerHTML=(NOTE[lang]||NOTE.en)+'<button aria-label="close" style="position:absolute;right:6px;top:6px;background:none;border:0;color:#c9a25a;font-size:18px;cursor:pointer">×</button>';
+  if(window.CAPL)CAPL.fill("NOTE",NOTE);n.innerHTML=(NOTE[lang]||NOTE.en)+'<button aria-label="close" style="position:absolute;right:6px;top:6px;background:none;border:0;color:#c9a25a;font-size:18px;cursor:pointer">×</button>';
   n.lastChild.onclick=()=>n.remove();document.body.appendChild(n)}
  /* frame watch while playing: median of 90 frames over 40 ms (under 25 fps) lowers quality, at most twice */
  if(!chosen){let ts=[],last=0,steps=0,wait=0;const watch=now=>{
@@ -1887,14 +1891,14 @@ applyQuality();
      if(med>40&&SET.quality!=="low"&&down()){steps++;wait=now}else if(med<=40)steps=2}}else ts=[];
    last=now;if(steps<2)requestAnimationFrame(watch)};requestAnimationFrame(watch)}}
 function openSys(view){const t=ST();let h;
- if(view==="set")h=`<h3>${t.settings}${xBtn}</h3><div class="setrow"><span style="font-size:12.5px">${t.quality}</span><div class="seg">${["high","mid","low"].map(q=>`<button data-q="${q}" class="${SET.quality===q?"on":""}">${t[q]}</button>`).join("")}</div></div>
+ if(view==="set")h=`<h3>${t.settings}${xBtn}</h3>${window.CAPL?`<div class="setrow" style="flex-direction:column;align-items:flex-start;gap:6px"><span style="font-size:12.5px">${CAPL.s("Language")}</span>${CAPL.rowHTML()}</div>`:""}<div class="setrow"><span style="font-size:12.5px">${t.quality}</span><div class="seg">${["high","mid","low"].map(q=>`<button data-q="${q}" class="${SET.quality===q?"on":""}">${t[q]}</button>`).join("")}</div></div>
   <div class="setrow"><span style="font-size:12.5px">${t.tags}</span><div class="seg"><button data-tg="1" class="${SET.tags?"on":""}">${t.on}</button><button data-tg="0" class="${SET.tags?"":"on"}">${t.off}</button></div></div>
   <div class="setrow"><span style="font-size:12.5px">${t.snd}</span><div class="seg"><button data-snd="1" class="${window.__sfx&&window.__sfx.muted?"":"on"}">${t.on}</button><button data-snd="0" class="${window.__sfx&&window.__sfx.muted?"on":""}">${t.off}</button></div></div><div class="xfoot"><button class="sbtn" data-back>${t.sys}</button></div>`;
  else if(view==="keys")h=`<h3>${t.keys}${xBtn}</h3><table class="kt">${t.keyRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table><div class="xfoot" style="margin-top:8px"><button class="sbtn" data-back>${t.sys}</button></div>`;
  else h=`<h3>${t.sys}${xBtn}</h3><div style="display:grid;gap:6px;margin-top:8px"><button class="sbtn gold" data-close>${t.resume}</button><button class="sbtn" data-v="set">${t.settings}</button><button class="sbtn" data-v="keys">${t.keys}</button>${mode==="play"&&P.kind==="human"?`<button class="sbtn" data-v="me">${t.me2}</button><button class="sbtn" data-v="shop">${t.myShop}</button>`:""}<button class="sbtn" data-v="fb">${t.feedback}</button><button class="sbtn" data-v="home">${t.home}</button></div>`;
  sbx("sys").innerHTML=h;$("sys").hidden=false;wireClose("sys");const b=sbx("sys");
  b.querySelectorAll("[data-v]").forEach(e=>e.onclick=()=>{const v=e.dataset.v;if(v==="set"||v==="keys")openSys(v);else{$("sys").hidden=true;if(v==="fb")$("fbBtn").click();else if(v==="home")goHome();else if(v==="me")openMe();else if(v==="shop")openMyShopPanel()}});
- b.querySelectorAll("[data-back]").forEach(e=>e.onclick=()=>openSys());
+ b.querySelectorAll("[data-back]").forEach(e=>e.onclick=()=>openSys());if(window.CAPL)CAPL.wireRow(b,()=>openSys("set"));
  b.querySelectorAll("[data-q]").forEach(e=>e.onclick=()=>{SET.quality=e.dataset.q;SET.qAuto=false;saveSet();applyQuality();openSys("set")});
  b.querySelectorAll("[data-tg]").forEach(e=>e.onclick=()=>{SET.tags=e.dataset.tg==="1";saveSet();applyQuality();openSys("set")});
  b.querySelectorAll("[data-snd]").forEach(e=>e.onclick=()=>{const m=e.dataset.snd==="0";if(window.__sfx)window.__sfx.muted=m;else try{localStorage.setItem("capSfxMute",m?"1":"0")}catch(_){}openSys("set")})}
@@ -1947,10 +1951,10 @@ const LAND_T={
   sign:"看板を掛ける",signEdit:"看板を直す",signTitle:"看板の文字",signUrl:"リンク（https）",signSave:"掛ける",signBad:"リンクは https:// で始めてください",open:"サイトを開く",
   onlyMine:"自分の土地だけ開墾できます",needAxe:"開墾には斧を持ってください",noRes:"材料かデナリウスが足りません",look:"土地を見る",signLook:"看板を見る",
   rule:"建物は土地を買ってから。共有資源地（森、狩場、川、鉱脈）は買えません",saved:"土地はこのブラウザに保存されます。ログイン開始後にアカウントへ移ります",refund:"返金額"}};
-const LT=()=>LAND_T[lang]||LAND_T.en;
+if(window.CAPL)CAPL.fill("LAND_T",LAND_T);const LT=()=>LAND_T[lang]||LAND_T.en;
 const HOUSE_COST={wood:12,stone:6,denarius:20};
 const BUILD_KINDS={domus:{cost:HOUSE_COST,fp:[9,8.6]},aedes:{cost:{wood:10,stone:30,iron:2,denarius:90},fp:[7,12]},templum:{cost:{wood:24,stone:80,iron:8,silver:4,denarius:320},fp:[10.6,13.2]}};
-const BUILD_NAME={ko:{domus:"도무스 (집)",aedes:"작은 신전 (아이데스)",templum:"큰 신전 (템플룸)"},en:{domus:"Domus (house)",aedes:"Small temple (aedes)",templum:"Grand temple (templum)"},ja:{domus:"ドムス（家）",aedes:"小神殿（アエデス）",templum:"大神殿（テンプルム）"}};
+const BUILD_NAME={ko:{domus:"도무스 (집)",aedes:"작은 신전 (아이데스)",templum:"큰 신전 (템플룸)"},en:{domus:"Domus (house)",aedes:"Small temple (aedes)",templum:"Grand temple (templum)"},ja:{domus:"ドムス（家）",aedes:"小神殿（アエデス）",templum:"大神殿（テンプルム）"}};if(window.CAPL)CAPL.fill("BUILD_NAME",BUILD_NAME);
 const houseKind=p=>p.house===true?"domus":(BUILD_KINDS[p.house]?p.house:"domus");
 const PLOTS=[];
 if(!ROME){const S0=6,cand=[];
@@ -2001,7 +2005,7 @@ function buildPlotSign(p){if(p.objs.sign)p.objs.g.remove(p.objs.sign);const c=do
  const g=new THREE.Group();const board=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));board.position.y=2.6;
  const back=box(3.4,2,.12,phong(0x6b4a30));back.position.set(0,2.6,-.08);g.add(back,board);for(const sx of [-1.5,1.5]){const post=box(.16,3.6,.16,phong(0x5a3f28));post.position.set(sx,1.8,-.1);g.add(post)}
  const sx=p.x,sz=p.z+p.w/2-1.2;g.position.set(sx,heightAt(sx,sz),sz);board.userData.plotSign=p;p.objs.g.add(g);p.objs.sign=g;p.signAt=[sx,sz]}
-for(const L of ["ko","en","ja"])if(T[L]&&T[L].civic)T[L].civic.domus={ko:"도무스",en:"Domus",ja:"ドムス"}[L];
+for(const L of (window.CAPL?CAPL.LANGS:["ko","en","ja"]))if(T[L]&&T[L].civic)T[L].civic.domus=(window.CAPL?CAPL.t:(o,k)=>o[k])({ko:"도무스",en:"Domus",ja:"ドムス"},L);
 PLOTS.forEach(buildPlot);
 window.__rebuildHouses=()=>{for(const p of PLOTS)if(p.house&&p.objs.g)buildHouse(p)};
 function plotAt(x,z,pad){pad=pad||0;for(const p of PLOTS)if(Math.abs(x-p.x)<p.w/2+pad&&Math.abs(z-p.z)<p.w/2+pad)return p;return null}
@@ -2068,8 +2072,8 @@ const AUTH_T={
   noName:"名前を決めると他の市民に表示されます",loading:"アカウントから読み込み中",loaded:"アカウントから読み込みました",fail:"ログインできませんでした",notHere:"ログインは rome.capitolino.org で行えます",
   banned:"利用が制限されたアカウントです",saveFail:"保存できませんでした。少し後で再試行します",taken:"持ち主のいる土地",takenSub:"他の市民が買った土地です",
   pending:"看板は運営の確認後にみんなに表示されます",already:"他の市民が先に買いました",memberSave:"アカウントに保存されます",enterAs:"{n}として入る",enterMember:"市民として入る",enterGuest:"{k}で見て回る",signedNote:"デナリウス、資源、土地、看板がこのアカウントに保存されます"}};
-const AT=()=>AUTH_T[lang]||AUTH_T.en;
-for(const L of ["ko","en","ja"])if(T[L])T[L].acctNote={ko:"회원이 되면 데나리우스, 자원, 땅, 간판이 계정에 저장됩니다",en:"Members keep their denarii, resources, land and signs",ja:"会員になるとデナリウス、資源、土地、看板がアカウントに保存されます。"}[L];
+if(window.CAPL)CAPL.fill("AUTH_T",AUTH_T);const AT=()=>AUTH_T[lang]||AUTH_T.en;
+for(const L of (window.CAPL?CAPL.LANGS:["ko","en","ja"]))if(T[L])T[L].acctNote=(window.CAPL?CAPL.t:(o,k)=>o[k])({ko:"회원이 되면 데나리우스, 자원, 땅, 간판이 계정에 저장됩니다",en:"Members keep their denarii, resources, land and signs",ja:"会員になるとデナリウス、資源、土地、看板がアカウントに保存されます。"},L);
 $("acctNote").textContent=T[lang].acctNote;
 const AUTH={sb:null,user:null,prof:null,ready:false,parcels:{},loaded:false,playAdd:0,saving:false};
 window.__auth=AUTH;
@@ -2084,12 +2088,13 @@ try{if(window.supabase&&window.supabase.createClient)AUTH.sb=window.supabase.cre
  $("googleBtn").after(me,nr)}
 function josaRo(n){const c=n.charCodeAt(n.length-1)-44032;if(c<0||c>11171)return"로";const j=c%28;return j===0||j===8?"로":"으로"}
 function enterLabel(){const t=AT(),on=!!AUTH.user,p=AUTH.prof||{};const n=on&&(p.display_name||"");
- const kn=(T[lang]&&T[lang][who])||who;$("enterLbl").textContent=t.enterGuest.replace("{k}",lang==="en"?kn.toLowerCase():kn).replace("{ro}",josaRo(kn));$("enterBtn").classList.add("guest");
+ const kn=(T[lang]&&T[lang][who])||who;$("enterLbl").textContent=t.enterGuest.replace("{k}",(lang==="en"||lang==="es")?kn.toLowerCase():kn).replace("{ro}",josaRo(kn));$("enterBtn").classList.add("guest");
  $("citBtn").hidden=!on;if(on)$("citLbl").textContent=n?t.enterAs.replace("{n}",n).replace("{ro}",josaRo(n)):t.enterMember}
 {const _al=applyLang;applyLang=function(){_al.apply(this,arguments);try{enterLabel()}catch(e){}}}
 AUTH.render=()=>renderAcct();
 {const _aw=applyWho;applyWho=function(){_aw.apply(this,arguments);try{enterLabel()}catch(e){}}}
 $("citBtn").onclick=()=>{who="human";applyWho();AUTH.asCit=true;$("enterBtn").onclick()};
+addEventListener("caplang",()=>{for(const f of [renderAcct,enterLabel])try{f()}catch(_){}});
 function renderAcct(){const t=AT(),on=!!AUTH.user;$("googleBtn").hidden=on;$("acctMe").hidden=!on;enterLabel();
  if(!on){$("acctNameRow").hidden=true;$("acctNote").textContent=T[lang].acctNote;return}
  const p=AUTH.prof||{},meta=AUTH.user.user_metadata||{};$("acctPic").src=p.avatar_url||meta.avatar_url||"";$("acctPic").style.visibility=(p.avatar_url||meta.avatar_url)?"visible":"hidden";
@@ -2200,7 +2205,7 @@ const U2T={
   bHint:"カードを選び、自分の土地で建てる",noLand:"土地がありません。売り地まで約{d}m",standOn:"自分の土地に立ってください。約{d}m",
   notCleared:"先に木を切ってください ({n}/3)",built:"建設済み",noRes:"資源が足りません",ok:"建てられます",signOk:"看板を掛けられます",
   keysB:"B 閉じる · 右クリック取消"}};
-const UT=()=>U2T[lang]||U2T.en;
+if(window.CAPL)CAPL.fill("U2T",U2T);const UT=()=>U2T[lang]||U2T.en;
 
 /* ---- icons: inline placeholders, replaced by real art listed in catalog/icons.json ---- */
 const SV=(b,vb)=>`<svg viewBox="${vb||"0 0 32 32"}" aria-hidden="true">${b}</svg>`;
@@ -2260,7 +2265,7 @@ let BLD=[
  {id:"statue",tab:"deco",name:{ko:"대리석 상",en:"Marble statue",ja:"大理石像"},cost:{stone:30,silver:2},req:"domus"},
  {id:"sign",tab:"sign",name:{ko:"링크 간판",en:"Link sign",ja:"リンク看板"},cost:{},open:true}];
 fetch("catalog/buildings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(a=>{if(Array.isArray(a)&&a.length){BLD=a.map(b=>BUILD_KINDS[b.id]?Object.assign({},b,{cost:BUILD_KINDS[b.id].cost}):b);if(!$("u2build").hidden)renderBuild()}}).catch(()=>{});
-const bName=b=>(b.name&&(b.name[lang]||b.name.en))||b.id;
+const bName=b=>(b.name&&(b.name[lang]||(window.CAPL?CAPL.t(b.name,lang):b.name.en)))||b.id;
 
 /* ---- styles ---- */
 {const st=document.createElement("style");st.id="u2css";st.textContent=`
@@ -2511,7 +2516,7 @@ const TIPT={ko:{atk:"공격력",spd:"공격 속도",per:"초당 {n}회",reach:"�
   sp:{axe:"Chops wood 2x faster",pick:"Mines stone and ore",rod:"Fish at the water",spear:"Longest reach",dagger:"Fastest strikes",longsword:"Strong long blade",sword:"Balanced Roman sword"}},
  ja:{atk:"攻撃力",spd:"攻撃速度",per:"毎秒{n}回",reach:"射程",dps:"毎秒ダメージ",m:"m",held:"手に持つもの",fist:"素手",
   sp:{axe:"木を2倍速く切る",pick:"石と鉱石を掘れる",rod:"水辺で釣り",spear:"最長の射程",dagger:"最速の攻撃",longsword:"強く長い刃",sword:"バランスの良いローマの剣"}}};
-const TT=()=>TIPT[lang]||TIPT.en;
+if(window.CAPL)CAPL.fill("TIPT",TIPT);const TT=()=>TIPT[lang]||TIPT.en;
 const atkOf=k=>WEAP[k]?Math.round(WEAP[k].dmg*10):0;
 function itemTip(k){const w=WEAP[k];if(!w)return "";const t=TT(),nm=k==="fist"?t.fist:(T[lang].weapons[k]||k);
  return `<b>${nm}</b><div class="tr"><span>${t.atk}</span><em>${atkOf(k)}</em></div><div class="tr"><span>${t.spd}</span><em>${t.per.replace("{n}",(1/w.cd).toFixed(1))}</em></div><div class="tr"><span>${t.reach}</span><em>${w.reach.toFixed(1)} ${t.m}</em></div><div class="tr"><span>${t.dps}</span><em>${(w.dmg*10/w.cd).toFixed(0)}</em></div>${t.sp[k]?`<div class="sp">${t.sp[k]}</div>`:""}`}
@@ -2554,6 +2559,7 @@ setInterval(()=>{if(mode==="play")drawLog()},5000);
 
 /* ---- online count on the status plate (2026-11-27) ---- */
 let onlineN=null;
+addEventListener("caplang",()=>{for(const f of [drawMenu,drawMe,drawQuest,drawOnline,renderStore,()=>{if(!$("u2build").hidden)renderBuild()}])try{f()}catch(_){}});
 function drawOnline(){const el=$("u2me").querySelector(".on");if(!el)return;if(onlineN==null||mode!=="play"){el.hidden=true;return}const t=UT();el.hidden=false;el.innerHTML=`<i></i>${t.onl} ${onlineN.toLocaleString()}${t.onlN}`}
 async function pollOnline(){if(mode!=="play"||document.hidden||!window.CapOps)return;try{const c=await CapOps.onlineCounts();onlineN=Math.max(1,Number(c[server.id])||0)}catch(e){onlineN=null}drawOnline()}
 setInterval(pollOnline,30000);

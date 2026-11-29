@@ -184,7 +184,7 @@ const tip=document.createElement("div");tip.className="hv-tip";tip.hidden=true;l
 const TIP={ko:["F","손질하기","눌러서 손질하기"],en:["F","Butcher","Tap to butcher"],ja:["F","解体する","タップで解体"]};
 function updTip(){const hv=window.__harvest;const a=H.mode==="play"&&P.kind==="human"&&!P.dead&&hv&&hv.nearCarcass();
  if(!a){tip.hidden=true;return}const c=carcassAt(a);const s=screenOf(c.x,c.y+1.1,c.z);if(!s){tip.hidden=true;return}
- const L=TIP[LANG()]||TIP.en;tip.innerHTML=isTouch?L[2]:`<b>${L[0]}</b>${L[1]}`;tip.hidden=false;tip.style.left=s.x+"px";tip.style.top=s.y+"px"}
+ const L=TIP[LANG()]||(window.CAPL?TIP.en.map(x=>CAPL.s(x,LANG())):TIP.en);tip.innerHTML=isTouch?L[2]:`<b>${L[0]}</b>${L[1]}`;tip.hidden=false;tip.style.left=s.x+"px";tip.style.top=s.y+"px"}
 
 /* footsteps and landing live in audio.js (sampled, locked to the walk animation) */
 /* ---------- frame hook ---------- */
