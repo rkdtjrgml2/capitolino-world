@@ -244,9 +244,10 @@ function slope(F,L,ze,ye,zr,yr,gilt,ante,anteMat){const dz=zr-ze,dy=yr-ye,len=Ma
  const ux=new THREE.Vector3(1,0,0),uv_=new THREE.Vector3(0,dy,dz).normalize();const n=new THREE.Vector3().crossVectors(uv_,ux);if(n.y<0)n.negate();
  const p0=new THREE.Vector3(-L/2,ye,ze).addScaledVector(uv_,-ov);const g=new THREE.BufferGeometry();const LL=len+ov;
  const A=p0.clone(),Bv=p0.clone().addScaledVector(ux,L),C=Bv.clone().addScaledVector(uv_,LL),D=A.clone().addScaledVector(uv_,LL);
- const P=[A,Bv,C,A,C,D].flatMap(v=>[v.x,v.y,v.z]);g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));
+ const cw=new THREE.Vector3().subVectors(Bv,A).cross(new THREE.Vector3().subVectors(C,A)).dot(n)<0;/* keep the tiles facing up whichever way the slope runs */
+ const P=(cw?[A,C,Bv,A,D,C]:[A,Bv,C,A,C,D]).flatMap(v=>[v.x,v.y,v.z]);g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));
  g.setAttribute("normal",new THREE.Float32BufferAttribute(Array(6).fill([n.x,n.y,n.z]).flat(),3));
- g.setAttribute("uv",new THREE.Float32BufferAttribute([0,0,L/1.2,0,L/1.2,LL/2,0,0,L/1.2,LL/2,0,LL/2],2));put(g,gilt?"giltTile":"tegula",F,true);
+ g.setAttribute("uv",new THREE.Float32BufferAttribute(cw?[0,0,L/1.2,LL/2,L/1.2,0,0,0,0,LL/2,L/1.2,LL/2]:[0,0,L/1.2,0,L/1.2,LL/2,0,0,L/1.2,LL/2,0,LL/2],2));put(g,gilt?"giltTile":"tegula",F,true);
  /* the imbrices: a half pipe over every joint, running eave to ridge, raised a little above the tile plane */
  const rot=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),uv_);const cnt=Math.floor(L/.6);
  for(let i=0;i<=cnt;i++){const x=-L/2+i*L/cnt;const c=new THREE.Vector3(x,ye,ze).addScaledVector(uv_,LL/2-ov).addScaledVector(n,.03);
@@ -1143,8 +1144,8 @@ B.traiani=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*M
   for(let i=0;i<6;i++)put(HORSE,"bronzeS",mul(Fa,M((i-2.5)*.95,21.6,.4),RY(-Math.PI/2),SC(1.2,1.2,1.2)));
   {const c=new THREE.BoxGeometry(2.4,1.3,1.6);put(c,"bronze",mul(Fa,M(0,22.25,-2.4)));put(RIDER,"bronzeS",mul(Fa,M(0,20.8,-2.4),RY(-Math.PI/2),SC(1.3,1.3,1.3)))}}
  /* --- the equestrian statue of Trajan in the middle of the square --- */
- {box(F,"marble",6,Y,0,9.5,.6,5.6);box(F,"marble",6,Y+.6,0,8.6,4.2,4.8);box(F,"marbleS",6,Y+4.8,0,9.4,.6,5.4);
-  put(HORSE,"bronzeS",mul(F,M(5.4,Y+5.4,0),SC(2.5,2.5,2.5)));put(RIDER,"bronzeS",mul(F,M(5.4,Y+5.4,0),SC(2.5,2.5,2.5)))}
+ {const xe=15;box(F,"marble",xe,Y,0,9.5,.6,5.6);box(F,"marble",xe,Y+.6,0,8.6,4.2,4.8);box(F,"marbleS",xe,Y+4.8,0,9.4,.6,5.4);
+  put(HORSE,"bronzeS",mul(F,M(xe-.6,Y+5.4,0),SC(2.5,2.5,2.5)));put(RIDER,"bronzeS",mul(F,M(xe-.6,Y+5.4,0),SC(2.5,2.5,2.5)))}
  /* --- the Basilica Ulpia --- */
  const xb=-88;{
   for(let k=0;k<3;k++)box(F,"gialloT",-59+1.8-.6*k-.3,Y,0,.6,.4*(k+1),89);
@@ -1213,7 +1214,7 @@ B.traiani=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*M
   put(STATUE,"bronzeS",mul(F,M(cx,sY+sH+3.2,0),RY(Math.PI/2),SC(2.6,2.6,2.6)))}
  b._busy=true};
 NOTREE.traiani=1;
-if(!K.Z.buildings.some(b=>b.id==="forum_traiani"))K.Z.buildings.push({id:"forum_traiani",type:"traiani",ko:"트라야누스 포룸과 기둥",la:"Forum Traiani",cx:141,cz:-353,ang:46,L:300,W:172,floor:16,
+if(!K.Z.buildings.some(b=>b.id==="forum_traiani"))K.Z.buildings.push({id:"forum_traiani",type:"traiani",ko:"트라야누스 포룸과 기둥",la:"Forum Traiani",cx:143.3,cz:-349,ang:48,L:300,W:172,floor:16,
  cert:{pos:"rec",size:"rec",look:"rec"},note:"서기 112년 봉헌, 건축가 다마스쿠스의 아폴로도로스. 광장 약 118×89 m, 양쪽 회랑의 파보나체토 기둥과 다키아 포로 조각상, 반원 엑세드라, 바실리카 울피아(애프스 포함 170 m, 회색 화강암 기둥, 금도금 청동 기와), 도서관 둘, 높이 100 로마 피트의 트라야누스 기둥과 비문, 광장 가운데 기마상. 남동쪽 입구 벽은 굽은 모양을 곧게 단순화했고 지붕 높이와 바실리카 정면 조각 무리는 추정. 트라야누스 신전은 위치 논란으로 뺌"});
 
 /* =====================================================================================================
@@ -1286,8 +1287,249 @@ B.mercatus=function(b){const Fm=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang
   for(const s of[-1,1]){box(Fh,"brick",s*(L/2+.6),up,0,1.2,h+Wd/2,Wd+.2);box(Fh,"dark",s*(L/2+.62),up,0,.06,4,3.4)}}
  b._busy=true};
 NOTREE.mercatus=1;
-if(!K.Z.buildings.some(b=>b.id==="mercatus_traiani"))K.Z.buildings.push({id:"mercatus_traiani",type:"mercatus",ko:"트라야누스 시장",la:"Mercatus Traiani",cx:183.8,cz:-394.4,ang:46,L:110,W:110,floor:16,
+if(!K.Z.buildings.some(b=>b.id==="mercatus_traiani"))K.Z.buildings.push({id:"mercatus_traiani",type:"mercatus",ko:"트라야누스 시장",la:"Mercatus Traiani",cx:187.5,cz:-388.8,ang:48,L:110,W:110,floor:16,
  cert:{pos:"rec",size:"rec",look:"rec"},note:"트라야누스 포룸과 함께 지은 벽돌 건물(서기 100~110년경). 포룸 엑세드라를 감싸는 대반원: 1층 가게 11칸의 트래버틴 문틀, 2층 아치 창과 삼각, 반원 박공을 번갈아 단 벽기둥, 3층 테라스. 양 끝의 반돔 홀, 위쪽 비아 비베라티카와 가게들, 교차 볼트 여섯 칸의 대회랑(28×9.8 m)은 기록. 뒤쪽 방들의 정확한 배치와 높이는 추정"});
+
+/* =====================================================================================================
+   Forum of Augustus with the Temple of Mars Ultor (vowed 42 BC, dedicated 2 BC).
+   Records (Ganzert 1996; Ungaro; Res Gestae 35; Suetonius Aug. 29, 31; Ovid Fasti 5.551 to 568):
+   octastyle temple of Luna marble, peripteral on three sides with a blank back wall against the great
+   fire wall of peperino and Gabine stone (about 33 m), podium 3.55 m, columns 17.7 m, an apse in the cella
+   for Mars, Venus and the Deified Julius; the pediment group known from the Villa Medici relief;
+   porticoes on both sides of the square with giallo antico columns and an attic of caryatids and shields
+   with heads of Jupiter Ammon; a great exedra behind each portico with the statues of the summi viri, Aeneas
+   in the north west exedra and Romulus in the south east one; the Hall of the Colossus at the north corner;
+   the bronze quadriga of Augustus in the middle of the square, voted by the Senate.
+   Position and turn from the excavated outline (OSM relation 1899638): axis 133 degrees, temple at the north east.
+   Guesses: the south west end (under the modern road), the exedra roofs, heights of the attic and walls.
+   ===================================================================================================== */
+MAT.peperino=mkS(surface(256,[1/4,1/4],(xc,xh,S,R)=>{ashlar(xc,xh,S,R,4,2,R=>{const v=118+R()*22;return `rgb(${v|0},${v+4+R()*4|0},${v-4|0})`},"rgba(50,52,48,.8)",2,"#8a8a8a");
+ speck(xc,S,R,7000,.5,"190,195,185","30,32,30",2);speck(xh,S,R,5000,.2,"190,190,190","60,60,60",2)},.7,37),{roughness:.9,envMapIntensity:.25});
+/* caryatid after the Erechtheion korai: long chiton, a kalathos on the head carrying the cornice */
+const CARY=(()=>{const P=[K.lathe([[0,0],[.3,0],[.3,.12],[.27,.5],[.24,.9],[.22,1.05],[.25,1.25],[.24,1.4],[.15,1.48],[.07,1.5],[0,1.5]],14)];
+ P.push(new THREE.SphereGeometry(.12,10,8).translate(0,1.62,0));P.push(K.lathe([[0,0],[.12,0],[.16,.14],[.2,.2],[0,.2]],12).translate(0,1.72,0));
+ for(const s of[-1,1])P.push(tubeO([[s*.22,1.4,0],[s*.26,1.15,.04],[s*.22,.95,.1]],[.06,.05,.045],8));
+ return mergeAll(P.map(g=>{g=g.index?g.toNonIndexed():g;if(!g.attributes.uv)g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));return g}))})();
+B.augusti=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ const lv=(x,z,L,Wd)=>levelRect(b.cx+x*ca-z*sa,b.cz+x*sa+z*ca,b.ang,L,Wd,Y-.4,8,false);
+ lv(-23,0,104,80);lv(-8,-50,44,26);lv(-8,50,44,26);lv(20,-46,16,22);
+ const P1=Y+1.2,x0=-72,x1=26;/* the square from the south west end to the fire wall */
+ box(F,"paveT",(x0+x1)/2,Y-.45,0,x1-x0,.47,50);
+ /* --- the porticoes, their caryatid attic, the exedrae --- */
+ const pL=12-x0,pc=(x0+12)/2,nC=18,cH=9.5;
+ for(const s of[-1,1]){
+  for(let k=0;k<4;k++)box(F,"gialloT",pc,Y,s*(25+.5*k+.25),pL,.3*(k+1),.5);
+  box(F,"gialloT",pc,Y,s*(27+5),pL,1.2,10);plane(F,"sectile",pc,P1+.01,s*31.5,pL,11,2.4);
+  for(let i=0;i<=nC;i++){const x=x0+1.5+i*(pL-3)/nC;gcol(F,x,P1,s*27.4,cH,"gialloT");if(i%3===0)gcol(F,x,P1,s*32.2,cH,"gialloT")}
+  const eY=P1+cH;box(F,"marbleS",pc,eY,s*27.4,pL+.6,.9,1.3);box(F,"marble",pc,eY+.9,s*27.4,pL+.6,.8,1.2);box(F,"marbleS",pc,eY+1.7,s*27.6,pL+1.2,.5,1.9);
+  box(F,"marbleS",pc,eY,s*32.2,pL,1.1,.9);
+  /* attic: a caryatid over each column, between each pair a shield with the head of Jupiter Ammon */
+  const aY=eY+2.2;box(F,"marble",pc,aY,s*27.9,pL+.6,3.6,1.2);box(F,"marbleS",pc,aY+3.6,s*27.6,pL+1.2,.6,1.9);
+  for(let i=0;i<=nC;i++){const x=x0+1.5+i*(pL-3)/nC;put(CARY,"marbleS",mul(F,M(x,aY,s*(27.9-.75)),SC(1.92,1.92,1.92)));
+   if(i<nC){const xm=x+(pL-3)/nC/2;put(new THREE.TorusGeometry(.85,.16,6,20),"marbleS",mul(F,M(xm,aY+1.8,s*(27.9-.62))));
+    put(new THREE.CircleGeometry(.72,16),"marble",mul(F,M(xm,aY+1.8,s*(27.9-.63)),RY(s>0?Math.PI:0)));
+    put(new THREE.SphereGeometry(.34,10,8),"marbleS",mul(F,M(xm,aY+1.85,s*(27.9-.72))));
+    for(const sx of[-1,1])put(new THREE.TorusGeometry(.14,.06,5,8,Math.PI*1.4),"marbleS",mul(F,M(xm+sx*.3,aY+2.05,s*(27.9-.9)),RY(sx*.5)))}}/* ram's horns */
+  slope(F,pL,s*28.4,aY+3.4,s*37.6,aY+5.6,false,false);
+  {const g=new THREE.PlaneGeometry(pL,9.8);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*pL/3.4,uv.getY(i)*9.8/3.4);put(g,"coffers",mul(F,M(pc,eY+1.2,s*33)),true)}
+  /* back wall: marble inside, the opening into the exedra, niches with the summi viri along it */
+  const wH=aY+5.6-P1;
+  for(const [xa,xb] of[[x0,-27.5],[11.5,12]])if(xb-xa>.5)box(F,"marble",(xa+xb)/2,P1,s*38,xb-xa,wH,1.2);box(F,"marble",-8,P1+13,s*38,39,wH-13,1.2);
+  box(F,"peperino",(x0-27.5)/2,Y,s*39,-27.5-x0,wH+1.2,.8);
+  for(let i=0;i<8;i++){const x=x0+4+i*5.4;const Fn=mul(F,M(x,0,s*37.38),RY(s>0?Math.PI:0));box(Fn,"dark",0,P1+1.6,0,1.9,4.4,.06);put(FIG.stand,"marbleS",mul(Fn,M(0,P1+1.6,.3),SC(1.5,1.5,1.5)));box(Fn,"marble",0,P1,.35,1.6,1.6,.8)}
+  const R=20,Fe=mul(F,M(-8,0,s*38)),t0=s>0?-Math.PI/2:Math.PI/2;
+  {const g=new THREE.CylinderGeometry(R,R,1.2,32,1,false,t0,Math.PI);g.translate(0,Y+.6,0);put(g,"gialloT",Fe);
+   const c=new THREE.CircleGeometry(R,32,s>0?Math.PI:0,Math.PI);c.rotateX(-Math.PI/2);put(c,"sectile",mul(Fe,M(0,P1+.01,0)))}
+  band(Fe,"marble",R,P1,wH,t0,t0+Math.PI,true,32);band(Fe,"peperino",R+1.4,Y,33,t0,t0+Math.PI,false,32);
+  {const r=new THREE.RingGeometry(R,R+1.4,32,1,s>0?Math.PI:0,Math.PI);r.rotateX(-Math.PI/2);put(r,"peperino",mul(Fe,M(0,Y+33,0)))}
+  for(let i=0;i<9;i++){const ang=t0+(i+.5)/9*Math.PI;const p=AX(ang).multiplyScalar(R-.05);const Fn=mul(Fe,M(p.x,0,p.z),RY(ang+Math.PI));const big=i===4;
+   for(const [ny,nh] of big?[[P1+1.2,9.4]]:[[P1+1.4,4.6],[P1+8.6,4.2]]){box(Fn,"dark",0,ny,0,big?4.2:1.9,nh,.1);box(Fn,"marbleS",0,ny-.3,.3,big?4.6:2.4,.3,.6);
+    if(big){box(Fn,"marble",0,P1,.9,3.4,1.2,1.8);put(STATUE,"marbleS",mul(Fn,M(-.6,P1+1.2,.8),SC(3.4,3.4,3.4)));put(STATUE,"marbleS",mul(Fn,M(.9,P1+1.2,.6),SC(1.6,1.6,1.6)))}
+    else put(FIG.stand,"marbleS",mul(Fn,M(0,ny,.3),SC(1.5,1.5,1.5)))}}
+  {const d=new THREE.SphereGeometry(R+1.4,24,8,s>0?0:Math.PI,Math.PI,0,Math.PI/2);d.scale(1,.28,1);put(d,"tile",mul(Fe,M(0,P1+wH,0)));
+   const di=flipIn(new THREE.SphereGeometry(R,24,8,s>0?0:Math.PI,Math.PI,0,Math.PI/2),0);di.scale(1,.28,1);put(di,"stucco",mul(Fe,M(0,P1+wH,0)))}}
+ /* --- the fire wall round the north east end --- */
+ box(F,"peperino",27.6,Y,0,1.8,33,79);for(const yy of[Y+11,Y+22])box(F,"travertine",26.6,yy,0,.3,.5,79);
+ box(F,"peperino",19.6,Y,39.6,14.4,33,1.8);
+ /* --- the Hall of the Colossus: a square room opening on the north west portico, the colossal statue in a niche --- */
+ {const xc=20,zc=-46;K.room(F,"marble",xc,zc,13.6,17.4,P1,wH(),1,[{s:"z+",o:0,w:10,h:12}],0);plane(F,"sectile",xc,P1+.02,zc,11.6,15.4,2.4);
+  box(F,"gialloT",xc,Y,zc,13.6,1.2,17.4);box(F,"marble",xc,P1,zc-6.6,4.6,1.6,3);put(STATUE,"marbleS",mul(F,M(xc,P1+1.6,zc-6.6),SC(6.4,6.4,6.4)));
+  box(F,"tile",xc,P1+wH(),zc,14.4,.5,18.2)}
+ function wH(){return cH+2.2+5.6}
+ /* --- the temple of Mars Ultor --- */
+ {const pod=3.55,T=Y+pod,xf=-21,xr=24,hw=19;
+  box(F,"marble",(xf+xr)/2,Y,0,xr-xf,pod,2*hw);
+box(F,"marbleS",(xf+xr)/2,Y,0,xr-xf+.6,.5,2*hw+.6);box(F,"marbleS",(xf+xr)/2,T-.45,0,xr-xf+.5,.45,2*hw+.5);
+  /* front stairs in nine steps, the altar on the stairs in the middle */
+  for(let k=0;k<9;k++)box(F,"marble",xf-6+k*.667+.333,Y,0,.667,pod*(k+1)/9,2*hw-6);
+  for(const s of[-1,1])box(F,"marble",xf-3,Y,s*(hw-1.5),6,pod+.3,3);
+  box(F,"marble",xf-4.5,Y,0,3,2.2,5.5);box(F,"marbleS",xf-4.5,Y+2.2,0,3.4,.35,6);
+  plane(F,"sectile",(xf+xr)/2,T+.02,0,xr-xf-.5,2*hw-.5,2.4);
+  const cHt=17.7,zs=[];for(let i=0;i<8;i++)zs.push(-hw+1.3+i*(2*hw-2.6)/7);
+  for(const z of zs)column(F,xf+1.3,T,z,cHt,"cor");
+  for(const s of[-1,1])for(let i=1;i<8;i++)column(F,xf+1.3+i*4.9,T,s*(hw-1.3),cHt,"cor");
+  /* pronaos: a second row of six inside the front */
+  for(let i=1;i<7;i++)column(F,xf+6.2,T,zs[i],cHt,"cor");
+  /* cella: marble walls, bronze doors standing open, an apse at the back for the three statues */
+  const cx0=xf+10,cx1=xr-.2,cw=13;
+  K.room(F,"marble",(cx0+cx1)/2,0,cx1-cx0,2*cw,T,cHt,1.4,[{s:"x-",o:0,w:6.4,h:11.5}],0);
+  for(const s of[-1,1])box(F,"bronze",cx0-1.6,T,s*3.3,3,11.4,.2);
+  {const Fa=mul(F,M(cx1-1.4-5.5,0,0));const g=flipIn(new THREE.CylinderGeometry(5.5,5.5,cHt,20,1,true,0,Math.PI),Math.PI/2);g.translate(0,T+cHt/2,0);put(g,"marbleS",Fa);
+   box(Fa,"marble",2.6,T,0,3.2,1.6,9);
+   put(STATUE,"bronzeS",mul(Fa,M(2.6,T+1.6,0),RY(-Math.PI/2),SC(3.2,3.2,3.2)));/* Mars Ultor, helmeted, with the spear */
+   put(CARY,"marbleS",mul(Fa,M(2.6,T+1.6,-3),RY(-Math.PI/2),SC(2.6,2.6,2.6)));/* Venus Genetrix */
+   put(STATUE,"marbleS",mul(Fa,M(2.6,T+1.6,3),RY(-Math.PI/2),SC(2.8,2.8,2.8)))}/* Divus Iulius */
+  for(const s of[-1,1])for(let i=0;i<5;i++)column(F,cx0+3+i*3.6,T,s*(cw-2.6),9,"cor");/* the inner colonnades along the cella walls */
+  plane(F,"sectile",(cx0+cx1)/2,T+.03,0,cx1-cx0-2.8,2*cw-2.8,2.4);
+  {const g=new THREE.PlaneGeometry(cx1-cx0-2.8,2*cw-2.8);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(cx1-cx0)/3.2,uv.getY(i)*2*cw/3.2);put(g,"coffers",mul(F,M((cx0+cx1)/2,T+cHt-.02,0)),true)}
+  /* entablature, the tiled roof and the sculptured front pediment */
+  const eY=T+cHt;box(F,"marbleS",(xf+xr)/2,eY,0,xr-xf+.2,1.5,2*hw+.2);box(F,"marble",(xf+xr)/2,eY+1.5,0,xr-xf+.2,1.2,2*hw+.2);box(F,"marbleS",(xf+xr)/2,eY+2.7,0,xr-xf+1.2,.8,2*hw+1.2);
+  {const g=new THREE.PlaneGeometry(xr-xf-2,2*hw-2);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(xr-xf)/3.2,uv.getY(i)*2*hw/3.2);put(g,"coffers",mul(F,M((xf+xr)/2,eY-.02,0)),true)}
+  MAT.inscr_mars=inscriptionMat(["MARTI·VLTORI"],12,1.1);put(new THREE.PlaneGeometry(12,1.1),"inscr_mars",mul(F,M(xf-.11,eY+2.1,0),RY(-Math.PI/2)),true);
+  const r=8.2,gY=eY+3.5;K.gable(F,"tile",(xf+xr)/2,gY,0,xr-xf+1.4,2*hw+1.4,r,"marble");K.gable(F,"blue",xf-.05,gY+.25,0,.1,(2*hw)*.86,r*.86,"blue")}
+ /* --- the quadriga of Augustus in the middle of the square --- */
+ {const xq=-48;box(F,"marble",xq,Y,0,8.4,.6,5);box(F,"marble",xq,Y+.6,0,7.6,3.4,4.2);box(F,"marbleS",xq,Y+4,0,8.4,.5,5);
+  MAT.inscr_pp=inscriptionMat(["IMP·CAESARI·AVGVSTO","PATRI·PATRIAE","SENATVS·POPVLVSQVE·ROMANVS"],3.6,1.6);put(new THREE.PlaneGeometry(3.6,1.6),"inscr_pp",mul(F,M(xq-3.81,Y+2.4,0),RY(-Math.PI/2)),true);
+  for(let i=0;i<4;i++)put(HORSE,"bronzeS",mul(F,M(xq-1,Y+4.5,(i-1.5)*.95),RY(Math.PI),SC(1.25,1.25,1.25)));
+  {const c=new THREE.CylinderGeometry(.9,1.1,1.3,12,1,false,-Math.PI/2,Math.PI);put(c,"bronzeS",mul(F,M(xq+1.6,Y+5.4,0)))}
+  for(const s of[-1,1]){const w=new THREE.TorusGeometry(.65,.07,6,16);put(w,"bronzeS",mul(F,M(xq+1.6,Y+5.15,s*1.05)))}
+  put(STATUE,"bronzeS",mul(F,M(xq+1.6,Y+4.8,0),RY(-Math.PI/2),SC(1.3,1.3,1.3)))}
+ b._busy=true};
+NOTREE.augusti=1;
+{const e=K.Z.buildings.find(b=>b.id==="fori_augusti");const v={type:"augusti",cx:276.7,cz:-284.8,ang:-47,L:100,W:124,floor:15,cert:{pos:"rec",size:"rec",look:"rec"},
+ note:"서기전 2년 봉헌. 마르스 울토르 신전(루나 대리석 8주식, 기둥 17.7 m, 뒤쪽 33 m 방화벽에 붙은 구조, 안쪽 애프스에 마르스, 베누스, 신격 율리우스), 지알로 안티코 기둥 회랑과 카리아티드, 유피테르 암몬 방패 아틱, 양쪽 엑세드라의 위인상과 아이네아스, 로물루스, 거상의 방, 광장 가운데 아우구스투스 4두 전차상은 기록. 남서쪽 끝(현대 도로 아래)과 엑세드라 지붕, 벽 높이는 추정"};
+ if(e)Object.assign(e,v);else K.Z.buildings.push(Object.assign({id:"fori_augusti",ko:"아우구스투스 포룸",la:"Forum Augusti"},v))}
+
+/* ---------- shared parts for the imperial fora and the temples that follow ---------- */
+/* a temple in its own frame Ft: podium centred on the origin, front toward -x.
+   o: L,W podium; pod height; cH column height; nF front columns; plan "peri" (all round), "sine" (no columns at the back),
+   "pro" (prostyle: columns only in front, rows deep); rows (porch depth in column rows); cella material; insc; gods [[geo,mat,scale]] */
+function temple(Ft,Y,o){const L=o.L,W=o.W,pod=o.pod,cH=o.cH,T=Y+pod,hw=W/2,xf=-L/2,xr=L/2,nF=o.nF,plan=o.plan||"peri";
+ box(Ft,o.podMat||"marble",0,Y,0,L,pod,W);box(Ft,"marbleS",0,Y,0,L+.6,Math.min(.5,pod*.15),W+.6);box(Ft,"marbleS",0,T-.4,0,L+.5,.4,W+.5);
+ const sd=o.stairs!=null?o.stairs:Math.max(2,pod/.3*.33),ns=Math.max(2,Math.round(pod/.3)),sw=o.stairW||W-2;
+ for(let k=0;k<ns;k++)box(Ft,"marble",xf-sd+(k+.5)*sd/ns,Y,0,sd/ns,pod*(k+1)/ns,sw);
+ if(sw<W-.1)for(const s of[-1,1])box(Ft,"marble",xf-sd/2,Y,s*(sw/2+(W-sw)/4),sd,pod+.25,(W-sw)/2);
+ plane(Ft,"sectile",0,T+.02,0,L-.5,W-.5,2.4);
+ const r=cH/20,ed=r*1.3+.1,zs=[];for(let i=0;i<nF;i++)zs.push(-hw+ed+i*(W-2*ed)/(nF-1));const sp=(W-2*ed)/(nF-1);
+ const cols=[];for(let k=0;k<(o.rows||1);k++)for(const z of zs)cols.push([xf+ed+k*sp,z]);
+ let cx0;/* where the cella starts */
+ if(plan==="pro"){cx0=xf+ed+(o.rows||1)*sp-.4}
+ else{const nS=Math.max(2,Math.round((L-2*ed)/sp));const dx=(L-2*ed)/nS;const last=plan==="sine"?nS:nS;
+  for(let i=(o.rows||1);i<=last;i++)for(const s of[-1,1]){if(plan==="sine"&&i===nS)continue;cols.push([xf+ed+i*dx,s*(hw-ed)])}
+  if(plan==="peri")for(let i=1;i<nF-1;i++)cols.push([xr-ed,zs[i]]);
+  cx0=xf+ed+(o.rows||1)*sp-.4}
+ for(const [x,z] of cols)if(o.colMat)gcol(Ft,x,T,z,cH,o.colMat);else column(Ft,x,T,z,cH,"cor");
+ const cx1=plan==="peri"?xr-sp*.9:xr-.2,cw=plan==="pro"?hw-.2:hw-sp*.85;
+ K.room(Ft,o.cella||"marble",(cx0+cx1)/2,0,cx1-cx0,2*cw,T,cH,1.2,[{s:"x-",o:0,w:Math.min(6,cw*.6),h:Math.min(cH*.65,10)}],0);
+ for(const s of[-1,1])box(Ft,"bronze",cx0-1.4,T,s*Math.min(3,cw*.3)*1.05,2.6,Math.min(cH*.65,10),.18);
+ {const g=new THREE.PlaneGeometry(cx1-cx0-2.4,2*cw-2.4);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(cx1-cx0)/3.2,uv.getY(i)*2*cw/3.2);put(g,"coffers",mul(Ft,M((cx0+cx1)/2,T+cH-.02,0)),true)}
+ /* the cult statues against the back wall */
+ if(o.gods){const n=o.gods.length;box(Ft,"marble",cx1-2.4,T,0,2.6,1.4,Math.min(2*cw-3,n*3.2));o.gods.forEach(([g,m,sc],i)=>put(g,m,mul(Ft,M(cx1-2.4,T+1.4,(i-(n-1)/2)*3.1),RY(-Math.PI/2),SC(sc,sc,sc))))}
+ const eY=T+cH,eh=cH*.2;box(Ft,"marbleS",0,eY,0,L+.2,eh*.42,W+.2);box(Ft,"marble",0,eY+eh*.42,0,L+.2,eh*.33,W+.2);box(Ft,"marbleS",0,eY+eh*.75,0,L+1.2,eh*.25,W+1.2);
+ if(plan!=="pro"||true){const g=new THREE.PlaneGeometry(L-1,W-1);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*L/3.2,uv.getY(i)*W/3.2);put(g,"coffers",mul(Ft,M(0,eY-.03,0)),true)}
+ if(o.insc){MAT["inscr_"+o.id]=inscriptionMat([o.insc],W*.6,eh*.3);put(new THREE.PlaneGeometry(W*.6,eh*.3),"inscr_"+o.id,mul(Ft,M(xf-.11,eY+eh*.58,0),RY(-Math.PI/2)),true)}
+ const rr=W*.21,gY=eY+eh;K.gable(Ft,o.roof||"tile",0,gY,0,L+1.4,W+1.4,rr,"marble");if(o.sculpt!==false)K.gable(Ft,"blue",xf-.05,gY+.25,0,.1,W*.86,rr*.86,"blue");
+ return {T,cx0,cx1,cw}}
+/* a portico along local x from xa to xb on side s (+1/-1 in z): front row at |z|=zf, depth dep, columns of mat */
+function portico(F,xa,xb,s,zf,dep,Y,mat,h,o){o=o||{};const L=xb-xa,xc=(xa+xb)/2,st=o.steps||0,P=Y+st*.3,n=Math.max(2,Math.round(L/(h*.48)));
+ for(let k=0;k<st;k++)box(F,"marble",xc,Y,s*(zf-st*.45+(k+.5)*.45-1.2),L,.3*(k+1),.45);
+ if(st)box(F,"marble",xc,Y,s*(zf-1.2+dep/2+.6),L,st*.3,dep+1.2);
+ plane(F,o.floor||"sectile",xc,P+.01,s*(zf+dep/2-.6),L,dep-.6,2.4);
+ for(let i=0;i<=n;i++){const x=xa+.8+i*(L-1.6)/n;gcol(F,x,P,s*zf,h,mat);if(o.double&&i%1===0)gcol(F,x,P,s*(zf+dep/2),h,mat)}
+ const eY=P+h;box(F,"marbleS",xc,eY,s*zf,L+.4,h*.1,1.2);box(F,"marble",xc,eY+h*.1,s*zf,L+.4,h*.08,1.1);box(F,"marbleS",xc,eY+h*.18,s*(zf+.1),L+.8,h*.05,1.6);
+ if(o.double)box(F,"marbleS",xc,eY,s*(zf+dep/2),L,h*.12,.9);
+ const top=eY+h*.23;slope(F,L,s*(zf+.6),top,s*(zf+dep),top+dep*.22,false,false);
+ {const g=new THREE.PlaneGeometry(L,dep-.6);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*L/3.4,uv.getY(i)*dep/3.4);put(g,"coffers",mul(F,M(xc,eY+h*.1,s*(zf+dep/2-.3))),true)}
+ if(o.wall!==false)box(F,o.wallMat||"marble",xc,P,s*(zf+dep+.5),L,top+dep*.22-P,1);
+ return {P,top:top+dep*.22}}
+
+/* =====================================================================================================
+   Forum of Caesar (Forum Iulium, dedicated 46 BC, rebuilt by Trajan and rededicated 12 May 113).
+   Records (Amici 1991; Delfino 2014): a long square closed by double porticoes, shops along the south west
+   side under the Capitoline, the Temple of Venus Genetrix at the north west end on a high podium with
+   front stairs and side fountains (the Appiades, Ovid Ars 1.81), octastyle, peripteral on three sides;
+   in the cella Venus by Arcesilaus, Caesar, and the gilt statue of Cleopatra (Appian BC 2.102); the bronze
+   equestrian statue of Caesar before the temple (Suetonius Iul. 61, Statius Silvae 1.1.84).
+   Outline from OSM relation 1841081. Guesses: heights of the porticoes, the south east end toward the Curia.
+   ===================================================================================================== */
+B.caesaris=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ const lv=(x,z,L,Wd)=>levelRect(b.cx+x*ca-z*sa,b.cz+x*sa+z*ca,b.ang,L,Wd,Y-.4,6,false);lv(0,0,170,74);
+ const x0=-84,x1=76;box(F,"paveT",(x0+x1)/2,Y-.45,0,x1-x0,.47,37);
+ for(const s of[-1,1]){const pt=portico(F,x0+6,x1,s,18.5,14,Y,"granG",9.2,{steps:2,double:true,wallMat:s>0?"tufa":"peperino"});
+  if(s>0)for(let i=0;i<14;i++){const x=x0+12+i*(x1-x0-14)/14;const Fb=mul(F,M(x,0,32.5),RY(Math.PI));box(Fb,"dark",0,pt.P,0,2.6,3.4,.06);box(Fb,"travertine",0,pt.P+3.4,.05,3.2,.4,.12)}}
+ /* the temple of Venus Genetrix */
+ {const Ft=mul(F,M(-60,0,0),RY(Math.PI));const t=temple(Ft,Y,{id:"venus",L:44,W:30,pod:5,cH:15,nF:8,plan:"sine",rows:2,stairs:4,stairW:12,insc:"VENERI·GENETRICI",
+   gods:[[STATUE,"marbleS",2.4],[CARY,"marbleS",3],[STATUE,"giltTile",1.9]]});
+  /* the Appiades: two fountain basins at the foot of the podium either side of the stairs */
+  for(const s of[-1,1]){basin(Ft,-22-4,s*10,6,5,Y+.6,.8);put(STATUE,"marbleS",mul(Ft,M(-26,Y+.6,s*10),RY(-Math.PI/2),SC(1.2,1.2,1.2)))}}
+ /* the equestrian statue of Caesar */
+ {const xe=-26;box(F,"marble",xe,Y,0,8,.5,4.6);box(F,"marble",xe,Y+.5,0,7.2,3.6,4);box(F,"marbleS",xe,Y+4.1,0,8,.45,4.6);
+  put(HORSE,"bronzeS",mul(F,M(xe-.4,Y+4.55,0),SC(2.2,2.2,2.2)));put(RIDER,"bronzeS",mul(F,M(xe-.4,Y+4.55,0),SC(2.2,2.2,2.2)))}
+ /* the end wall toward the Capitoline behind the temple */
+ box(F,"peperino",x0-1,Y,0,2,22,74);
+ b._busy=true};
+NOTREE.caesaris=1;
+
+/* =====================================================================================================
+   Forum of Nerva (Forum Transitorium, begun by Domitian, dedicated by Nerva in 97).
+   Records (Bauer and Morselli; the Colonnacce still standing): a narrow square between high walls with
+   columns set close in front of the walls and the entablature breaking out over each one; frieze of women's
+   work and the myth of Arachne, the attic with Minerva in relief over each bay; the hexastyle prostyle Temple
+   of Minerva at the north east end (standing until 1606), its apse into the Porticus Absidata; the Argiletum
+   street ran through it, hence the name.
+   Outline from OSM relation 1899639. Guesses: the exact length, the south west end.
+   ===================================================================================================== */
+B.nervae=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ const lv=(x,z,L,Wd)=>levelRect(b.cx+x*ca-z*sa,b.cz+x*sa+z*ca,b.ang,L,Wd,Y-.4,6,false);lv(-6,0,132,48);
+ const x0=-72,x1=60,hw=21;box(F,"paveT",(x0+x1)/2,Y-.45,0,x1-x0,.47,2*hw);
+ const n=22,cH=12.2;for(const s of[-1,1]){box(F,"peperino",(x0+x1)/2,Y,s*(hw+1),x1-x0,24,2);
+  for(let i=0;i<=n;i++){const x=x0+22+i*(x1-x0-24)/n;const z=s*(hw-1.6);box(F,"marble",x,Y,z,1.9,1.2,1.9);gcol(F,x,Y+1.2,z,cH,"pavon");
+   /* the entablature breaks forward over each column */
+   const eY=Y+1.2+cH;box(F,"marbleS",x,eY,s*(hw-.9),2.2,1,3.2);box(F,"marble",x,eY+1,s*(hw-.9),2.2,1.1,3.2);box(F,"marbleS",x,eY+2.1,s*(hw-.85),2.8,.6,3.6);
+   if(i<n){const xm=x+(x1-x0-24)/n/2;box(F,"marble",xm,eY+2.7,s*(hw-.2),(x1-x0-24)/n-.4,4.2,.4);put(STATUE,"marbleS",mul(F,M(xm,eY+3,s*(hw-.45)),RY(s>0?Math.PI:0),SC(1.7,1.7,.5)))}}
+  /* the continuous frieze on the wall between the breaks */
+  box(F,"marbleS",(x0+22+x1)/2,Y+1.2+cH,s*(hw+.1),x1-x0-22,2.1,.2)}
+ /* the temple of Minerva */
+ {const Ft=mul(F,M(x0+12,0,0),RY(Math.PI));temple(Ft,Y,{id:"minerva",L:22,W:16,pod:3.6,cH:14.6,nF:6,plan:"pro",rows:3,stairs:3.2,insc:"MINERVAE",gods:[[STATUE,"marbleS",3.2]]});
+  const g=flipIn(new THREE.CylinderGeometry(8,8,18,20,1,true,0,Math.PI),Math.PI/2);g.translate(0,Y+9,0);put(g,"peperino",mul(F,M(x0+1,0,0),RY(Math.PI)))}
+ b._busy=true};
+NOTREE.nervae=1;
+
+/* =====================================================================================================
+   Temple of Peace (Templum Pacis, dedicated by Vespasian in 75).
+   Records (Forma Urbis fragments; Fogagnolo and Meneghini excavations 1998 to 2009; Pliny NH 36.102; Josephus BJ 7.158):
+   a great square garden with six long beds of Gallic roses and water channels, porticoes on three sides with
+   columns of pink Aswan granite, the temple hall in the middle of the south east side with an apse and a
+   front of six columns, flanking halls (the library of Peace); spoils of the Jerusalem temple shown there.
+   Outline after the zone data and OSM relation 1841167. Guesses: hall heights and the flower bed planting.
+   ===================================================================================================== */
+const texPink=surface(256,[1/2,1/2],(xc,xh,S,R)=>{xc.fillStyle="#c99a8c";xc.fillRect(0,0,S,S);speck(xc,S,R,11000,.5,"240,215,205","60,40,38",2.2);speck(xc,S,R,2500,.6,"250,235,230","20,15,15",1);speck(xh,S,R,4000,.1,"180,180,180","90,90,90",1.5)},.15,38);
+MAT.granR=mkS(texPink,{roughness:.36});
+B.pacis=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ const lv=(x,z,L,Wd)=>levelRect(b.cx+x*ca-z*sa,b.cz+x*sa+z*ca,b.ang,L,Wd,Y-.4,8,false);lv(0,0,b.L+4,b.W+4);
+ const hl=b.L/2,hw=b.W/2,dep=12;box(F,"paveT",0,Y-.45,0,b.L,.47,b.W);
+ /* porticoes of pink granite on three sides, raised on steps, the back walls with niches */
+ for(const s of[-1,1])portico(F,-hl,hl-dep,s,hw-dep,dep,Y,"granR",10.5,{steps:3});
+ {const Fp=mul(F,RY(Math.PI/2));portico(Fp,-(hw-dep),hw-dep,-1,hl-dep,dep,Y,"granR",10.5,{steps:3})}
+ /* the garden: six long beds edged in marble with water channels between them */
+ const gx0=-hl+dep+6,gx1=hl-dep-26,gw=hw-dep-6;
+ for(let i=0;i<6;i++){const z=-gw+(i+.5)*2*gw/6;box(F,"marbleS",(gx0+gx1)/2,Y,z,gx1-gx0,.45,5.6);plane(F,"lawn",(gx0+gx1)/2,Y+.46,z,gx1-gx0-.6,5,0);
+  for(let k=0;k<12;k++)put(new THREE.SphereGeometry(.7,8,6).scale(1,.6,1),"hedge",mul(F,M(gx0+3+k*(gx1-gx0-6)/11,Y+.75,z)))}
+ for(let i=0;i<5;i++){const z=-gw+(i+1)*2*gw/6;basin(F,(gx0+gx1)/2,z,gx1-gx0,1.2,Y+.1,.6)}
+ /* the temple hall in the middle of the south east side, flanked by the library halls */
+ {const xt=hl-14;box(F,"marble",xt-6,Y,0,4,1.8,34);
+  for(let i=0;i<6;i++)gcol(F,xt-8.5,Y+1.8,-12.5+i*5,15,"granR");
+  box(F,"marbleS",xt-8.5,Y+16.8,0,2.4,2.4,28);
+  hall(F,xt+4,0,26,34,Y+1.8,22,{mat:"brick",doors:[{s:"x-",o:0,w:16,h:15}],statues:3});
+  {const g=new THREE.CylinderGeometry(11,11,22,20,1,true,0,Math.PI);g.translate(0,Y+1.8+11,0);put(g,"brick",mul(F,M(xt+17,0,0)))}
+  box(F,"marble",xt+12,Y+1.8,0,3,1.6,5);put(STATUE,"marbleS",mul(F,M(xt+12,Y+3.4,0),RY(-Math.PI/2),SC(3.8,3.8,3.8)));/* Pax */
+  for(const s of[-1,1])hall(F,xt+4,s*(17+14),26,24,Y,18,{mat:"brick",doors:[{s:"x-",o:0,w:5,h:7}]})}
+ b._busy=true};
+NOTREE.pacis=1;
+{const set=(id,v)=>{const e=K.Z.buildings.find(b=>b.id===id);if(e)Object.assign(e,v)};
+ set("fori_caesaris",{type:"caesaris",cx:132,cz:-209,ang:41,L:170,W:74,floor:15,cert:{pos:"rec",size:"rec",look:"rec"},note:"서기전 46년 봉헌, 113년 트라야누스가 다시 지어 봉헌. 북서쪽 높은 기단 위 베누스 게네트릭스 신전(8주식, 뒤쪽 기둥 없음), 앞 계단 옆 아피아데스 분수, 신전 안 베누스, 카이사르, 클레오파트라 금상, 신전 앞 카이사르 기마상, 양쪽 이중 회랑과 카피톨리노 쪽 가게들은 기록. 회랑 높이와 남동쪽 끝은 추정"});
+ set("fori_nervae",{type:"nervae",cx:247,cz:-170,ang:140,L:132,W:46,floor:14.5,cert:{pos:"rec",size:"rec",look:"rec"},note:"도미티아누스가 짓고 서기 97년 네르바가 봉헌. 벽에 바짝 붙은 기둥과 기둥마다 튀어나온 엔타블러처(콜로나체), 미네르바 부조 아틱, 북동쪽 끝 미네르바 신전(6주 전주식, 1606년까지 서 있었음)은 기록. 정확한 길이와 남서쪽 끝은 추정"});
+ set("pacis",{type:"pacis",floor:14,cert:{pos:"rec",size:"rec",look:"rec"},note:"베스파시아누스가 서기 75년 봉헌. 장미 화단 여섯 줄과 물길이 있는 큰 정원, 세 면의 분홍 아스완 화강암 기둥 회랑, 남동쪽 가운데 평화의 신전 홀과 양옆 도서관 홀은 기록(포르마 우르비스, 발굴). 홀 높이와 정원 식재는 추정"})}
 
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
