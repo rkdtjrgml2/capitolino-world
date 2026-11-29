@@ -422,7 +422,7 @@ function flush(F,mat,pos){if(!pos.length)return;const g=new THREE.BufferGeometry
 B.amphi=function(b){const y0=heightAt(b.cx,b.cz)-.5;const F=frame(b.cx,b.cz,b.ang,y0);const E={ao:b.L/2,co:b.W/2,ai:44,ci:26.5};
  /* level the ground under and just around the building so the terrain never pokes through the floor */
  {const a=b.ang*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);for(let j=0;j<T.nz;j++)for(let i=0;i<T.nx;i++){const x=T.x0+i*T.step,z=T.z0+j*T.step;const dx=x-b.cx,dz=z-b.cz;
-  const [sv]=sOf(E,dx*c+dz*sn,-dx*sn+dz*c);if(sv<1.04)T.h[j*T.nx+i]=Math.round(y0*10);else if(sv<1.25){const k=(sv-1.04)/.21;const cur=T.h[j*T.nx+i];T.h[j*T.nx+i]=Math.round(y0*10*(1-k)+cur*k)}}}
+  const [sv]=sOf(E,dx*c+dz*sn,-dx*sn+dz*c);if(sv<1.38)T.h[j*T.nx+i]=Math.round(y0*10);else if(sv<1.6){const k=(sv-1.38)/.22;const cur=T.h[j*T.nx+i];T.h[j*T.nx+i]=Math.round(y0*10*(1-k)+cur*k)}}}
  const NR=72,S0=.03,S1=.9,TOP=38,BAYS=80,TAU=Math.PI*2;
  const seatH=sv=>{const k=Math.min(NR-1,Math.max(0,Math.floor((sv-S0)/(S1-S0)*NR)));return 4+(k+1)*(TOP-4)/NR};
  const STAIR=[];for(let k=0;k<8;k++)STAIR.push((k+.5)*Math.PI/4);const SW=.045,SA=.4;
@@ -430,6 +430,9 @@ B.amphi=function(b){const y0=heightAt(b.cx,b.cz)-.5;const F=frame(b.cx,b.cz,b.an
  const stH=sv=>{const rise=seatH(SA),n=Math.ceil(rise/.3);const t=Math.max(0,Math.min(1,(S1-sv)/(S1-SA)));return Math.floor(t*n)/n*rise};
  /* floors: travertine ring and the sand of the arena */
  ringFlat(F,"travertine",E,-.85,1,.02,0,TAU,96);
+ /* the platea: a travertine apron 17.5 m wide all round, bounded by stone cippi (the holes for the awning ropes) */
+ ringFlat(F,"travertine",E,1,1.35,.04,0,TAU,192);
+ for(let i=0;i<80;i++){const th=(i+.5)/80*TAU,p=ringPt(E,1.33,th);box(F,"travertine",p[0],0,p[1],.6,1.6,.6)}
  {const g=new THREE.CircleGeometry(1,64);g.rotateX(-Math.PI/2);M4.compose(V.set(0,.06,0),Q4.identity(),S3.set(E.ai-.2,1,E.ci-.2));put(g,"sand",new THREE.Matrix4().multiplyMatrices(F,M4))}
  /* podium wall with the two gates on the long axis */
  const gate=th=>Math.abs(Math.sin(th))<.07&&Math.abs(Math.cos(th))>.9;
@@ -487,6 +490,15 @@ B.amphi=function(b){const y0=heightAt(b.cx,b.cz)-.5;const F=frame(b.cx,b.cz,b.an
    if(sv>=SA&&sv<S1&&!inStair(th)){/* the stairway side walls */for(const c of STAIR){const d=Math.atan2(Math.sin(th-c),Math.cos(th-c));if(Math.abs(d)<SW+.012&&Math.abs(d)>=SW-.002&&y0+seatH(sv)>feet+.7)return true}}
    return false}});
  INSIDE.push({id:b.id,x:b.cx,z:b.cz,y:y0,r:E.ao,amphi:1})};
+/* Meta Sudans: the cone fountain west of the amphitheatre, rebuilt by the Flavians. Basin, cone and finial; size from the excavated base */
+B.meta=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,0,y0),r=b.D/2;
+ const lathe=(pts,mat,seg)=>{const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg||48);put(g,mat,F)};
+ lathe([[r-.6,.3],[r-.6,.8],[r,.8],[r,-.5]],"marbleS",64);
+ {const g=new THREE.CircleGeometry(r-.6,48);g.rotateX(-Math.PI/2);M4.makeTranslation(0,.3,0);put(g,"travertine",new THREE.Matrix4().multiplyMatrices(F,M4))}
+ lathe([[4.5,.3],[4.5,1.4],[4.2,2.2],[2.6,b.h*.5],[1.2,b.h-1.2],[.5,b.h-1],[.35,b.h-.4],[0,b.h]],"brick",32);
+ lathe([[4.33,2.2],[4.33,2.6],[3.6,3.2]],"marble",32);
+ const wg=new THREE.CircleGeometry(r-.62,48);wg.rotateX(-Math.PI/2);wg.translate(b.cx,y0+.62,b.cz);
+ const wm=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x4f7f8a,roughness:.08,metalness:.1,transparent:true,opacity:.78}));scene.add(wm)};
 B.precinct=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const F=frame(b.cx,b.cz,b.ang,hi),L=b.L,W=b.W,h=b.h;
  box(F,"travertine",0,lo-hi-1,0,L,hi-lo+1.4,W);addSurf(F,0,0,L,W,hi+.4);room(F,"tufa",0,0,L+2,W+2,.4,h,2,[{s:"x+",w:9,h:8},{s:"x-",w:9,h:8},{s:"z+",w:9,h:8},{s:"z-",w:9,h:8}],hi);
  for(const [ax,e,dir] of [["u",L/2+1,1],["u",-L/2-1,-1],["v",W/2+1,1],["v",-W/2-1,-1]]){const g=ax==="u"?rot(b,e+dir*3,0):rot(b,0,e+dir*3);stairs(F,b,ax,e,dir,0,9,heightAt(...g),hi+.4,hi,"travertine")}
@@ -563,7 +575,7 @@ function terrain(){const nx=T.nx,nz=T.nz,s=T.step;const g=new THREE.PlaneGeometr
  const w=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshStandardMaterial({color:0x4f7480,roughness:.25,metalness:.1,transparent:true,opacity:.92}));w.rotation.x=-Math.PI/2;w.position.y=6.7;scene.add(w)}
 /* paving laid over the terrain: travertine slabs on the Forum square and the Capitoline platforms, basalt polygons on the Sacra Via */
 const texPave=canvasTex(512,512,(x,w,h)=>{x.fillStyle="#968c7c";x.fillRect(0,0,w,h);const rows=5,rh=h/rows;
- for(let r=0;r<rows;r++){let u=-(r*97%60);while(u<w){const sw=70+R()*90;const v=200+R()*28|0;x.fillStyle=`rgb(${v},${v-8|0},${v-24|0})`;x.fillRect(u+1.5,r*rh+1.5,sw-3,rh-3);
+ for(let r=0;r<rows;r++){let u=-(r*97%60);while(u<w){const sw=70+R()*90;const v=168+R()*26|0;x.fillStyle=`rgb(${v},${v-10|0},${v-28|0})`;x.fillRect(u+1.5,r*rh+1.5,sw-3,rh-3);
   for(let k=0;k<40;k++){x.fillStyle=`rgba(${R()<.5?90:255},${R()<.5?80:250},60,.06)`;x.fillRect(u+R()*sw,r*rh+R()*rh,2+R()*5,1+R()*2)}u+=sw}}},[1/6,1/6]);
 const texBasalt=canvasTex(256,256,(x,w,h)=>{x.fillStyle="#2c2a28";x.fillRect(0,0,w,h);const pts=[];for(let i=0;i<34;i++)pts.push([R()*w,R()*h]);
  const id=x.getImageData(0,0,w,h),d=id.data;for(let j=0;j<h;j++)for(let i=0;i<w;i++){let b1=1e9,b2=1e9,bi=0;for(let k=0;k<pts.length;k++)for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const dd=(pts[k][0]+ox-i)**2+(pts[k][1]+oy-j)**2;if(dd<b1){b2=b1;b1=dd;bi=k}else if(dd<b2)b2=dd}

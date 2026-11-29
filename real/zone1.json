@@ -669,6 +669,22 @@
     "look": "est"
    },
    "era_exception": "AD 203"
+  },
+  {
+   "id": "meta_sudans",
+   "ko": "메타 수단스 (원뿔 분수)",
+   "la": "Meta Sudans",
+   "type": "meta",
+   "cx": 603,
+   "cz": 205,
+   "D": 16,
+   "h": 17,
+   "cert": {
+    "pos": "est",
+    "size": "rec",
+    "look": "est"
+   },
+   "note": "Flavian fountain between the amphitheatre and the Palatine; base about 16 m across, cone about 17 m high."
   }
  ]
 }
