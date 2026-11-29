@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>카피톨리노 · 실측 로마 시험판</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd9e0;font-family:"Noto Sans KR",sans-serif;color:#efe7d6}
+#stage{position:fixed;inset:0}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1c1712;font:600 20px Cinzel,serif;color:#c9a25a;z-index:20}
+.hud{position:fixed;background:rgba(28,23,18,.78);border:1px solid rgba(201,162,90,.5);border-radius:8px;padding:8px 12px;font-size:13px;z-index:5}
+#top{left:12px;top:12px}#top b{font:600 15px Cinzel,serif;color:#e8c77a;display:block}
+#card{left:12px;bottom:12px;max-width:min(360px,calc(100% - 48px))}
+#card .la{font:600 13px Cinzel,serif;color:#c9a25a}#card .ko{font-weight:700;font-size:17px;margin:2px 0 6px}
+#card p{margin:6px 0 0;line-height:1.5;color:#ddd3c0}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-right:5px}
+.tag.rec{background:#2f6b3a;color:#e8f5e8}.tag.est{background:#7a5a1e;color:#fff1d0}
+#help{right:12px;top:12px;line-height:1.7}
+#perf{left:12px;top:50%;transform:translateY(-50%);font:12px/1.45 monospace;white-space:pre}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="load">ROMA · 서기 130년 불러오는 중</div>
+<div id="top" class="hud"><b>ROMA · A.D. CXXX</b><span id="mode"></span><br><span id="alt"></span></div>
+<div id="help" class="hud">WASD 이동 · Shift 달리기 · Space 점프<br>끌기 시점 · 휠 거리 · Q E 회전<br>F 하늘에서 보기 (Space 위, C 아래)<br>F3 성능 · H 도움말 숨기기</div>
+<div id="card" class="hud" hidden></div>
+<div id="perf" class="hud" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/BufferGeometryUtils.js"></script>
+<script src="vendor/GLTFLoader.js"></script><script src="vendor/SkeletonUtils.js"></script><script src="vendor/meshopt_decoder.js"></script>
+<script src="real/real.js"></script><script src="real/people.js"></script>
+</body>
+</html>
