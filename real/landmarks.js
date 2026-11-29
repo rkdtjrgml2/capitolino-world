@@ -1879,6 +1879,68 @@ for(const e of[
   cert:{pos:"rec",size:"rec",look:"rec"},note:"넷 가운데 가장 큼, 전주식. 절반은 지금 길 아래에 묻혀 있음. 기둥 높이 추정"}
 ])if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(e);
 
+/* =====================================================================================================
+   Ara Pacis Augustae (vowed 13 BC, dedicated 9 BC) on the Via Flaminia, found under Palazzo Fiano.
+   Records (the monument survives, reassembled): marble enclosure about 11.6 by 10.6 m on a podium, doors
+   on the west (main, with the stair) and east, walls carved in two registers: acanthus scrolls below, a
+   meander band, and above the processions of the imperial family and priests (north and south) and the
+   panels of Aeneas, the Lupercal, Tellus and Roma (beside the doors); fluted pilasters at the corners;
+   inside, the altar on a stepped base with its stair on the west. Position: under the palace, within
+   about 20 m (estimated); the reliefs here are carved patterns, not copies of the panels.
+   ===================================================================================================== */
+const ARA=(()=>{
+ const ac=surface(1024,[1,1],(xc,xh,S,R)=>{xc.fillStyle="#ece6da";xc.fillRect(0,0,S,S);xh.fillStyle="#5a5a5a";xh.fillRect(0,0,S,S);
+  const spiral=(x,cx,cy,r0,dir,turns,w,col)=>{x.strokeStyle=col;x.lineWidth=w;x.lineCap="round";x.beginPath();for(let t=0;t<=turns*TAU;t+=.08){const r=r0*(1-t/(turns*TAU)*.85);const px=cx+dir*Math.cos(t)*r,py=cy-Math.sin(t)*r;t?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()};
+  const leaves=(x,cx,cy,r0,dir,col)=>{x.fillStyle=col;for(let t=.3;t<TAU*1.6;t+=.55){const r=r0*(1-t/(TAU*1.8)*.85);const px=cx+dir*Math.cos(t)*r,py=cy-Math.sin(t)*r;x.beginPath();x.ellipse(px,py,r0*.12,r0*.05,t*dir,0,TAU);x.fill()}};
+  for(const x of[xc,xh]){const H=x===xh;const st=H?"#d0d0d0":"#d8cfbc",lf=H?"#bdbdbd":"#cfc5b0";
+   /* the central candelabrum stalk and the scrolls springing from it, mirrored */
+   x.strokeStyle=st;x.lineWidth=S*.03;x.beginPath();x.moveTo(S/2,S);x.lineTo(S/2,S*.12);x.stroke();
+   x.fillStyle=lf;x.beginPath();x.ellipse(S/2,S*.92,S*.12,S*.06,0,0,TAU);x.fill();
+   for(const dir of[-1,1])for(const [cy,r] of[[S*.66,S*.2],[S*.3,S*.17]]){const cx=S/2+dir*S*.25;spiral(x,cx,cy,r,dir,1.6,S*.018,st);leaves(x,cx,cy,r,dir,lf);
+    x.strokeStyle=st;x.lineWidth=S*.02;x.beginPath();x.moveTo(S/2,cy+r*.9);x.quadraticCurveTo(S/2+dir*r*.5,cy+r*1.05,cx+dir*r*.1,cy+r*.98);x.stroke()}
+   /* small flowers and birds between the scrolls */
+   for(let i=0;i<14;i++){const px=R()*S,py=R()*S;x.fillStyle=lf;x.beginPath();x.arc(px,py,S*.012,0,TAU);x.fill()}}
+  speck(xc,S,R,5000,.06,"255,255,255","90,80,70",2)},.9,41);
+ const pr=surface(1024,[1,1],(xc,xh,S,R)=>{xc.fillStyle="#ece6da";xc.fillRect(0,0,S,S);xh.fillStyle="#5a5a5a";xh.fillRect(0,0,S,S);
+  /* a procession in two planes, heads at one level (isocephaly), draped figures walking left */
+  const n=7;for(const row of[0,1])for(let i=0;i<n;i++){const u=(i+.5+row*.5)/n*S+(R()-.5)*S*.03,h=S*(row?.78:.84),w=S*.075,yb=S*.97;
+   for(const x of[xc,xh]){const H=x===xh;const c=H?(row?"#b4b4b4":"#d4d4d4"):(row?"#d6ccb8":"#e2d9c6");x.fillStyle=c;
+    x.beginPath();x.moveTo(u-w*.9,yb);x.quadraticCurveTo(u-w*1.1,yb-h*.5,u-w*.55,yb-h*.82);x.lineTo(u+w*.55,yb-h*.82);x.quadraticCurveTo(u+w*1.0,yb-h*.45,u+w*.8,yb);x.fill();
+    x.beginPath();x.ellipse(u,yb-h*.9,w*.36,w*.44,0,0,TAU);x.fill();
+    x.strokeStyle=H?"#8a8a8a":"rgba(120,105,85,.45)";x.lineWidth=S*.004;for(let k=0;k<4;k++){x.beginPath();x.moveTo(u-w*.6+k*w*.35,yb-h*.78);x.quadraticCurveTo(u-w*.3+k*w*.3,yb-h*.4,u-w*.5+k*w*.4,yb);x.stroke()}
+    if(R()<.35){x.strokeStyle=c;x.lineWidth=S*.008;x.beginPath();x.moveTo(u+w*.5,yb-h*.6);x.lineTo(u+w*.7,yb-h*1.0);x.stroke()}}}
+  speck(xc,S,R,5000,.06,"255,255,255","90,80,70",2)},.9,43);
+ const mk=s=>new THREE.MeshStandardMaterial({map:s.map,normalMap:s.nmap,normalScale:new THREE.Vector2(1.8,1.8),roughness:.6,envMapIntensity:.3});
+ MAT.araAc=mk(ac);MAT.araPr=mk(pr);
+ const meander=cnv(512,32,(x,w,h)=>{x.fillStyle="#ece6da";x.fillRect(0,0,w,h);x.strokeStyle="#9c9282";x.lineWidth=3;x.beginPath();for(let i=0;i<16;i++){const u=i*32;x.moveTo(u+2,h-4);x.lineTo(u+2,4);x.lineTo(u+26,4);x.lineTo(u+26,h-10);x.lineTo(u+10,h-10);x.lineTo(u+10,12);x.lineTo(u+18,12)}x.stroke()});
+ MAT.araMe=new THREE.MeshStandardMaterial({map:tex(meander,[1,1]),roughness:.6});
+ return true})();
+B.arapacis=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,L=11.6,W=10.6,t=.6,P=1.3,DW=3.6;
+ levelRect(b.cx,b.cz,b.ang,24,20,Y-.05,8,false);
+ box(F,"marble",0,Y,0,L+1.2,P,W+1.2);box(F,"marbleS",0,Y+P-.25,0,L+1.4,.25,W+1.4);
+ const ns=Math.round(P/.18);for(let k=0;k<ns;k++)box(F,"marble",-(L+1.2)/2-(ns-k)*.32+.16,Y,0,.32,P*(k+1)/ns,6.4);
+ const T=Y+P,H=4.6;
+ /* walls with the west and east doors */
+ for(const s of[-1,1])box(F,"marble",0,T,s*(W/2-t/2),L,H,t);
+ for(const s of[-1,1])for(const e of[-1,1])box(F,"marble",s*(L/2-t/2),T,e*(DW/2+(W/2-DW/2)/2),t,H,W/2-DW/2);
+ for(const s of[-1,1])box(F,"marble",s*(L/2-t/2),T+H-.9,0,t,.9,DW);
+ /* carved registers on the outside: a relief plane on each face piece */
+ const face=(x,z,ry,len)=>{const Fs=mul(F,M(x,0,z),RY(ry));
+  const pl=(mat,y,h,rep)=>{const g=new THREE.PlaneGeometry(len,h);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*len/rep,uv.getY(i));put(g,mat,mul(Fs,M(0,y+h/2,.02)),true)};
+  pl("araAc",T+.35,1.85,2.2);pl("araMe",T+2.2,.28,.9);pl("araPr",T+2.48,1.62,3.6);box(Fs,"marbleS",0,T,.03,len,.35,.12);box(Fs,"marbleS",0,T+4.1,.08,len+.2,.5,.3)};
+ for(const s of[-1,1])face(0,s*W/2,s>0?0:Math.PI,L-.8);
+ for(const s of[-1,1])for(const e of[-1,1]){const len=W/2-DW/2-.4;face(s*L/2,e*(DW/2+len/2+.05),s>0?Math.PI/2:-Math.PI/2,len)}
+ /* fluted corner pilasters */
+ for(const s of[-1,1])for(const e of[-1,1])box(F,"marbleS",s*(L/2-.25),T,e*(W/2-.25),.95,H-.5,.95);
+ /* the altar: a stepped base, the stair on the west, the table with its side wings */
+ box(F,"marble",.4,T,0,7.2,.6,6.2);for(let k=0;k<4;k++)box(F,"marble",-2.6-k*.35,T,0,.35,.6+.28*(4-k),3);
+ box(F,"marble",.9,T+.6,0,5.6,1.2,5);box(F,"marble",1.6,T+1.8,0,3.6,1.3,4.4);box(F,"marbleS",1.6,T+3.1,0,3.9,.22,4.7);
+ for(const e of[-1,1]){box(F,"marble",1.6,T+3.3,e*2.05,3.4,.5,.45);put(new THREE.CylinderGeometry(.28,.28,3.2,12).rotateZ(Math.PI/2),"marbleS",mul(F,M(1.6,T+4.0,e*2.05)))}
+ b._busy=true};
+NOTREE.arapacis=1;
+if(!K.Z.buildings.some(b=>b.id==="ara_pacis"))K.Z.buildings.push({id:"ara_pacis",type:"arapacis",ko:"아우구스투스 평화의 제단 (아라 파키스)",la:"Ara Pacis Augustae",cx:-366,cz:-1286,ang:0,L:16,W:14,floor:16.6,
+ cert:{pos:"est",size:"rec",look:"rec"},note:"서기전 13년 서원, 서기전 9년 봉헌. 플라미니우스 길 옆, 지금의 피아노 궁 아래에서 발견. 약 11.6×10.6 m 대리석 울타리, 서쪽 주 출입구와 계단, 동쪽 문, 아래 아칸서스 덩굴과 위 행렬 부조, 구석 세로 홈 기둥, 안쪽 계단 위 제단은 기록(지금 다시 맞춰 남아 있음). 정확한 자리는 궁 아래 약 20 m 안에서 추정, 부조는 무늬로 나타냄(실제 장면을 그대로 옮긴 것은 아님)"});
+
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
 })();
