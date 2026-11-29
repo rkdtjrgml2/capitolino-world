@@ -1531,6 +1531,132 @@ NOTREE.pacis=1;
  set("fori_nervae",{type:"nervae",cx:247,cz:-170,ang:140,L:132,W:46,floor:14.5,cert:{pos:"rec",size:"rec",look:"rec"},note:"도미티아누스가 짓고 서기 97년 네르바가 봉헌. 벽에 바짝 붙은 기둥과 기둥마다 튀어나온 엔타블러처(콜로나체), 미네르바 부조 아틱, 북동쪽 끝 미네르바 신전(6주 전주식, 1606년까지 서 있었음)은 기록. 정확한 길이와 남서쪽 끝은 추정"});
  set("pacis",{type:"pacis",floor:14,cert:{pos:"rec",size:"rec",look:"rec"},note:"베스파시아누스가 서기 75년 봉헌. 장미 화단 여섯 줄과 물길이 있는 큰 정원, 세 면의 분홍 아스완 화강암 기둥 회랑, 남동쪽 가운데 평화의 신전 홀과 양옆 도서관 홀은 기록(포르마 우르비스, 발굴). 홀 높이와 정원 식재는 추정"})}
 
+/* =====================================================================================================
+   The Tiber between the Tiber Island and the Aventine, and the Tiber Island itself.
+   The terrain cut the river about 90 m too wide on the city side and left out the island, so the
+   Theatre of Marcellus, the Forum Boarium temples and the island stood in the water. The banks below
+   are the measured OpenStreetMap water outline (modern embankment, the ancient banks ran close to it
+   but were lower and less regular: marked as estimated). Cells the outline calls land get a low bank
+   just above the water rising to the old ground inland; cells it calls water are cut below the water.
+   ===================================================================================================== */
+{const RV=[-844,2611,-863,2579,-909,2458,-978,2275,-1015,2165,-1043,2075,-1058,2029,-1069,1991,-1107,1885,-1109,1859,-1122,1814,-1138,1741,-1140,1733,-1154,1654,-1160,1639,-1164,1623,-1170,1599,-1170,1573,-1167,1519,-1164,1492,-1160,1468,-1146,1427,-1138,1404,-1132,1385,-1109,1339,-1093,1303,-1082,1284,-1071,1273,-1048,1244,-1023,1213,-990,1175,-954,1147,-949,1141,-944,1135,-929,1123,-909,1100,-710,910,-664,868,-645,846,-645,837,-544,735,-477,661,-457,634,-443,614,-419,570,-402,545,-387,513,-378,492,-373,470,-367,441,-368,421,-370,401,-375,377,-387,351,-394,336,-405,323,-416,306,-438,282,-449,271,-454,265,-459,261,-464,257,-467,255,-467,254,-467,253,-480,245,-486,242,-487,242,-488,242,-490,241,-496,238,-502,236,-503,235,-520,227,-517,215,-520,214,-520,213,-519,212,-519,210,-520,209,-520,209,-520,208,-528,205,-532,204,-533,204,-534,205,-534,206,-535,209,-538,210,-543,211,-549,211,-554,210,-566,203,-580,197,-593,191,-640,173,-651,168,-686,156,-714,146,-729,142,-743,139,-768,133,-825,123,-847,119,-868,114,-901,105,-927,95,-951,83,-978,68,-1018,41,-1048,14,-1067,-4,-1079,-12,-1085,-18,-1090,-22,-1088,-24,-1102,-37,-1109,-41,-1115,-48,-1123,-60,-1181,-122,-1293,-243,-1351,-304,-1419,-373,-1479,-433,-1497,-451,-1506,-461,-1525,-485,-1542,-510,-1566,-547,-1587,-586,-1632,-666,-1661,-718,-1689,-772,-1693,-780,-1696,-789,-1698,-792,-1703,-804,-1704,-809,-1706,-817,-1707,-820,-1709,-832,-1711,-845,-1713,-854,-1713,-860,-1714,-870,-1712,-892,-1709,-893,-1706,-895,-1703,-898,-1702,-902,-1702,-905,-1697,-909,-1694,-913,-1693,-918,-1694,-924,-1697,-928,-1696,-931,-1694,-935,-1694,-940,-1696,-943,-1696,-946,-1695,-948,-1694,-953,-1694,-959,-1695,-966,-1693,-979,-1686,-996,-1681,-994,-1681,-995,-1677,-996,-1673,-997,-1670,-999,-1669,-1001,-1667,-1002,-1665,-1004,-1664,-1007,-1664,-1008,-1664,-1009,-1663,-1011,-1663,-1014,-1661,-1016,-1660,-1018,-1659,-1021,-1659,-1023,-1660,-1024,-1662,-1025,-1664,-1025,-1665,-1026,-1667,-1026,-1660,-1035,-1650,-1047,-1637,-1061,-1620,-1078,-1618,-1080,-1573,-1121,-1558,-1131,-1546,-1138,-1533,-1141,-1522,-1143,-1516,-1144,-1509,-1144,-1501,-1145,-1496,-1147,-1487,-1152,-1479,-1157,-1474,-1161,-1467,-1165,-1461,-1169,-1456,-1171,-1443,-1173,-1434,-1172,-1431,-1172,-1426,-1171,-1419,-1168,-1416,-1166,-1412,-1164,-1407,-1163,-1398,-1163,-1385,-1166,-1337,-1173,-1319,-1173,-1250,-1183,-1197,-1190,-1180,-1192,-1112,-1212,-1054,-1233,-997,-1259,-933,-1292,-921,-1306,-881,-1340,-851,-1384,-840,-1406,-830,-1429,-828,-1442,-825,-1460,-823,-1477,-809,-1512,-802,-1574,-807,-1630,-823,-1688,-833,-1713,-840,-1729,-846,-1741,-924,-1880,-943,-1912,-951,-1931,-956,-1942,-961,-1956,-995,-2057,-917,-2081,-881,-1972,-878,-1963,-863,-1935,-847,-1910,-819,-1861,-736,-1724,-719,-1634,-713,-1606,-718,-1510,-719,-1503,-720,-1490,-728,-1471,-749,-1414,-754,-1403,-760,-1390,-766,-1377,-783,-1346,-800,-1323,-816,-1301,-885,-1235,-932,-1204,-952,-1193,-988,-1175,-1014,-1165,-1068,-1142,-1105,-1130,-1150,-1117,-1191,-1108,-1233,-1101,-1274,-1095,-1286,-1093,-1310,-1090,-1322,-1087,-1364,-1071,-1374,-1068,-1391,-1066,-1406,-1065,-1413,-1065,-1425,-1064,-1428,-1064,-1452,-1062,-1458,-1061,-1465,-1060,-1472,-1059,-1484,-1056,-1490,-1054,-1493,-1053,-1503,-1050,-1512,-1046,-1524,-1040,-1532,-1035,-1538,-1031,-1543,-1027,-1549,-1021,-1555,-1016,-1576,-997,-1589,-984,-1595,-975,-1600,-970,-1607,-956,-1612,-945,-1617,-934,-1620,-924,-1621,-918,-1623,-912,-1624,-907,-1624,-903,-1624,-899,-1625,-874,-1623,-858,-1621,-841,-1619,-831,-1617,-824,-1615,-816,-1608,-799,-1603,-788,-1597,-775,-1587,-756,-1556,-697,-1531,-651,-1503,-600,-1488,-575,-1477,-557,-1471,-549,-1462,-536,-1436,-510,-1435,-508,-1422,-492,-1420,-489,-1417,-486,-1366,-433,-1362,-428,-1337,-403,-1288,-354,-1274,-339,-1255,-321,-1165,-224,-1155,-214,-1151,-209,-1098,-153,-1070,-123,-1057,-111,-1051,-108,-1047,-104,-1028,-81,-1015,-70,-1009,-62,-1002,-53,-994,-44,-980,-33,-973,-27,-965,-21,-954,-13,-942,-5,-929,2,-918,8,-908,12,-896,17,-884,21,-875,23,-871,24,-864,26,-856,28,-839,31,-825,32,-812,33,-799,33,-761,33,-738,33,-734,33,-722,33,-699,32,-681,30,-665,28,-643,25,-628,22,-612,20,-600,19,-591,18,-588,18,-579,18,-569,18,-560,18,-552,19,-542,21,-533,22,-521,25,-510,27,-499,31,-488,34,-477,39,-469,46,-464,49,-458,53,-451,59,-444,63,-438,66,-437,67,-432,72,-430,74,-425,83,-421,86,-418,88,-413,90,-410,93,-408,98,-404,101,-400,103,-396,107,-393,111,-389,115,-382,119,-376,127,-358,150,-348,167,-335,190,-325,214,-309,245,-298,279,-290,317,-287,338,-285,372,-285,405,-289,447,-294,474,-300,501,-308,523,-317,546,-342,578,-348,599,-356,616,-391,670,-407,692,-426,718,-465,762,-515,807,-530,822,-536,834,-540,838,-545,842,-549,847,-560,859,-582,879,-608,908,-632,928,-662,955,-771,1048,-799,1074,-828,1100,-868,1142,-939,1218,-998,1286,-1054,1367,-1076,1404,-1085,1443,-1096,1471,-1109,1562,-1109,1599,-1104,1643,-1071,1792,-1059,1842,-1011,1975,-968,2077,-946,2162,-924,2207,-909,2249,-911,2252,-911,2261,-911,2274,-909,2282,-903,2285,-903,2294,-901,2300,-896,2305,-848,2430,-845,2457,-815,2520,-804,2555,-794,2582],IS=[-742,91,-735,91,-730,92,-722,93,-714,94,-702,98,-688,102,-675,107,-660,112,-633,122,-609,131,-578,143,-559,152,-550,155,-544,157,-528,163,-527,165,-526,168,-526,170,-527,176,-527,178,-527,180,-526,181,-525,181,-522,183,-518,184,-514,186,-513,186,-511,186,-511,184,-510,183,-509,184,-506,178,-500,175,-493,179,-486,183,-477,189,-461,198,-460,199,-459,200,-455,202,-442,209,-441,208,-439,205,-420,215,-421,218,-421,219,-418,221,-383,241,-378,244,-374,245,-370,246,-366,245,-362,242,-359,240,-357,237,-355,234,-355,230,-355,227,-355,224,-356,221,-365,204,-368,197,-375,182,-383,169,-392,157,-404,144,-412,135,-420,128,-428,122,-438,117,-448,112,-453,109,-458,106,-460,104,-465,101,-470,97,-476,93,-483,86,-489,81,-495,76,-501,72,-510,68,-519,65,-527,62,-533,60,-541,58,-548,56,-558,54,-566,53,-572,52,-580,53,-588,53,-601,54,-614,56,-620,57,-633,59,-646,62,-658,65,-671,69,-679,72,-684,74,-691,75,-698,76,-704,77,-711,77,-718,77,-723,77,-732,76,-740,74,-766,74,-771,75,-773,76,-774,78,-775,80,-775,82,-774,84,-774,85,-772,87,-769,88,-742,91];
+ const pin=(P,x,z)=>{let c=false;for(let a=0,b=P.length-2;a<P.length;b=a,a+=2){const xa=P[a],za=P[a+1],xb=P[b],zb=P[b+1];if((za>z)!==(zb>z)&&x<(xb-xa)*(z-za)/(zb-za)+xa)c=!c}return c};
+ const T=K.T,n=T.nx,H=T.h,O=H.slice(),near=new Uint8Array(n*T.nz),wet=new Uint8Array(n*T.nz);
+ /* only cells within 120 m of the old river need the test */
+ for(let j=0;j<T.nz;j++)for(let i=0;i<n;i++)if(O[j*n+i]<65)for(let dj=-12;dj<=12;dj+=3)for(let di=-12;di<=12;di+=3){const ii=i+di,jj=j+dj;if(ii>=0&&jj>=0&&ii<n&&jj<T.nz)near[jj*n+ii]=1}
+ for(let j=0;j<T.nz;j++)for(let i=0;i<n;i++){const k=j*n+i;if(!near[k])continue;const x=T.x0+i*T.step,z=T.z0+j*T.step;wet[k]=pin(RV,x,z)&&!pin(IS,x,z)?1:2}
+ for(let j=0;j<T.nz;j++)for(let i=0;i<n;i++){const k=j*n+i;if(!wet[k])continue;
+  if(wet[k]===1){if(O[k]>=65)H[k]=40;continue}
+  if(O[k]>=65)continue;
+  let acc=0,wt=0,dmin=9;for(let dj=-6;dj<=6;dj++)for(let di=-6;di<=6;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=n||jj>=T.nz)continue;const kk=jj*n+ii;
+   if(O[kk]>=65){const w=1/(di*di+dj*dj+.5);acc+=O[kk]*w;wt+=w}if(wet[kk]===1)dmin=Math.min(dmin,Math.max(Math.abs(di),Math.abs(dj)))}
+  const base=wt?acc/wt:90;H[k]=Math.round(Math.max(74,Math.min(base,76+dmin*13)))}}
+
+/* =====================================================================================================
+   Theatre of Marcellus (Theatrum Marcelli), begun by Caesar, dedicated by Augustus in 13 or 11 BC.
+   Records: 41 arches round the curved travertine facade in two storeys of engaged orders, Doric (Tuscan)
+   below and Ionic above, under an attic (lost, Corinthian pilasters presumed: estimated); facade about
+   32 m high; orchestra 37 m across; 11,000 to 20,000 seats (17,580 in the fourth century catalogue);
+   an annular vaulted passage behind the facade with radial vaults, shops in the outer bays; two apsed
+   halls flanking the stage building; the audience looked south south west towards the Tiber and the
+   island. The curve is fitted to the surviving arcades (OSM): radius 58 m.
+   Estimated: the scaenae frons (never excavated), the stage roof, rows and gangways of the cavea,
+   the portico at the top of the seats.
+   ===================================================================================================== */
+B.marcelli=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,R=58,RB=50.2,TM=84*Math.PI/180;
+ const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ levelRect(b.cx+14*ca,b.cz+14*sa,b.ang,98,124,Y-.05,14,false);
+ const TH=Math.PI/2;/* local angle th: x=cos th, z=sin th; cylinder angle = PI/2 - th */
+ const ring=(mat,r0,r1,y,t0,t1,down)=>{const g=new THREE.RingGeometry(r0,r1,Math.max(8,Math.round((t1-t0)*30)),1,down?t0:-t1,t1-t0);g.rotateX(down?Math.PI/2:-Math.PI/2);g.translate(0,y,0);put(g,mat,F)};
+ const at=(th,r)=>mul(F,M(r*Math.cos(th),0,r*Math.sin(th)),RY(TH-th));
+ /* ---- orchestra and the stepped cavea ---- */
+ {const g=new THREE.CircleGeometry(18.5,48,-TH,Math.PI);g.rotateX(-Math.PI/2);g.translate(0,Y+.03,0);put(g,"sectile",F)}
+ const rows=[];let r=18.5,y=Y;const step=(d,h,mat,kind)=>{rows.push({r,y,d,h,mat,kind});y+=h;r+=d};
+ for(let i=0;i<3;i++)step(1.1,.3,"seatM","pro");step(.9,1.1,"marble","bal");
+ for(let i=0;i<12;i++)step(.75,.42,"seat","ima");step(1.6,1.2,"marble","bal");
+ for(let i=0;i<10;i++)step(.75,.45,"seat","med");step(1.6,1.2,"marble","bal");
+ for(let i=0;i<6;i++)step(.75,.48,"seat","sum");
+ const top=y,rT=r;
+ for(const s of rows){const c0=TH-TM,c1=TH+TM;
+  band(F,s.kind==="bal"?"marble":"tufa",s.r,s.y,s.h,c0,c1,true,72);
+  ring(s.mat,s.r,s.r+s.d+.02,s.y+s.h,-TM,TM)}
+ ring("travertine",rT,RB,top,-TM,TM);
+ /* the gangway stairs: half steps on every row, 7 in the lower seats and 13 above */
+ for(const s of rows){if(s.kind==="bal"||s.kind==="pro")continue;const nS=s.kind==="ima"?6:12;
+  for(let k=0;k<=nS;k++){const th=-TM+k*2*TM/nS;const m=at(th,s.r+s.d*.75);put(UNITB,"marbleS",mul(m,new THREE.Matrix4().compose(new THREE.Vector3(0,s.y+s.h+s.h/4,0),new THREE.Quaternion(),new THREE.Vector3(.95,s.h/2,s.d*.5))))}}
+ /* stepped end walls closing the cavea at the side entrances */
+ {const sh=new THREE.Shape();sh.moveTo(18.5,Y);for(const s of rows){sh.lineTo(s.r,s.y+s.h);sh.lineTo(s.r+s.d,s.y+s.h)}sh.lineTo(RB,top);sh.lineTo(RB,Y);sh.lineTo(18.5,Y);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:.6,bevelEnabled:false});for(const s of[-1,1]){const th=s*TM;put(g,"travertine",mul(F,RY(-th),M(0,0,s>0?0:-.6)))}}
+ /* summa cavea portico: columns along the top, a lean-to roof against the back wall */
+ {const nC=Math.round(2*TM*47.6/3.4);for(let i=0;i<=nC;i++){const th=-TM+i*2*TM/nC;column(F,47.6*Math.cos(th),top,47.6*Math.sin(th),8,"cor")}
+  band(F,"marbleS",47.6,top+8,1.1,TH-TM,TH+TM,false,72);band(F,"marbleS",47.6,top+8,1.1,TH-TM,TH+TM,true,72);
+  const g=new THREE.CylinderGeometry(RB,47.2,1.8,72,1,true,TH-TM,2*TM);g.translate(0,top+9.1+.9,0);flipIn(g,TH);put(g,"tile",F);
+  ring("plaster",47.2,RB,top+9.05,-TM,TM,true)}
+ /* ---- back wall of the cavea, ambulatory floors and roof ---- */
+ band(F,"travertine",RB,Y,32.6,0,Math.PI,false,96);band(F,"plaster",RB,top,32.6-(top-Y),TH-TM,TH+TM,true,96);
+ ring("travertine",RB,R,Y+.03,-TH,TH);
+ for(const yy of[Y+11.5,Y+22]){ring("travertine",RB,R-.4,yy,-TH,TH);ring("plaster",RB,R-.4,yy-.02,-TH,TH,true)}
+ ring("travertine",RB-.6,R+.9,Y+32.6,-TH,TH);
+ /* ---- the facade: 41 bays, Tuscan below, Ionic above, attic ---- */
+ const NB=41,D=Math.PI/NB,bay=2*R*Math.tan(D/2),d=1.6;
+ const storeys=[{y:Y,fh:11.5,ow:3.1,sp:6.4,cr:.5,ion:false},{y:Y+11.5,fh:10.5,ow:3.1,sp:5.6,cr:.44,ion:true}];
+ for(const S of storeys){const AV=archivoltGeo(S.ow,S.sp);const ent=S.fh*.14,hc=S.fh-ent;
+  for(let i=0;i<NB;i++){const th=-TH+(i+.5)*D;const m=at(th,R-d/2);put(AV,"travertine",mul(m,M(0,S.y,d/2)));
+   put(UNITB,"travertine",mul(m,new THREE.Matrix4().compose(new THREE.Vector3(0,S.y+S.sp+S.ow/2+.12,d/2+.1),new THREE.Quaternion(),new THREE.Vector3(.5,.7,.3))));
+}
+  /* bayGeo stands on y=0: lift the panels */
+  for(let i=0;i<=NB;i++){const th=-TH+i*D;const T=mul(at(th,R),M(0,S.y,0)),c=S.cr;
+   put(TUSBASE_H,"travertine",mul(T,SC(c,c,c)));put(HALFCOL,"travertine",mul(T,M(0,c*.62,0),SC(c,hc-c*1.24,c)));put(TUSCAP_H,"travertine",mul(T,M(0,hc-c*.62,0),SC(c,c,c)));
+   if(S.ion)for(const sx of[-1,1])put(VOLUTE,"travertine",mul(T,M(sx*c*1.05,hc-c*.45,c*.55),SC(c*.42,c*.42,c*.5)))}
+  band(F,"travertine",R+S.cr*.55,S.y+hc,ent*.4,0,Math.PI,false,96);
+  band(F,"travertine",R+S.cr*.45,S.y+hc+ent*.4,ent*.38,0,Math.PI,false,96);
+  band(F,"travertine",R+S.cr*.95,S.y+hc+ent*.78,ent*.22,0,Math.PI,false,96);
+  ring("travertine",R-.2,R+S.cr*.95,S.y+S.fh,-TH,TH)}
+ for(const S of storeys)for(let i=0;i<NB;i++){const th=-TH+(i+.5)*D;put(bayGeo(bay,S.fh,S.ow,S.sp,d),"travertine",mul(at(th,R-d/2),M(0,S.y,0)))}
+ /* attic: a solid ring with flat pilasters over the columns (estimated) */
+ band(F,"travertine",R,Y+22,10.6,0,Math.PI,false,96);band(F,"plaster",R-1.2,Y+22,10.6,0,Math.PI,true,96);
+ for(let i=0;i<=NB;i++){const th=-TH+i*D;const T=at(th,R);box(T,"travertine",0,Y+22.4,.12,.9,8.4,.24);box(T,"travertine",0,Y+30.8,.2,1.2,.6,.4)}
+ band(F,"travertine",R+.3,Y+31.6,.5,0,Math.PI,false,96);band(F,"travertine",R+.6,Y+32.1,.5,0,Math.PI,false,96);
+ for(const s of[-1,1])box(F,"travertine",.3,Y,s*(RB+R)/2,.6,32.6,R-RB+1.2);
+ /* shops in the ground floor bays behind the arches: one dark doorway each in the inner wall */
+ for(let i=0;i<NB;i+=1){const th=-TH+(i+.5)*D;const m=at(th,RB);box(m,"dark",0,Y,.06,2,3.2,.1)}
+ /* ---- stage (pulpitum), scaenae frons, stage roof, stage building, flanking halls ---- */
+ const SY=Y+1.5,ZS=38;
+ box(F,"travertine",-6.25,Y,0,11.5,1.5,2*ZS);plane(F,"wood",-6.25,SY+.01,0,11.3,2*ZS-.2,0);
+ for(let k=-8;k<=8;k++)box(F,k%2?"marbleS":"marble",-.48,Y+.2,k*4.4,.1,1.1,k%2?1.6:2.4);
+ const doors=[[0,3.6],[-13,3.4],[13,3.4]];const segs=[];let z0=-ZS;for(const [zc,w] of doors.slice().sort((p,q)=>p[0]-q[0])){segs.push([z0,zc-w/2]);z0=zc+w/2}segs.push([z0,ZS]);
+ for(const [za,zb] of segs)box(F,"marble",-13,Y,(za+zb)/2,2,24,zb-za);
+ for(const [zc,w] of doors){box(F,"marble",-13,SY+7.2,zc,2,24-8.7,w);box(F,"dark",-14.1,SY,zc,.1,7.2,w);box(F,"marbleS",-11.9,SY+7.2,zc,.3,.6,w+1)}
+ box(F,"marble",-13,Y,0,2,1.5,2*ZS);
+ const zc=[];for(let k=0;k<9;k++){zc.push(2.125+k*4.25,-2.125-k*4.25)}
+ for(const z of zc){if(Math.abs(z)>ZS-1.5)continue;box(F,"marble",-10.6,SY,z,1.3,1.4,1.3);column(F,-10.6,SY+1.4,z,8.4,"cor");box(F,"marble",-10.6,SY+10.9,z,1.1,.8,1.1);column(F,-10.6,SY+11.7,z,6.6,"cor")}
+ box(F,"marbleS",-11.3,SY+9.8,0,2.2,1.1,2*ZS-2);box(F,"marbleS",-11.3,SY+18.3,0,2.2,1,2*ZS-2);box(F,"marbleS",-12.4,Y+24,0,3,.7,2*ZS+1);
+ {const Fr=mul(F,RY(Math.PI/2));slope(Fr,2*ZS+1,-1,Y+22.4,-12.5,Y+25)}
+ box(F,"travertine",-19,Y,0,10,24,2*ZS);box(F,"travertine",-19,Y+24,0,10.6,.6,2*ZS+.6);
+ for(const s of[-1,1]){hall(F,-12,s*48,24,20,Y,22,{mat:"travertine",doors:[{s:s>0?"z-":"z+",o:-6,w:4,h:6},{s:"x-",o:0,w:4,h:6}]});
+  box(F,"travertine",-12,Y+22,s*48,24.6,.6,20.6)}
+ b._busy=true};
+NOTREE.marcelli=1;
+const VOLUTE=(()=>{const g=new THREE.CylinderGeometry(1,1,1,14);g.rotateX(Math.PI/2);return g})();
+if(!K.Z.buildings.some(b=>b.id==="theatrum_marcelli"))K.Z.buildings.push({id:"theatrum_marcelli",type:"marcelli",ko:"마르켈루스 극장",la:"Theatrum Marcelli",cx:-356,cz:11,ang:-67.5,L:120,W:120,floor:12,
+ cert:{pos:"rec",size:"rec",look:"rec"},note:"카이사르가 시작하고 아우구스투스가 서기전 13년 또는 11년 조카 마르켈루스의 이름으로 봉헌. 41개 아치의 곡면 트래버틴 정면(아래 도리스식, 위 이오니아식), 높이 약 32 m, 오케스트라 지름 37 m, 1만 1천에서 2만 석, 정면 뒤 둥근 통로와 방사형 볼트, 무대 양옆 애프스 홀, 관객이 남남서쪽 테베레 강과 섬을 바라보는 방향은 기록. 곡면 반지름은 남은 아치(OSM)에 맞춤. 맨 위 층(코린트식 추정), 무대 정면, 무대 지붕, 좌석 줄과 통로는 추정"});
+
+/* Temple of Apollo Medicus Sosianus beside the theatre: rebuilt by C. Sosius after 34 BC. Records: it faced almost due south,
+   hexastyle with Corinthian columns of Carrara marble on the front and the two sides of the pronaos, engaged half columns on the
+   cella, a podium over 4 m high; its front stair was replaced by two side stairs when the theatre was built next to it.
+   Size from the OSM outline of the remains (22 by 36 m). Column height estimated. */
+B.sosianus=function(b){const Ft=frame(b.cx,b.cz,b.ang,0),Y=b.floor;levelRect(b.cx,b.cz,b.ang,b.L+6,b.W+6,Y-.05,6,true);
+ const o={L:b.L,W:b.W,pod:4.4,cH:14.2,nF:6,plan:"pro",rows:1,stairs:.01,stairW:.1,gods:[[STATUE,"marbleS",3.6]]};
+ const t=temple(Ft,Y,o);const hw=b.W/2,r=o.cH/20,ed=r*1.3+.1,sp=(b.W-2*ed)/5;
+ for(const k of[1,2])for(const s of[-1,1])column(Ft,-b.L/2+ed+k*sp,t.T,s*(hw-ed),o.cH,"cor");
+ for(let i=0;i<5;i++)for(const s of[-1,1])gcol(Ft,t.cx0+3+i*(t.cx1-t.cx0-4)/4,t.T,s*t.cw,o.cH,"travertine");
+ /* the two side stairs against the pronaos */
+ for(const s of[-1,1]){const ns=15;for(let k=0;k<ns;k++)box(Ft,"marble",-b.L/2+6,Y,s*(hw+4.5-(k+.5)*.3),8,4.4*(k+1)/ns,.3)}
+ b._busy=true};
+NOTREE.sosianus=1;
+if(!K.Z.buildings.some(b=>b.id==="apollo_sosianus"))K.Z.buildings.push({id:"apollo_sosianus",type:"sosianus",ko:"아폴로 소시아누스 신전",la:"Aedes Apollinis Medici (Sosiani)",cx:-337,cz:-71,ang:-90,L:34,W:21,floor:13.6,
+ cert:{pos:"rec",size:"rec",look:"rec"},note:"서기전 34년 이후 소시우스가 다시 지음. 거의 정남향, 정면 6주 코린트식 카라라 대리석 기둥과 앞방 양옆 기둥, 신실 벽의 붙은 반기둥, 4 m 넘는 기단, 극장이 생기며 앞 계단 대신 양옆 계단을 둔 점은 기록. 크기는 남은 유구(OSM). 기둥 높이와 신상은 추정. 지금 다시 세운 기둥 세 개가 서 있음"});
+
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
 })();
