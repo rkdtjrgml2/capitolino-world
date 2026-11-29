@@ -1,0 +1,143 @@
+{
+ "note": "Taken out on 2026-11-29: position or size is a guess, or the model was only a rough box. Bring back one by one once the records are checked.",
+ "buildings": [
+  {
+   "id": "moneta",
+   "ko": "유노 모네타 신전 (조폐소)",
+   "la": "Aedes Iunonis Monetae",
+   "type": "temple",
+   "cx": -32,
+   "cz": -226,
+   "ang": 90,
+   "front": 1,
+   "L": 30,
+   "W": 18,
+   "pod": 2.5,
+   "base": 49,
+   "cols": {
+    "front": 4,
+    "side": 0,
+    "rows": 2,
+    "h": 10,
+    "order": "cor",
+    "peri": "prostyle"
+   },
+   "roof": "tile",
+   "cert": {
+    "pos": "rec",
+    "size": "est",
+    "look": "est"
+   },
+   "note": "아르크스(지금의 아라코엘리 성당 자리)에 있었다는 것은 기록. 크기와 모양은 남은 것이 없어 추정",
+   "src": [
+    "platner"
+   ],
+   "inside": {
+    "statue": "beard"
+   }
+  },
+  {
+   "id": "atrium_vestae",
+   "ko": "베스타 무녀의 집",
+   "la": "Atrium Vestae",
+   "type": "court",
+   "cx": 249.7,
+   "cz": 44.9,
+   "ang": 25,
+   "L": 60,
+   "W": 46,
+   "h": 13,
+   "cert": {
+    "pos": "rec",
+    "size": "est",
+    "look": "est"
+   },
+   "note": "하드리아누스 때 크게 고친 안뜰 집. 안마당 폭 24 m는 기록, 길이 약 50 m는 추정(세베루스 때 69 m로 늘어남)",
+   "src": [
+    "osm"
+   ]
+  },
+  {
+   "id": "horrea_agr",
+   "ko": "호레아 아그리피아나 (공공창고)",
+   "la": "Horrea Agrippiana",
+   "type": "court",
+   "cx": 117.5,
+   "cz": 107.2,
+   "ang": 134,
+   "L": 53,
+   "W": 47,
+   "h": 14,
+   "cert": {
+    "pos": "est",
+    "size": "est",
+    "look": "est"
+   },
+   "note": "안뜰을 둘러싼 3층 창고. 남은 기록이 적어 크기와 모양은 추정",
+   "src": [
+    "osm"
+   ]
+  },
+  {
+   "id": "dom_tiberiana",
+   "ko": "도무스 티베리아나 (황궁)",
+   "la": "Domus Tiberiana",
+   "type": "palace",
+   "cx": 214,
+   "cz": 164,
+   "ang": 40,
+   "L": 120,
+   "W": 200,
+   "h": 18,
+   "cert": {
+    "pos": "rec",
+    "size": "rec",
+    "look": "est"
+   },
+   "note": "포룸 쪽으로 하드리아누스 때 아치 기단을 덧댐",
+   "src": [
+    "osm"
+   ]
+  },
+  {
+   "id": "dom_flavia",
+   "ko": "도무스 플라비아 (황궁)",
+   "la": "Domus Flavia",
+   "type": "palace",
+   "cx": 249,
+   "cz": 331,
+   "ang": 133,
+   "L": 148,
+   "W": 100,
+   "h": 24,
+   "cert": {
+    "pos": "rec",
+    "size": "rec",
+    "look": "est"
+   },
+   "src": [
+    "osm"
+   ]
+  },
+  {
+   "id": "dom_augustana",
+   "ko": "도무스 아우구스타나 (황궁)",
+   "la": "Domus Augustana",
+   "type": "palace",
+   "cx": 328,
+   "cz": 340,
+   "ang": 88,
+   "L": 57,
+   "W": 97,
+   "h": 22,
+   "cert": {
+    "pos": "rec",
+    "size": "rec",
+    "look": "est"
+   },
+   "src": [
+    "osm"
+   ]
+  }
+ ]
+}

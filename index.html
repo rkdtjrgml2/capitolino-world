@@ -556,7 +556,7 @@ const ROME_DATA=(()=>{if(!window.ROME_EMBED||!window.RomeMap)return null;try{con
  return {terrain:get("real/terrain.json"),zone:get("real/zone1.json")}}catch(e){console.warn("[rome] data",e);return null}})();
 const ROME=!!ROME_DATA;window.__romeOn=ROME;let RM=null;
 /* start: on the Capitoline platform above the Forum, the whole valley to the Colosseum ahead */
-const ROME_SPAWN=[128,-66],ROME_FORUM=[165,-50],ROME_START={x:19,z:-112.5,yaw:-1.98};
+const ROME_SPAWN=[128,-66],ROME_FORUM=[165,-50],ROME_START={x:118,z:-70,yaw:-1.94};
 const isTouch=matchMedia("(pointer: coarse)").matches||("ontouchstart" in window);
 /* a browser drawing WebGL with the CPU (graphics acceleration off) gets the light path: no antialias here,
    low quality below and shorter view distance and tiles in perf.js */
@@ -579,6 +579,7 @@ const SIGNS=[
   title:{ko:"카피톨리노 레터",en:"Capitolino Letter",ja:"カピトリーノ・レター"},
   desc:{ko:"Substack 뉴스레터. 숫자가 왜 중요한지 끝까지 설명합니다.",en:"Substack newsletter. Numbers explained until they make sense.",ja:"Substack ニュースレター。数字の意味を最後まで説明します。"},at:[10,-3]}
 ];
+if(ROME)SIGNS.length=0;/* Rome: no link signs for now (owner asked) */
 const SPAWN=ROME?ROME_SPAWN.slice():[0,13];
 const FISH_SPAWN=[-50*2.2,1*2.2];
 /* in Rome the link signs stand around the start point */
@@ -634,7 +635,7 @@ const RIVER=[[-20,-340],[-30,-260],[-48,-200],[-72,-150],[-100,-112],[-112,-82],
 const ISLE=[-43,27];
 const MSIZE=ROME?1600/2.2:660,MCX=ROME?50/2.2:-25,MCZ=ROME?50/2.2:-5;
 const SIZE=MSIZE*G,CX=MCX*G,CZ=MCZ*G,SEG=SOFTGL?190:isTouch?220:270;
-const LABELS=ROME?[["cap",-95,-110],["pal",250,240],["for",185,-40],["amp",719,156],["cae",620,400],["esq",560,-160],["qui",-20,-420],["vim",250,-330],["ave",-60,520],["tib",-450,150],["cmp",-330,-300]]:[["cap",0,0],["pal",42,42],["ave",8,102],["cae",105,72],["esq",125,-20],["vim",88,-52],["qui",48,-58],["pin",45,-165],["jan",-132,50],["vat",-172,-105],["tib",-80,-60],["cmp",-45,-90],["for",20,22]].map(([k,x,z])=>[k,x*G,z*G]);
+const LABELS=ROME?[["cap",-95,-110],["pal",250,240],["for",185,-40],["amp",727,170],["cae",620,400],["esq",560,-160],["qui",-20,-420],["vim",250,-330],["ave",-60,520],["tib",-450,150],["cmp",-330,-300]]:[["cap",0,0],["pal",42,42],["ave",8,102],["cae",105,72],["esq",125,-20],["vim",88,-52],["qui",48,-58],["pin",45,-165],["jan",-132,50],["vat",-172,-105],["tib",-80,-60],["cmp",-45,-90],["for",20,22]].map(([k,x,z])=>[k,x*G,z*G]);
 
 function fract(x){return x-Math.floor(x)}
 function h2(x,z){return fract(Math.sin(x*127.1+z*311.7)*43758.5453)}
@@ -1132,8 +1133,8 @@ const ripples=[],coins=[],NODES=[],STALLS=[];
   else if(zn.k==="wood"||zn.k==="game"){flagPole(x,z,FLAG[zn.k],8)}
  }
  buildCivic();
- // market stalls on the Forum
- {/* ring in the open middle of the Forum, clear of the temple, curia and basilica stairs and the rostra */
+ // market stalls on the Forum (not in Rome for now)
+ if(!ROME){/* ring in the open middle of the Forum, clear of the temple, curia and basilica stairs and the rostra */
   const x=ROME?ROME_FORUM[0]:55,z=ROME?ROME_FORUM[1]:54;const cols=[0xb83a26,0xe7c987,0x2f78cf,0x3f8a2c,0xa98ae0,0xefe7d6];
   for(let i=0;i<8;i++){const a=(i+.5)/8*6.28,d=9;const sx=x+Math.cos(a)*d,sz=z+Math.sin(a)*d,sy=heightAt(sx,sz);const g=new THREE.Group();
    for(const [px,pz] of [[-1.3,-1],[1.3,-1],[-1.3,1],[1.3,1]]){const p=box(.15,2.4,.15,phong(0x6b4a30));p.position.set(px,1.2,pz);g.add(p)}
@@ -1228,8 +1229,8 @@ let mode="loading";
 function spawn(kind){
  if(P.c)scene.remove(P.c.g);P.kind=kind;P.c=MAKERS[kind]();scene.add(P.c.g);
  P.x=SPAWN[0];P.z=SPAWN[1];P.y=heightAt(P.x,P.z);P.face=Math.PI;cam.yaw=0;
- if(RM){const sp=RM.SPOTS[(location.hash||"").slice(1)]||ROME_START;P.x=sp.x;P.z=sp.z;P.y=RM.standAt(P.x,P.z,sp.y!=null?sp.y:999);cam.yaw=sp.yaw;P.face=sp.yaw+Math.PI}cam.pitch=kind==="crow"?.42:.3;cam.dist=kind==="crow"?13:kind==="human"?8.5:9.5;
- P.flying=false;if(kind==="crow"){P.y+=6;P.flying=true}if(RM&&kind!=="crow")cam.pitch=.22;
+ if(RM){const sp=RM.SPOTS[(location.hash||"").slice(1)]||ROME_START;P.x=sp.x;P.z=sp.z;P.y=RM.standAt(P.x,P.z,sp.y!=null?sp.y:RM.heightAt(P.x,P.z)+.5);cam.yaw=sp.yaw;P.face=sp.yaw+Math.PI}cam.pitch=kind==="crow"?.42:.3;cam.dist=kind==="crow"?13:kind==="human"?8.5:9.5;
+ P.flying=false;P.agl=NaN;if(kind==="crow"){P.y+=RM?35:6;P.flying=true}if(RM&&kind!=="crow")cam.pitch=.22;
  P.slots=[null,null,null,null,null,null,null,kind==="human"?"rod":null];P.sel=0;P.vy=0;P.jy=0;P.air=false;P.fy=NaN;if(window.__invReady){toggleInv(false);stopFishing()}
  P.hpMax={wolf:12,deer:8,hare:4,boar:12,bear:20,fish:5}[kind]||10;
  if(kind==="fish"){P.x=FISH_SPAWN[0];P.z=FISH_SPAWN[1];P.y=-1.3;P.face=Math.PI;cam.pitch=.45;cam.dist=8}P.hp=P.hpMax;P.hand=null;P.handMesh=null;P.dead=false;P.cd=0;P.swing=0;
@@ -1478,8 +1479,11 @@ function updatePlayer(dt){
   if(hit(nx,nz)){if(!hit(nx,P.z))nz=P.z;else if(!hit(P.x,nz))nx=P.x;else{nx=P.x;nz=P.z}}}
  P.x=nx;P.z=nz;const g2=groundAt(P.x,P.z);
  if(P.kind==="crow"){const v=((keys.Space?1:0)+flyUp-(keys.KeyC||keys.ControlLeft?1:0)-flyDown)*11;P.y+=v*dt;
-  const floor=(RM?Math.max(g2,RM.standAt(P.x,P.z,P.y+.4)):Math.max(g2,-.05))+.02;if(P.y<=floor){P.y=floor;P.flying=v>0}else P.flying=true;P.y=Math.min(P.y,200);
-  if(mag>.05&&P.y-floor<.6&&v>=0){P.y=Math.min(P.y+dt*6,floor+3)}}
+  const floor=(RM?Math.max(g2,RM.standAt(P.x,P.z,P.y+.4)):Math.max(g2,-.05))+.02;
+  /* height is kept above the ground below, so hills and roofs lift the crow; Space climbs, C or Ctrl dives */
+  if(!isFinite(P.agl))P.agl=Math.max(0,P.y-floor);P.agl=Math.max(0,Math.min(RM?400:120,P.agl+v*dt*(RM?1.8:1)));
+  if(mag>.05&&P.agl<.6&&v>=0)P.agl=Math.min(P.agl+dt*6,3);
+  const want=floor+P.agl;P.y+=(want-P.y)*Math.min(1,dt*(want>P.y?9:3));if(P.y<floor)P.y=floor;P.flying=P.agl>.05||v>0}
  else if(P.kind==="fish"){const target=Math.max(g2+.3,-1.6)+(keys.Space?1.4:0);P.y+=(target-P.y)*Math.min(1,dt*6)}
  else if(COL&&!swimming){/* solid world: stand on the highest surface within a step, fall with gravity off edges */
   const sup=COL.support(P.x,P.z,P.air?P.y:P.fy,g2);
@@ -1575,7 +1579,7 @@ function boot(){if(ROME){$("who-fish").hidden=true;if(who==="fish")who="human"}S
 const fontsReady=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('700 40px Cinzel'),document.fonts.load('700 40px "Noto Sans KR"','카피톨리노')]):Promise.resolve();
 Promise.race([fontsReady,new Promise(r=>setTimeout(r,1800))]).catch(()=>{}).then(boot);
 /* address shortcuts in Rome: #saturn, #colosseum, #arena, #forum */
-if(ROME)addEventListener("hashchange",()=>{const sp=RM&&RM.SPOTS[location.hash.slice(1)];if(!sp||mode!=="play"||!P.c)return;P.x=sp.x;P.z=sp.z;P.y=P.fy=RM.standAt(sp.x,sp.z,sp.y!=null?sp.y:999);P.vy=0;P.air=false;cam.yaw=sp.yaw;P.face=sp.yaw+Math.PI;cam.target.set(P.x,P.y+P.c.eye,P.z)});
+if(ROME)addEventListener("hashchange",()=>{const sp=RM&&RM.SPOTS[location.hash.slice(1)];if(!sp||mode!=="play"||!P.c)return;P.x=sp.x;P.z=sp.z;P.y=P.fy=RM.standAt(sp.x,sp.z,sp.y!=null?sp.y:RM.heightAt(sp.x,sp.z)+.5);P.vy=0;P.air=false;cam.yaw=sp.yaw;P.face=sp.yaw+Math.PI;cam.target.set(P.x,P.y+P.c.eye,P.z)});
 window.__cap={P,cam,heightAt,RM:()=>RM,SIGNS,items,fauna,openCard,spawn,attack,tryPick,RES,NODES,STALLS,FISH,gather,get mode(){return mode}};
 
 /* ===== Operator hooks (CapOps from 06_운영/client-ops.js) ===== */
@@ -1675,7 +1679,7 @@ const NPCS=[];
 const NPC_DEF=[["marcus",0x3f6fb0,{wood:14,food:4,denarius:40},[]],["julia",0x3f8a2c,{hide:6,food:9,denarius:35},["spear"]],["lucius",0x6b5a4a,{iron:5,stone:8,silver:1,denarius:60},["pick"]],
  ["claudia",0x8a4fb0,{denarius:120,food:6,iron:5,hide:4},[],true],["gaius",0x2f8c8c,{food:7,denarius:25},["rod"]],["flavia",0xe7c987,{denarius:80,silver:2},["dagger"]]];
 function tintHuman(c,col){c.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0xb83a26){o.material=o.material.clone();o.material.color.setHex(col)}})}
-for(const [id,col,inv,items0,shopkeeper] of NPC_DEF){const c=makeHuman();tintHuman(c,col);scene.add(c.g);
+for(const [id,col,inv,items0,shopkeeper] of ROME?[]:NPC_DEF){const c=makeHuman();tintHuman(c,col);scene.add(c.g);
  const a=Math.random()*6.28,r=4+Math.random()*10;const n={id,c,x:FCX+Math.cos(a)*r,z:FCZ+Math.sin(a)*r,tx:0,tz:0,wait:Math.random()*3,rot:0,phase:0,inv:{},items:items0.slice(),busy:0,shop:null};
  RES_KEYS.forEach(k=>n.inv[k]=inv[k]||0);n.tx=n.x;n.tz=n.z;
  if(shopkeeper){n.x=FCX+3;n.z=FCZ-3;n.fixed=true;n.items=["dagger","axe","rod"];n.shop={list:[{k:"iron",n:5,p:8},{k:"hide",n:4,p:6},{k:"food",n:6,p:3},{k:"dagger",item:1,n:1,p:10},{k:"axe",item:1,n:1,p:16}]}}
@@ -1807,7 +1811,7 @@ function closeMyShop(){if(!MY.open)return;for(const [k,v] of Object.entries(MY.e
  for(const it of MY.escrow.items){const i=P.slots.indexOf(null);if(i>=0)P.slots[i]=it.k;else dropItem(it.k,P.x+1,P.z)}
  if(MY.sign&&P.c)P.c.g.remove(MY.sign);MY.sign=null;MY.open=false;MY.escrow=null;$("mshop").hidden=true;refreshHand();updateStats();renderInv()}
 function updateMyShop(dt){if(!MY.open)return;MY.timer-=dt;if(MY.timer>0)return;MY.timer=8+Math.random()*10;
- const buyer=NPCS[Math.floor(Math.random()*NPCS.length)];const opts=[];
+ const buyer=NPCS[Math.floor(Math.random()*NPCS.length)];if(!buyer)return;const opts=[];
  for(const [k,v] of Object.entries(MY.escrow.res))if(v.n>0&&v.p<=PRICE[k]*1.7)opts.push(["r",k,v]);
  MY.escrow.items.forEach((v,i)=>{if(v.p<=ITEM_VAL(v.k)*2.2)opts.push(["i",i,v])});
  if(!opts.length||Math.random()<.25)return;const o=opts[Math.floor(Math.random()*opts.length)];
