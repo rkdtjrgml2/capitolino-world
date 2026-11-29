@@ -129,32 +129,33 @@ function trees(){const Z=K.Z,heightAt=K.heightAt,rectIn=K.rectIn;const R3=rnd(5)
  for(const [x,z] of[[150,322],[156,346],[188,322],[184,348],[140,300],[200,300]])if(free(x,z,3))pts.push({x,z,y:heightAt(x,z),sp:"laurel",r:R3()});
  /* the solid world: a plain trunk for every tree, kept in the scene but not drawn */
  if(K.COLMESH&&pts.length){const gs=pts.map(p=>{const r=p.sp==="pine"?.38:p.sp==="cyp"?.3:.32;const g=new THREE.CylinderGeometry(r,r*1.15,2.6,8,1,false);g.translate(p.x,p.y+1.3,p.z);return g});
-  const cm=new THREE.Mesh(K.merge(gs),new THREE.MeshBasicMaterial());cm.visible=false;K.scene.add(cm);cm.userData.hiddenCol=true;K.COLMESH.push(cm)}
+  const cm=new THREE.Mesh(K.merge(gs),new THREE.MeshBasicMaterial());cm.visible=false;K.scene.add(cm);cm.userData.hiddenCol=true;cm.userData.treeCol=true;K.COLMESH.push(cm)}
  const R=rnd(91);SETS={};const keys=Object.keys(SP);
  for(const k of keys){const list=pts.filter(p=>p.sp===k);if(!list.length)continue;
-  /* three variants per species, merged into one geometry each so one instance draws one variant */
+  /* three variants per species, each its own set of instanced meshes (near: trunk, leaf cards, crown core);
+     far away every tree uses the first variant's simple crown */
   const V=[SP[k].make(R),SP[k].make(R),SP[k].make(R)];
-  const one=(sel)=>{const parts=[];V.forEach((v,vi)=>{for(const g of v[sel]){const c=g.clone();c.translate(vi*400,0,0);parts.push(c)}});return parts};
-  /* variants sit 400 m apart in x inside one geometry and are shifted back per instance */
-  const woodG=mergeAll(one("wood")),leafG=mergeAll(one("leaves")),coreG=mergeAll(one("core").map(g=>paint(g,SP[k].core))),farG=mergeAll(one("far"));
   const woodM=new THREE.MeshStandardMaterial({map:BARK[k],roughness:.95});
   const coreM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});const farM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});
-  const mk=(g,m,sh)=>{const im=new THREE.InstancedMesh(g,m,list.length);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(list.length*3).fill(1),3);im.count=0;im.frustumCulled=false;im.castShadow=sh;im.receiveShadow=true;K.scene.add(im);return im};
-  const S={list,V,wood:mk(woodG,woodM,true),leaf:mk(leafG,leafMat,true),core:mk(coreG,coreM,true),far:mk(farG,farM,true)};S.leaf.customDepthMaterial=leafDepth;
-  /* per tree transform: variant, size and rotation; colour variation per instance */
-  const col=new THREE.Color();S.mats=list.map(p=>{const vi=Math.floor(p.r*3)%3;const s=(k==="pine"?.85:.8)+p.r*.45;const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),p.r*97%TAU);
-   const m=new THREE.Matrix4().compose(new THREE.Vector3(p.x,p.y-.15,p.z),q,new THREE.Vector3(s,s*(.9+((p.r*13)%1)*.2),s));m.multiply(new THREE.Matrix4().makeTranslation(-vi*400,0,0));return m});
+  const mk=(g,m,sh,n)=>{const im=new THREE.InstancedMesh(g,m,n);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);im.count=0;im.visible=false;im.frustumCulled=false;im.castShadow=sh;im.receiveShadow=true;K.scene.add(im);return im};
+  const vOf=list.map(p=>Math.floor(p.r*3)%3);const nV=[0,1,2].map(v=>vOf.filter(x=>x===v).length);
+  const S={list,vOf,near:V.map((v,vi)=>{const n=Math.max(1,nV[vi]);const leaf=mk(mergeAll(v.leaves),leafMat,true,n);leaf.customDepthMaterial=leafDepth;
+    return {wood:mk(mergeAll(v.wood),woodM,true,n),leaf,core:mk(mergeAll(v.core.map(g=>paint(g,SP[k].core))),coreM,true,n)}}),
+   far:mk(mergeAll(V[0].far),farM,true,list.length)};
+  /* per tree transform: size and rotation; colour variation per instance */
+  const col=new THREE.Color();S.mats=list.map(p=>{const s=(k==="pine"?.85:.8)+p.r*.45;const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),p.r*97%TAU);
+   return new THREE.Matrix4().compose(new THREE.Vector3(p.x,p.y-.15,p.z),q,new THREE.Vector3(s,s*(.9+((p.r*13)%1)*.2),s))});
   S.cols=list.map(p=>col.setHSL(0,0,.85+((p.r*7)%1)*.3).clone());SETS[k]=S}
  tick(K.camera.position,0,true);return pts.length}
 let lastTick=-1e9;
 function tick(cp,now,force){if(!SETS)return;const t=performance.now();if(!force&&t-lastTick<300)return;lastTick=t;
  const NEAR=110,NEAR2=NEAR*NEAR;
- for(const S of Object.values(SETS)){let nn=0,nf=0;
+ for(const S of Object.values(SETS)){const nn=[0,0,0];let nf=0;
   for(let i=0;i<S.list.length;i++){const p=S.list[i];const dx=p.x-cp.x,dz=p.z-cp.z;const d2=dx*dx+dz*dz;
-   if(d2<NEAR2){S.wood.setMatrixAt(nn,S.mats[i]);S.leaf.setMatrixAt(nn,S.mats[i]);S.core.setMatrixAt(nn,S.mats[i]);S.leaf.setColorAt(nn,S.cols[i]);nn++}
+   if(d2<NEAR2){const v=S.vOf[i],N=S.near[v],j=nn[v]++;N.wood.setMatrixAt(j,S.mats[i]);N.leaf.setMatrixAt(j,S.mats[i]);N.core.setMatrixAt(j,S.mats[i]);N.leaf.setColorAt(j,S.cols[i])}
    else{S.far.setMatrixAt(nf,S.mats[i]);S.far.setColorAt(nf,S.cols[i]);nf++}}
-  S.wood.count=S.leaf.count=S.core.count=nn;S.far.count=nf;
-  for(const m of[S.wood,S.leaf,S.core,S.far]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}}
+  S.near.forEach((N,v)=>{for(const m of[N.wood,N.leaf,N.core]){m.count=nn[v];m.visible=nn[v]>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
+  S.far.count=nf;S.far.visible=nf>0;S.far.instanceMatrix.needsUpdate=true;S.far.instanceColor.needsUpdate=true}}
 
 
 
