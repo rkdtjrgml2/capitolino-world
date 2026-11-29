@@ -374,7 +374,7 @@ function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
  camera.position.set(tx+Math.sin(P.yaw)*d*cp,ty+Math.sin(P.pitch)*d,tz+Math.cos(P.yaw)*d*cp);
  const gy=heightAt(camera.position.x,camera.position.z)+.6;if(camera.position.y<gy)camera.position.y=gy;camera.lookAt(tx,ty,tz);
  sun.position.set(P.x+SUNDIR.x*350,P.y+SUNDIR.y*350,P.z+SUNDIR.z*350);sun.target.position.set(P.x,P.y,P.z);
- updateCard();$("alt").textContent=`해발 ${P.y.toFixed(1)} m`;
+ if(window.__realTick)window.__realTick(dt,now);updateCard();$("alt").textContent=`해발 ${P.y.toFixed(1)} m`;
  renderer.render(scene,camera);perf(now);requestAnimationFrame(loop)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -391,5 +391,5 @@ Promise.all([fetch("real/terrain.json").then(r=>r.json()),fetch("real/zone1.json
  P.y=heightAt(P.x,P.z);P.yaw=Math.atan2(-(fc[0]-60-P.x),-(fc[1]-120-P.z))+Math.PI;
  if(Q.get("view")==="sky"){P.fly=true;P.dist=260;P.pitch=.55}
  if(Q.get("x")){P.x=+Q.get("x");P.z=+Q.get("z");P.y=standAt(P.x,P.z,999);P.yaw=+(Q.get("yaw")||0);P.pitch=+(Q.get("pitch")||.18);P.dist=+(Q.get("dist")||9)}
- hint();$("load").hidden=true;window.__real={P,T,Z,heightAt,insulae:n,columns:COL.length,renderer};requestAnimationFrame(loop)}).catch(e=>{$("load").textContent="불러오기 실패: "+e.message;console.error(e)});
+ hint();$("load").hidden=true;window.__real={P,T,Z,heightAt,standAt,blocked,rectIn,SACRA,SOLID,scene,camera,body,insulae:n,columns:COL.length,renderer};if(window.__realReady)window.__realReady(window.__real);requestAnimationFrame(loop)}).catch(e=>{$("load").textContent="불러오기 실패: "+e.message;console.error(e)});
 })();
