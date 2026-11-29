@@ -1568,6 +1568,10 @@ NOTREE.pacis=1;
    Estimated: the scaenae frons (never excavated), the stage roof, rows and gangways of the cavea,
    the portico at the top of the seats.
    ===================================================================================================== */
+/* arched bay as one simple outline (the arch cut into the outline, not a hole touching the edge, which loses the faces) */
+const BAYG2={};function bayGeo2(bay,fh,ow,spring,d){const k=[bay,fh,ow,spring,d].map(v=>v.toFixed(2)).join();if(BAYG2[k])return BAYG2[k];
+ const sh=new THREE.Shape();sh.moveTo(-bay/2,0);sh.lineTo(-ow/2,0);sh.lineTo(-ow/2,spring);sh.absarc(0,spring,ow/2,Math.PI,0,true);sh.lineTo(ow/2,0);sh.lineTo(bay/2,0);sh.lineTo(bay/2,fh);sh.lineTo(-bay/2,fh);sh.lineTo(-bay/2,0);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:9});g.translate(0,0,-d/2);return BAYG2[k]=g}
 B.marcelli=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,R=58,RB=50.2,TM=84*Math.PI/180;
  const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
  levelRect(b.cx+14*ca,b.cz+14*sa,b.ang,98,124,Y-.05,14,false);
@@ -1598,9 +1602,9 @@ B.marcelli=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,R=58,RB=50.2,T
   const g=new THREE.CylinderGeometry(RB,47.2,1.8,72,1,true,TH-TM,2*TM);g.translate(0,top+9.1+.9,0);flipIn(g,TH);put(g,"tile",F);
   ring("plaster",47.2,RB,top+9.05,-TM,TM,true)}
  /* ---- back wall of the cavea, ambulatory floors and roof ---- */
- band(F,"travertine",RB,Y,32.6,0,Math.PI,false,96);band(F,"plaster",RB,top,32.6-(top-Y),TH-TM,TH+TM,true,96);
+ band(F,"tufa",RB,Y,32.6,0,Math.PI,false,96);band(F,"plaster",RB,top,32.6-(top-Y),TH-TM,TH+TM,true,96);
  ring("travertine",RB,R,Y+.03,-TH,TH);
- for(const yy of[Y+11.5,Y+22]){ring("travertine",RB,R-.4,yy,-TH,TH);ring("plaster",RB,R-.4,yy-.02,-TH,TH,true)}
+ for(const yy of[Y+11.5,Y+22]){ring("travertine",RB,R-.4,yy,-TH,TH);ring("tufa",RB,R-.4,yy-.02,-TH,TH,true)}
  ring("travertine",RB-.6,R+.9,Y+32.6,-TH,TH);
  /* ---- the facade: 41 bays, Tuscan below, Ionic above, attic ---- */
  const NB=41,D=Math.PI/NB,bay=2*R*Math.tan(D/2),d=1.6;
@@ -1617,7 +1621,7 @@ B.marcelli=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,R=58,RB=50.2,T
   band(F,"travertine",R+S.cr*.45,S.y+hc+ent*.4,ent*.38,0,Math.PI,false,96);
   band(F,"travertine",R+S.cr*.95,S.y+hc+ent*.78,ent*.22,0,Math.PI,false,96);
   ring("travertine",R-.2,R+S.cr*.95,S.y+S.fh,-TH,TH)}
- for(const S of storeys)for(let i=0;i<NB;i++){const th=-TH+(i+.5)*D;put(bayGeo(bay,S.fh,S.ow,S.sp,d),"travertine",mul(at(th,R-d/2),M(0,S.y,0)))}
+ for(const S of storeys)for(let i=0;i<NB;i++){const th=-TH+(i+.5)*D;put(bayGeo2(bay,S.fh,S.ow,S.sp,d),"travertine",mul(at(th,R-d/2),M(0,S.y,0)))}
  /* attic: a solid ring with flat pilasters over the columns (estimated) */
  band(F,"travertine",R,Y+22,10.6,0,Math.PI,false,96);band(F,"plaster",R-1.2,Y+22,10.6,0,Math.PI,true,96);
  for(let i=0;i<=NB;i++){const th=-TH+i*D;const T=at(th,R);box(T,"travertine",0,Y+22.4,.12,.9,8.4,.24);box(T,"travertine",0,Y+30.8,.2,1.2,.6,.4)}
@@ -1752,6 +1756,69 @@ B.navis=function(b){const P=b.pts,y0=5.2,y1=heightAt(b.cx,b.cz)+.9;
 if(!K.Z.buildings.some(b=>b.id==="insula_navis"))K.Z.buildings.push({id:"insula_navis",type:"navis",ko:"티베리나 섬 배 모양 뱃머리",la:"Insula Tiberina",cx:-364,cz:232,ang:0,L:30,W:30,
  pts:[[-383,241],[-378,244],[-374,245],[-370,246],[-366,245],[-362,242],[-359,240],[-357,237],[-355,234],[-355,230],[-355,224],[-356,221],[-365,204],[-368,197]],
  cert:{pos:"rec",size:"rec",look:"est"},note:"섬 하류 끝을 배 뱃머리처럼 트래버틴으로 두른 석축(서기전 1세기)과 아스클레피오스 지팡이 부조 유구는 기록. 섬 모양은 실측(OSM). 높이와 마감은 추정. 아스클레피오스 신전은 위치만 알려져 아직 넣지 않음"});
+
+/* =====================================================================================================
+   Stadium of Domitian (Stadium Domitiani), finished by AD 86 for Greek athletic games; Piazza Navona keeps its
+   arena. Records: arena outline = the piazza (OSM, about 258 by 54 m, curved north end, straight south end);
+   outer width about 106 m; seats for about 30,000; outer facade of travertine arcades in two storeys, Ionic half
+   columns below and Corinthian above (remains under Piazza di Tor Sanguigna); entrances in the middle of the
+   long sides and the ends. Estimated: storey heights, rows and gangways, the top portico, the south end wall.
+   ===================================================================================================== */
+B.stadium=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,AW=27,XS=-129,XC=102,O=26,OB=19;
+ const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);levelRect(b.cx+13*ca,b.cz+13*sa,b.ang,292,112,Y-.05,10,false);
+ const path=o=>{const P=[];const add=(x,z,nx,nz)=>P.push([x+nx*o,z+nz*o,nx,nz]);
+  for(let i=0;i<=6;i++)add(XS+(XC-XS)*i/6,-AW,0,-1);
+  for(let i=1;i<48;i++){const t=-Math.PI/2+Math.PI*i/48;add(XC+AW*Math.cos(t),AW*Math.sin(t),Math.cos(t),Math.sin(t))}
+  for(let i=0;i<=6;i++)add(XC-(XC-XS)*i/6,AW,0,1);return P};
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const mesh=(tris,mat)=>{const pos=[];for(const [p,q,r,want] of tris){const n=q.clone().sub(p).cross(r.clone().sub(p));const ok=n.dot(want)>=0;
+   for(const v of ok?[p,q,r]:[p,r,q])pos.push(v.x,v.y,v.z)}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();put(g,mat,F)};
+ const hband=(o0,o1,y,mat,down)=>{const A=path(o0),Bp=path(o1),T=[],w=V(0,down?-1:1,0);for(let i=0;i+1<A.length;i++){const a0=V(A[i][0],y,A[i][1]),a1=V(A[i+1][0],y,A[i+1][1]),b0=V(Bp[i][0],y,Bp[i][1]),b1=V(Bp[i+1][0],y,Bp[i+1][1]);T.push([a0,a1,b1,w],[a0,b1,b0,w])}mesh(T,mat)};
+ const vwall=(o,y0,y1,mat,out)=>{const A=path(o),T=[];for(let i=0;i+1<A.length;i++){const w=V((A[i][2]+A[i+1][2])*out,0,(A[i][3]+A[i+1][3])*out);const p0=V(A[i][0],y0,A[i][1]),p1=V(A[i+1][0],y0,A[i+1][1]),q0=V(A[i][0],y1,A[i][1]),q1=V(A[i+1][0],y1,A[i+1][1]);T.push([p0,p1,q1,w],[p0,q1,q0,w])}mesh(T,mat)};
+ /* arena sand */
+ {const s=new THREE.Shape();s.moveTo(XS,-AW);s.lineTo(XC,-AW);s.absarc(XC,0,AW,-Math.PI/2,Math.PI/2,false);s.lineTo(XS,AW);s.lineTo(XS,-AW);
+  const g=new THREE.ShapeGeometry(s,24);g.rotateX(-Math.PI/2);g.translate(0,Y+.04,0);put(g,"sand",F)}
+ /* podium and stepped seats */
+ let o=0,y=Y;const rows=[];const step=(d,h,kind)=>{rows.push({o,y,d,h,kind});o+=d;y+=h};
+ step(.6,2.5,"bal");for(let i=0;i<2;i++)step(1,.3,"pro");for(let i=0;i<10;i++)step(.75,.42,"r");step(1.4,1,"bal");for(let i=0;i<11;i++)step(.75,.42,"r");
+ const top=y,oT=o;
+ for(const s of rows){vwall(s.o,s.y,s.y+s.h,s.kind==="bal"?"marble":"tufa",-1);hband(s.o,s.o+s.d+.02,s.y+s.h,s.kind==="pro"?"seatM":s.kind==="bal"?"marble":"seat")}
+ hband(oT,OB,top,"travertine");
+ /* gangway half steps on the seats every 16 m */
+ {const P=path(0);let acc=0,next=8;for(let i=0;i+1<P.length;i++){const L=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);while(acc+L>=next){const t=(next-acc)/L;const x=P[i][0]+(P[i+1][0]-P[i][0])*t,z=P[i][1]+(P[i+1][1]-P[i][1])*t,nx=P[i][2],nz=P[i][3];
+    const Fs=mul(F,M(x,0,z),RY(Math.atan2(nx,nz)));for(const s of rows)if(s.kind==="r")box(Fs,"marbleS",0,s.y+s.h,s.o+s.d*.75,.95,s.h/2,s.d*.5);next+=16}acc+=L}}
+ /* top portico, back wall, ambulatory */
+ {const P=path(OB-1.6);let acc=0,next=1.7;for(let i=0;i+1<P.length;i++){const L=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);while(acc+L>=next){const t=(next-acc)/L;column(F,P[i][0]+(P[i+1][0]-P[i][0])*t,top,P[i][1]+(P[i+1][1]-P[i][1])*t,6,"cor");next+=3.4}acc+=L}}
+ vwall(OB-1.6,top+6,top+6.8,"marbleS",-1);vwall(OB-1.6,top+6,top+6.8,"marbleS",1);hband(OB-1.9,OB,top+6.8,"tile");hband(OB-1.9,OB,top+6.75,"plaster",true);
+ const H1=10.5,H2=9.5,HT=H1+H2;
+ vwall(OB,Y,Y+HT,"tufa",1);vwall(OB,top,Y+HT,"plaster",-1);hband(OB,O,Y+.03,"travertine");
+ hband(OB,O-.4,Y+H1,"travertine");hband(OB,O-.4,Y+H1-.02,"tufa",true);hband(OB-.4,O+.9,Y+HT,"travertine");
+ /* outer arcades: Ionic below, Corinthian above */
+ const d=1.6,sec=[[0,6],[6,54],[54,60]];const P=path(O);
+ const bays=[],piers=[];{const seg=[];for(let i=0;i+1<P.length;i++)seg.push(Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]));
+  const parts=[[0,6,47],[6,54,34],[54,60,47]];for(const [i0,i1,nb] of parts){let L=0;for(let i=i0;i<i1;i++)L+=seg[i];const w=L/nb;
+   const at=s=>{let i=i0;while(i<i1-1&&s>seg[i]){s-=seg[i];i++}const t=Math.min(1,s/seg[i]);return [P[i][0]+(P[i+1][0]-P[i][0])*t,P[i][1]+(P[i+1][1]-P[i][1])*t,P[i][2]+(P[i+1][2]-P[i][2])*t,P[i][3]+(P[i+1][3]-P[i][3])*t]};
+   for(let k=0;k<nb;k++)bays.push([...at((k+.5)*w),w*1.01]);for(let k=0;k<=nb;k++)piers.push(at(k*w))}}
+ const ST=[{y:Y,fh:H1,ow:3,sp:5.6,cr:.46,ion:true},{y:Y+H1,fh:H2,ow:3,sp:5,cr:.4,ion:false}];
+ for(const S of ST){const ent=S.fh*.14,hc=S.fh-ent,AV=archivoltGeo(S.ow,S.sp);
+  for(const [x,z,nx,nz,w] of bays){const m=mul(F,M(x-nx*d/2,0,z-nz*d/2),RY(Math.atan2(nx,nz)));put(bayGeo2(w,S.fh,S.ow,S.sp,d),"travertine",mul(m,M(0,S.y,0)));put(AV,"travertine",mul(m,M(0,S.y,d/2)))}
+  for(const [x,z,nx,nz] of piers){const T=mul(F,M(x,S.y,z),RY(Math.atan2(nx,nz))),c=S.cr;
+   put(TUSBASE_H,"travertine",mul(T,SC(c,c,c)));put(HALFCOL,"travertine",mul(T,M(0,c*.62,0),SC(c,hc-c*1.24,c)));
+   if(S.ion){put(TUSCAP_H,"travertine",mul(T,M(0,hc-c*.62,0),SC(c,c,c)));for(const sx of[-1,1])put(VOLUTE,"travertine",mul(T,M(sx*c*1.05,hc-c*.45,c*.55),SC(c*.42,c*.42,c*.5)))}
+   else{put(TUSCAP_H,"travertine",mul(T,M(0,hc-c*1.1,0),SC(c*.9,c*1.8,c*.9)));put(TUSCAP_H,"travertine",mul(T,M(0,hc-c*.62,0),SC(c*1.1,c,c*1.1)))}}
+  vwall(O+S.cr*.55,S.y+hc,S.y+hc+ent*.4,"travertine",1);vwall(O+S.cr*.45,S.y+hc+ent*.4,S.y+hc+ent*.78,"travertine",1);vwall(O+S.cr*.95,S.y+hc+ent*.78,S.y+S.fh,"travertine",1);
+  hband(O-.2,O+S.cr*.95,S.y+S.fh,"travertine");hband(O+S.cr*.45,O+S.cr*.95,S.y+hc+ent*.78,"travertine",true)}
+ /* shops behind the ground arches */
+ for(const [x,z,nx,nz] of bays){const m=mul(F,M(x-nx*(O-OB),0,z-nz*(O-OB)),RY(Math.atan2(nx,nz)));box(m,"dark",0,Y,.06,2,3.2,.1)}
+ /* straight south end: a wall with the main gate (estimated) */
+ const ZE=AW+O;for(const [za,zb] of[[-ZE,-3],[3,ZE]])box(F,"travertine",XS-.8,Y,(za+zb)/2,1.6,HT,zb-za);
+ box(F,"travertine",XS-.8,Y+8,0,1.6,HT-8,6);box(F,"dark",XS+.05,Y,0,.1,8,6);
+ for(let k=-10;k<=10;k++){const z=k*5.2;if(Math.abs(z)<4)continue;box(F,"travertine",XS-1.75,Y,z,.3,HT-1,.9)}
+ box(F,"travertine",XS-1.2,Y+HT-1,0,1.2,1,2*ZE);box(F,"travertine",XS-.8,Y+HT,0,1.9,.4,2*ZE+.6);
+ b._busy=true};
+NOTREE.stadium=1;
+if(!K.Z.buildings.some(b=>b.id==="stadium_domitiani"))K.Z.buildings.push({id:"stadium_domitiani",type:"stadium",ko:"도미티아누스 경기장 (지금의 나보나 광장)",la:"Stadium Domitiani",cx:-871.3,cz:-792.1,ang:-93.5,L:284,W:106,floor:15.2,
+ cert:{pos:"rec",size:"rec",look:"rec"},note:"서기 86년 무렵 도미티아누스가 그리스식 운동경기를 위해 지음. 경기장 바닥 모양은 지금의 나보나 광장 그대로(북쪽 둥근 끝, 남쪽 곧은 끝), 바깥 폭 약 106 m, 약 3만 석, 트래버틴 2층 아치 정면(아래 이오니아식, 위 코린트식 반기둥)은 기록. 층 높이, 좌석 줄과 통로, 맨 위 회랑, 남쪽 끝 벽은 추정"});
 
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
