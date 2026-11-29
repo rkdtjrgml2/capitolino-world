@@ -118,12 +118,15 @@ const MAT={
 
 /* ---------- data ---------- */
 let T=null,Z=null;
+/* the ground exactly as drawn: the terrain mesh splits each grid square along the same diagonal as THREE.PlaneGeometry,
+   so the height is read from that triangle and feet sit on the visible ground, not on a smoothed version of it */
 function heightAt(x,z){const i=(x-T.x0)/T.step,j=(z-T.z0)/T.step;const i0=Math.max(0,Math.min(T.nx-2,Math.floor(i))),j0=Math.max(0,Math.min(T.nz-2,Math.floor(j)));
- const tx=Math.max(0,Math.min(1,i-i0)),tz=Math.max(0,Math.min(1,j-j0)),H=T.h,n=T.nx;
- return (H[j0*n+i0]*(1-tx)*(1-tz)+H[j0*n+i0+1]*tx*(1-tz)+H[(j0+1)*n+i0]*(1-tx)*tz+H[(j0+1)*n+i0+1]*tx*tz)/10}
+ const u=Math.max(0,Math.min(1,i-i0)),v=Math.max(0,Math.min(1,j-j0)),H=T.h,n=T.nx;
+ const h00=H[j0*n+i0],h10=H[j0*n+i0+1],h01=H[(j0+1)*n+i0],h11=H[(j0+1)*n+i0+1];
+ return (u+v<=1?h00+u*(h10-h00)+v*(h01-h00):h11+(1-u)*(h01-h11)+(1-v)*(h10-h11))/10}
 
 /* ---------- geometry collection: everything merged per material ---------- */
-const BUCKET={};const M4=new THREE.Matrix4(),Q4=new THREE.Quaternion(),V=new THREE.Vector3(),S3=new THREE.Vector3();
+const BUCKET={};const COLMESH=[];/* meshes the game's solid world is built from: exactly what is drawn */const M4=new THREE.Matrix4(),Q4=new THREE.Quaternion(),V=new THREE.Vector3(),S3=new THREE.Vector3();
 /* world space uv: each face projected on its dominant axis plane, 1 uv per metre */
 function worldUV(g){const p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2);
  for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
@@ -150,7 +153,8 @@ function room(F,mat,cx,cz,L,W,y,h,t,doors,Fy){
   for(const d of ds){const o=d.o||0;seg(a,o-d.w/2,0,h);seg(o-d.w/2,o+d.w/2,d.h,h-d.h);a=o+d.w/2}seg(a,len/2,0,h)}}
 /* stairs from the ground outside up to a floor: along local x (ax="u") or z (ax="v"), dir +1/-1, starting at the edge e */
 function stairs(F,b,ax,e,dir,c,wd,yFrom,yTo,Fy,mat){const rise=yTo-yFrom;if(rise<=.7)return;const n=Math.ceil(rise/.3),run=n*.4;
- for(let k=0;k<n;k++){const rk=run*(1-k/n),hk=rise*(k+1)/n;if(ax==="u")box(F,mat||"marble",e+dir*rk/2,yFrom-Fy-1,c,rk,hk+1,wd);else box(F,mat||"marble",c,yFrom-Fy-1,e+dir*rk/2,wd,hk+1,rk)}
+ /* one block per step, side by side: step k fills the strip from rk1 to rk out from the edge, so no tread is hidden inside another */
+ for(let k=0;k<n;k++){const rk=run*(1-k/n),rk1=run*(1-(k+1)/n),hk=rise*(k+1)/n,m=(rk+rk1)/2,l=rk-rk1;if(ax==="u")box(F,mat||"marble",e+dir*m,yFrom-Fy-1,c,l,hk+1,wd);else box(F,mat||"marble",c,yFrom-Fy-1,e+dir*m,wd,hk+1,l)}
  if(ax==="u")addSurf(F,e+dir*run/2,c,run,wd,null,{u0:e+dir*run,u1:e,y0:yFrom,y1:yTo,n});else addSurf(F,c,e+dir*run/2,wd,run,null,{v:1,u0:e+dir*run,u1:e,y0:yFrom,y1:yTo,n})}
 /* gable roof prism: along local x, length L, width W, eave height y, ridge rise r */
 function gable(F,mat,x,y,z,L,W,r,pedMat){const g=new THREE.BufferGeometry();const a=-L/2,b=L/2,w=W/2;
@@ -250,11 +254,11 @@ B.temple=function(b){const L=b.L,W=b.W,pod=b.pod,C=b.cols;const [lo,hi]=groundUn
  const F=frame(b.cx,b.cz,b.ang,y0);const fr=b.front;const ends=fr===0?[1,-1]:[fr];
  const deep=y0-lo+.5;
  box(F,"marble",0,-deep,0,L+1,deep+.6,W+1);box(F,"marble",0,0,0,L,pod,W);molding(F,"marbleS",0,0,0,L,W,PROF.podBase(Math.min(1.2,pod*.16)));molding(F,"marbleS",0,pod-Math.min(1,pod*.14),0,L,W,PROF.podCrown(Math.min(1,pod*.14)));
- addSurf(F,0,0,L,W,y0+pod);
+ addSurf(F,0,0,L+1,W+1,y0+.6);addSurf(F,0,0,L,W,y0+pod);/* the plinth lip round the foot of the podium */
  /* front steps: from the ground in front up to the podium top */
  const stepRun=Math.max(4,pod*1.35),sw=W*(C.peri==="peripteral"?.9:.8);
  for(const e of ends){const n=Math.max(2,Math.round(pod/.32));const gx=L/2*e;const groundFront=heightAt(...rot(b,gx+e*stepRun,0));
-  const yb=Math.min(groundFront,y0)-y0;for(let k=0;k<n;k++){const h=yb+(pod-yb)*(k+1)/n;const run=stepRun*(1-k/n);box(F,"marble",gx+e*run/2,yb-1,0,run,h-yb+1,sw)}
+  const yb=Math.min(groundFront,y0)-y0;for(let k=0;k<n;k++){const h=yb+(pod-yb)*(k+1)/n;const r0=stepRun*(1-k/n),r1=stepRun*(1-(k+1)/n);box(F,"marble",gx+e*(r0+r1)/2,yb-1,0,r0-r1,h-yb+1,sw)}
   addSurf(F,gx+e*stepRun/2,0,stepRun,sw,null,{u0:gx+e*stepRun,u1:gx,y0:y0+yb,y1:y0+pod,e,n})}
  /* colonnade */
  const top=pod,ch=C.h,r=ch/20,ent=ch*.24;const inset=r*1.6+.3;
@@ -326,7 +330,7 @@ B.concordia=function(b){const [lo]=groundUnder(b,b.cellaD+b.pronD,b.cellaW);cons
  const n=b.cols.front,sp=(b.pronW-3)/(n-1);for(let row=0;row<2;row++)for(let i=0;i<n;i++)column(F,px+fr*(b.pronD/2-1.5-row*sp),pod,-(b.pronW-3)/2+i*sp,ch,"cor");
  box(F,"marble",cx,pod+ch,0,b.cellaD+.6,ent,b.cellaW+.6);box(F,"red",cx,pod+ch+ent*.4,0,b.cellaD+.7,ent*.3,b.cellaW+.7);
  box(F,"marble",px,pod+ch,0,b.pronD,ent,b.pronW);gable(F,"tile",cx,pod+ch+ent,0,b.cellaD+1,b.cellaW+1,4);gable(F,"tile",px+.5,pod+ch+ent,0,b.pronD+1,b.pronW+1,b.pronW*.18);
- const n2=Math.round(pod/.32);for(let k=0;k<n2;k++){const run=6*(1-k/n2);box(F,"marble",px+fr*(b.pronD/2+run/2),-1,0,run,1+pod*(k+1)/n2,b.pronW*.7)}
+ const n2=Math.round(pod/.32);for(let k=0;k<n2;k++){const r0=6*(1-k/n2),r1=6*(1-(k+1)/n2);box(F,"marble",px+fr*(b.pronD/2+(r0+r1)/2),-1,0,r0-r1,1+pod*(k+1)/n2,b.pronW*.7)}
  addSurf(F,px+fr*(b.pronD/2+3),0,6,b.pronW*.7,null,{u0:px+fr*(b.pronD/2+6),u1:px+fr*b.pronD/2,y0:y0,y1:y0+pod,e:fr,n:n2})};
 B.round=function(b){const y0=heightAt(b.cx,b.cz),r=b.D/2,pod=b.pod,ch=b.cols.h;const F=frame(b.cx,b.cz,0,y0);
  const cyl=(rr,h,mat,y,seg)=>{const g=new THREE.CylinderGeometry(rr,rr,h,seg||36);M4.makeTranslation(0,y+h/2,0);put(g,mat,new THREE.Matrix4().multiplyMatrices(F,M4))};
@@ -387,7 +391,7 @@ B.arch=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0
 B.rostra=function(b){const [lo]=groundUnder(b,b.L,b.W);const F=frame(b.cx,b.cz,b.ang,lo),L=b.L,W=b.W,h=b.h,fr=b.front;
  box(F,"marble",0,-1,0,W,h+1,L);box(F,"marble",0,h,0,W+.4,.4,L+.4);addSurf(F,0,0,W,L,lo+h+.4);
  /* the speakers climbed from behind: a flight of steps on the back face */
- {const n=Math.round((h+.4)/.3),run=n*.32,bk=-fr;for(let k=0;k<n;k++){const rk=run*(1-k/n);box(F,"marble",bk*(W/2+rk/2),-1,0,rk,1+(h+.4)*(k+1)/n,7)}
+ {const n=Math.round((h+.4)/.3),run=n*.32,bk=-fr;for(let k=0;k<n;k++){const r0=run*(1-k/n),r1=run*(1-(k+1)/n);box(F,"marble",bk*(W/2+(r0+r1)/2),-1,0,r0-r1,1+(h+.4)*(k+1)/n,7)}
   addSurf(F,bk*(W/2+run/2),0,run,7,null,{u0:bk*(W/2+run),u1:bk*W/2,y0:lo,y1:lo+h+.4,n})}
  for(let i=0;i<6;i++)box(F,"bronze",fr*(W/2+.6),h*.45,-L/2+2+i*(L-4)/5,1.2,.7,.5);
  for(let i=0;i<10;i++)box(F,"marble",0,h+.4,-L/2+1.2+i*(L-2.4)/9,.35,1,.35)};
@@ -532,17 +536,20 @@ function trees(){const R3=rnd(5);const pts=[];const fa=Z.forum.ang*Math.PI/180;
  pts.forEach(([x,y,z,r],i)=>{const pine=r<.55;const th=pine?8+r*6:2;m.compose(new THREE.Vector3(x,y+th/2,z),q,new THREE.Vector3(1,th,1));trunk.setMatrixAt(i,m);
   if(pine)m.compose(new THREE.Vector3(x,y+th+1,z),q,new THREE.Vector3(4.5+r*3,1.8,4.5+r*3));else m.compose(new THREE.Vector3(x,y+7,z),q,new THREE.Vector3(1.3,7,1.3));crown.setMatrixAt(i,m);
   crown.setColorAt(i,col.setHSL(.24+r*.06,.38,.2+r*.08))});
- trunk.castShadow=crown.castShadow=true;scene.add(trunk);scene.add(crown)}
+ trunk.castShadow=crown.castShadow=true;scene.add(trunk);scene.add(crown);COLMESH.push(trunk)}
 
 /* ---------- terrain ---------- */
+/* the Tiber: one water plane at 6.5 m over the whole map; the terrain is cut below it along the river */
+function water(){const L=(T.nx-1)*T.step,W=(T.nz-1)*T.step;const g=new THREE.PlaneGeometry(L,W,1,1);g.rotateX(-Math.PI/2);
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x4f7f86,roughness:.25,metalness:.1,transparent:true,opacity:.92}));m.position.set(T.x0+L/2,6.5,T.z0+W/2);m.receiveShadow=true;scene.add(m)}
 function terrain(){const nx=T.nx,nz=T.nz,s=T.step;const g=new THREE.PlaneGeometry((nx-1)*s,(nz-1)*s,nx-1,nz-1);g.rotateX(-Math.PI/2);
  g.translate(T.x0+(nx-1)*s/2,0,T.z0+(nz-1)*s/2);const p=g.attributes.position,col=new Float32Array(p.count*3),uv=new Float32Array(p.count*2);
  const fa=Z.forum.ang*Math.PI/180,fr={cx:Z.forum.cx+Math.cos(fa)*60,cz:Z.forum.cz+Math.sin(fa)*60,a:fa,L:300,W:95};
  const caps=[{cx:-125,cz:-75,a:-15*Math.PI/180,L:92,W:92},{cx:-35,cz:-225,a:0,L:76,W:56},{cx:-50,cz:-150,a:0,L:56,W:46}];
- const c=new THREE.Color();const grass=new THREE.Color(0x58692f),dry=new THREE.Color(0x6f7440),earth=new THREE.Color(0x9a7b58),pave=new THREE.Color(0xb9ad94),basalt=new THREE.Color(0x6d6a66);
+ const c=new THREE.Color();const grass=new THREE.Color(0x4a6327),dry=new THREE.Color(0x7a7a3c),earth=new THREE.Color(0x8a6a48),pave=new THREE.Color(0xb9ad94),basalt=new THREE.Color(0x6d6a66);
  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=heightAt(x,z);p.setY(i,h);uv[i*2]=x;uv[i*2+1]=z;
   const sl=Math.abs(heightAt(x+5,z)-heightAt(x-5,z))+Math.abs(heightAt(x,z+5)-heightAt(x,z-5));
-  c.copy(grass).lerp(dry,Math.min(1,Math.max(0,(h-20)/40))).lerp(earth,Math.min(1,sl/10));
+  c.copy(grass).lerp(dry,Math.min(1,Math.max(0,(h-15)/45))).lerp(earth,Math.min(.85,sl/6));
   if(h<8)c.copy(earth);
   if(rectIn(fr,x,z)||caps.some(r=>rectIn(r,x,z)))c.copy(pave);
   if(sacraDist(x,z)<4)c.copy(basalt);
@@ -562,14 +569,14 @@ const texBasalt=canvasTex(256,256,(x,w,h)=>{x.fillStyle="#2c2a28";x.fillRect(0,0
 function pavement(fr,caps){const mk=(rects,mat)=>{const geos=[];for(const r of rects){const nu=Math.ceil(r.L/2.5),nv=Math.ceil(r.W/2.5);const g=new THREE.PlaneGeometry(r.L,r.W,nu,nv);g.rotateX(-Math.PI/2);
    const c=Math.cos(r.a),sn=Math.sin(r.a),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const u=p.getX(i),v=p.getZ(i);const x=r.cx+u*c-v*sn,z=r.cz+u*sn+v*c;p.setXYZ(i,x,heightAt(x,z)+.04,z);uv.setXY(i,x,z)}
    g.computeVertexNormals();geos.push(g)}
-  const m=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(geos),mat);m.receiveShadow=true;scene.add(m)};
+  const m=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(geos),mat);m.receiveShadow=true;scene.add(m);m.userData.pave=1;COLMESH.push(m)};
  mk([fr,...caps],new THREE.MeshStandardMaterial({map:texPave,roughness:.75,envMapIntensity:.3,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
  /* Sacra Via ribbon, 7 m wide */
  const pos=[],uvs=[],idx=[];let n=0;for(let i=0;i<SACRA.length-1;i++){const [ax,az]=SACRA[i],[bx,bz]=SACRA[i+1];const L=Math.hypot(bx-ax,bz-az),steps=Math.ceil(L/2.5),nx=-(bz-az)/L,nz=(bx-ax)/L;
   for(let k=0;k<=steps;k++){const t=k/steps,x=ax+(bx-ax)*t,z=az+(bz-az)*t;for(const sd of[-3.5,3.5]){const px=x+nx*sd,pz=z+nz*sd;pos.push(px,heightAt(px,pz)+.07,pz);uvs.push(px,pz)}
    if(k<steps){idx.push(n,n+1,n+2,n+1,n+3,n+2)}n+=2}}
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));g.setIndex(idx);g.computeVertexNormals();
- const sm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:texBasalt,roughness:.6,envMapIntensity:.4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));sm.receiveShadow=true;scene.add(sm)}
+ const sm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:texBasalt,roughness:.6,envMapIntensity:.4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));sm.receiveShadow=true;scene.add(sm);sm.userData.pave=1;COLMESH.push(sm)}
 /* Sacra Via: from the Capitoline slope along the Forum to the Arch of Titus */
 const SACRA=[[25,-80],[95,-45],[180,-55],[245,-35],[300,10],[360,70],[413,125],[470,140],[540,152],[600,156]];
 function sacraDist(x,z){let m=1e9;for(let i=0;i<SACRA.length-1;i++){const [ax,az]=SACRA[i],[bx,bz]=SACRA[i+1];const dx=bx-ax,dz=bz-az;let t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));m=Math.min(m,Math.hypot(ax+dx*t-x,az+dz*t-z))}return m}
@@ -659,13 +666,19 @@ function build(t,z){
   /* remember the frame for ramp surfaces */
   for(let i=n0;i<SURF.length;i++)if(SURF[i].ramp)SURF[i].F={cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180}}
  /* the auto-filled insulae are off: only buildings with records stand for now (ROME_FILLER=true brings them back) */
- terrain();nIns=window.ROME_FILLER?filler():0;trees();buildColumns();buildGrid();
- for(const [k,list] of Object.entries(BUCKET)){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);const m=new THREE.Mesh(g,MAT[k]);m.castShadow=m.receiveShadow=true;scene.add(m)}}
+ terrain();water();nIns=window.ROME_FILLER?filler():0;trees();buildColumns();buildGrid();
+ for(const [k,list] of Object.entries(BUCKET)){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);const m=new THREE.Mesh(g,MAT[k]);m.castShadow=m.receiveShadow=true;scene.add(m);COLMESH.push(m)}
+ /* columns are drawn as instances whose detail changes with distance; for the solid world each one is a 12 sided
+    shaft of the same radius and height, kept in the scene but not drawn */
+ if(COL.length){const geos=COL.map(c=>{const g=new THREE.CylinderGeometry(c.r*1.04,c.r*1.12,c.h,12,1,false);g.translate(c.x,c.y+c.h/2,c.z);const b=new THREE.BoxGeometry(c.r*2.7,c.r*.32,c.r*2.7);b.translate(c.x,c.y+c.r*.16,c.z);return THREE.BufferGeometryUtils.mergeBufferGeometries([g.toNonIndexed(),b.toNonIndexed()],false)});
+  const cm=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(geos,false),new THREE.MeshBasicMaterial());cm.visible=false;scene.add(cm);cm.userData.hiddenCol=true;COLMESH.push(cm)}}
 /* a solid at a point and height: for the game's camera, which must not pass into walls */
 function solidAt(x,z,y){return blocked(x,z,y-1)&&standAt(x,z,y+60)>y}
 if(EMB){build(EMB.terrain,EMB.zone);
- const api={SPOTS,INSIDE,P,T,Z,heightAt,standAt,blocked,solidAt,rectIn,SACRA,SOLID,SURF,BOXES,COL,scene,camera,insulae:nIns,columns:COL.length,renderer,
-  tick(dt,now){if(window.__realTick)window.__realTick(dt,now);updateColumns(camera.position);updateCard()}};
+ const api={SPOTS,INSIDE,P,T,Z,heightAt,standAt,blocked,solidAt,rectIn,SACRA,SOLID,SURF,BOXES,COL,COLMESH,scene,camera,insulae:nIns,columns:COL.length,renderer,
+  tick(dt,now){if(window.__realTick)window.__realTick(dt,now);
+   /* haze opens up with height, so a crow high over the city sees the hills and the river */
+   {const agl=Math.max(0,camera.position.y-heightAt(camera.position.x,camera.position.z));const f=scene.fog;if(f){f.near=Math.max(250,agl*1.6);f.far=Math.max(1500,agl*6)}}updateColumns(camera.position);updateCard()}};
  window.__real=api;if(window.__realReady)window.__realReady(api);return api}
 Promise.all([fetch("real/terrain.json").then(r=>r.json()),fetch("real/zone1.json").then(r=>r.json())]).then(([t,z])=>{
  build(t,z);const fc=[Z.forum.cx,Z.forum.cz];const n=nIns;

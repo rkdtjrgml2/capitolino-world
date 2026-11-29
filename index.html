@@ -473,7 +473,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script src="vendor/GLTFLoader.js"></script><script src="vendor/SkeletonUtils.js"></script><script src="vendor/meshopt_decoder.js"></script>
 <script>/* the real scale Rome map replaces the old hand made map; /classic or ?classic=1 keeps the old one */
 window.ROME_EMBED=!/\/classic/.test(location.pathname)&&new URLSearchParams(location.search).get("classic")!=="1";</script>
-<script src="vendor/BufferGeometryUtils.js"></script><script src="real/real.js"></script>
+<script src="vendor/BufferGeometryUtils.js"></script><script src="real/real.js?v=20261129b"></script><script src="real/solid.js?v=20261129b"></script>
 <script>
 (function(){
 "use strict";
@@ -553,7 +553,7 @@ try{
 const $=id=>document.getElementById(id);
 /* real scale Rome: ground, buildings and collision come from real/real.js; data loaded before the world is built */
 const ROME_DATA=(()=>{if(!window.ROME_EMBED||!window.RomeMap)return null;try{const get=u=>{const x=new XMLHttpRequest();x.open("GET",u,false);x.send();if(x.status!==200&&x.status!==0)throw new Error(u+" "+x.status);return JSON.parse(x.responseText)};
- return {terrain:get("real/terrain.json"),zone:get("real/zone1.json")}}catch(e){console.warn("[rome] data",e);return null}})();
+ return {terrain:get("real/terrain.json?v=20261129b"),zone:get("real/zone1.json?v=20261129b")}}catch(e){console.warn("[rome] data",e);return null}})();
 const ROME=!!ROME_DATA;window.__romeOn=ROME;let RM=null;
 /* start: on the Capitoline platform above the Forum, the whole valley to the Colosseum ahead */
 const ROME_SPAWN=[128,-66],ROME_FORUM=[165,-50],ROME_START={x:118,z:-70,yaw:-1.94};
@@ -633,9 +633,9 @@ function zoneAtM(x,z,kinds){for(const zn of ZONES){if(kinds&&!kinds.includes(zn.
 const RIDGE=[-128,-50,-136,150,20,22];
 const RIVER=[[-20,-340],[-30,-260],[-48,-200],[-72,-150],[-100,-112],[-112,-82],[-102,-56],[-78,-36],[-56,-12],[-44,14],[-42,40],[-50,72],[-56,108],[-66,150],[-86,200],[-112,262],[-130,330]];
 const ISLE=[-43,27];
-const MSIZE=ROME?1600/2.2:660,MCX=ROME?50/2.2:-25,MCZ=ROME?50/2.2:-5;
+const MSIZE=ROME?3300/2.2:660,MCX=ROME?300/2.2:-25,MCZ=ROME?100/2.2:-5;/* Rome: the seven hills and the Tiber, 3.3 km */
 const SIZE=MSIZE*G,CX=MCX*G,CZ=MCZ*G,SEG=SOFTGL?190:isTouch?220:270;
-const LABELS=ROME?[["cap",-95,-110],["pal",250,240],["for",185,-40],["amp",727,170],["cae",620,400],["esq",560,-160],["qui",-20,-420],["vim",250,-330],["ave",-60,520],["tib",-450,150],["cmp",-330,-300]]:[["cap",0,0],["pal",42,42],["ave",8,102],["cae",105,72],["esq",125,-20],["vim",88,-52],["qui",48,-58],["pin",45,-165],["jan",-132,50],["vat",-172,-105],["tib",-80,-60],["cmp",-45,-90],["for",20,22]].map(([k,x,z])=>[k,x*G,z*G]);
+const LABELS=ROME?[["cap",-80,-130],["pal",290,300],["for",150,-55],["amp",727,170],["cae",945,641],["esq",1235,-641],["qui",315,-874],["vim",945,-796],["ave",-340,951],["tib",-560,250],["ins",-497,133],["cmp",-560,-760]]:[["cap",0,0],["pal",42,42],["ave",8,102],["cae",105,72],["esq",125,-20],["vim",88,-52],["qui",48,-58],["pin",45,-165],["jan",-132,50],["vat",-172,-105],["tib",-80,-60],["cmp",-45,-90],["for",20,22]].map(([k,x,z])=>[k,x*G,z*G]);
 
 function fract(x){return x-Math.floor(x)}
 function h2(x,z){return fract(Math.sin(x*127.1+z*311.7)*43758.5453)}
@@ -693,9 +693,16 @@ const sc=sun.shadow.camera;sc.left=-60;sc.right=60;sc.top=60;sc.bottom=-60;sc.ne
 scene.add(sun);scene.add(sun.target);
 const SUNDIR=new THREE.Vector3(-.55,.75,.38).normalize();
 /* Rome collision joins the game's own (stalls, signs, items): walls, podiums and stairs of the real buildings, and the Tiber */
-if(ROME)window.__romeWrapCol=()=>{const C=window.__col;if(!C||!RM)return;const ring=[[0,0],[.28,0],[-.28,0],[0,.28],[0,-.28]];
- const rb=(x,z,f)=>{for(const [a,b] of ring)if(RM.blocked(x+a,z+b,f))return true;return RM.heightAt(x,z)<6.9};
- window.__col=Object.assign({},C,{support:(x,z,f,g)=>Math.max(C.support(x,z,f,g),RM.standAt(x,z,f)),blocked:(x,z,f,r)=>C.blocked(x,z,f,r)||rb(x,z,f),solidAt:(x,z,y)=>C.solidAt(x,z,y)||RM.solidAt(x,z,y)})};
+/* Rome: the solid world is the drawn world. Every building, floor, stair tread, roof, column and the paving are laid into
+   collide.js from their own meshes, so feet rest on exactly what is seen and a wall stops the body where the wall is drawn.
+   A human steps up at most 45 cm (a stair is 30 cm); anything higher must be climbed by stairs. */
+if(ROME)window.__romeWrapCol=()=>{const C=window.__col;if(!C||!RM||!window.RomeSolid)return;const T0=performance.now();
+ const S=RM.SOLIDW=window.RomeSolid((RM.COLMESH||[]).filter(m=>!m.userData.pave),{step:.45,head:1.7,rad:.3});
+ console.log("[rome] solid world",S.tris,"triangles",S.tileIndex,"tiles",Math.round(performance.now()-T0)+"ms");
+ const water=(x,z)=>RM.heightAt(x,z)<6.9;
+ const rectSolidAt=RM.solidAt;/* the camera keeps the building volumes, since only the shells of the drawn world are solid */
+ RM.standAt=(x,z,f)=>S.support(x,z,f,RM.heightAt(x,z));RM.blocked=(x,z,f)=>S.blocked(x,z,f,.3);RM.solidAt=(x,z,y)=>S.solidAt(x,z,y)||rectSolidAt(x,z,y);
+ window.__col=Object.assign({},C,{STEP:.45,support:(x,z,f,g)=>Math.max(C.support(x,z,f,g),S.support(x,z,f,g)),blocked:(x,z,f,r,st)=>C.blocked(x,z,f,r,st)||S.blocked(x,z,f,r,st)||water(x,z),solidAt:(x,z,y)=>C.solidAt(x,z,y)||RM.solidAt(x,z,y)})};
 /* the player position as the Rome map sees it (people step aside, the cella lamp, the building card) */
 const RP={x:SPAWN[0],y:0,z:SPAWN[1],fly:false};
 if(ROME){renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;
@@ -1460,7 +1467,7 @@ function updatePlayer(dt){
   if(joy.id!==null){ix+=joy.x;iy-=joy.y}
   if(keys.KeyQ)cam.yaw+=dt*2;if(keys.KeyE)cam.yaw-=dt*2}
  const L=Math.hypot(ix,iy);if(L>1){ix/=L;iy/=L}
- const run=(keys.ShiftLeft||keys.ShiftRight||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.95))?1.8:1;
+ const run=(P.kind!=="crow"&&(keys.ShiftLeft||keys.ShiftRight)||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.95))?1.8:1;
  const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
  let mx=fx*iy+rx*ix,mz=fz*iy+rz*ix;const mag=Math.min(1,Math.hypot(mx,mz));
  const gh=groundAt(P.x,P.z);
@@ -1473,12 +1480,23 @@ function updatePlayer(dt){
  if(P.kind==="fish"){}
  else if(P.kind!=="crow"&&!(COL&&foot>gh+.3)){const nh=groundAt(nx,nz),lim=Math.max(.05,sp*dt*1.7);if(nh-gh>lim&&!onBridge(nx,nz)){const ax=heightAt(nx,P.z),az=heightAt(P.x,nz);
    if(ax-gh<lim)nz=P.z;else if(az-gh<lim)nx=P.x;else{nx=P.x;nz=P.z}}}
- if(COL&&walker){const hit=(x,z)=>COL.blocked(x,z,foot)||treeAt(x,z);
-  if((nx!==P.x||nz!==P.z)&&hit(nx,nz)&&!hit(P.x,P.z)){if(!hit(nx,P.z))nz=P.z;else if(!hit(P.x,nz))nx=P.x;else{nx=P.x;nz=P.z}}}
+ if(COL&&walker){/* overlapping something (a spawn spot, a landing): push out to the nearest free spot within half a metre */
+  const st=P.air?.05:undefined;if(COL.blocked(P.x,P.z,foot,undefined,st)){let done=false;
+   for(let d=.04;d<=.5&&!done;d+=.04)for(let k=0;k<16;k++){const a=k*Math.PI/8,qx=P.x+Math.cos(a)*d,qz=P.z+Math.sin(a)*d;if(!COL.blocked(qx,qz,foot,undefined,st)){nx+=qx-P.x;nz+=qz-P.z;P.x=qx;P.z=qz;done=true;break}}}}
+ if(COL&&walker&&Math.hypot(nx-P.x,nz-P.z)>.12&&!COL.blocked(P.x,P.z,foot,undefined,P.air?.05:undefined)){/* long moves (slow frames, running) go in 12 cm sub steps so no wall is skipped */
+  const st=P.air?.05:undefined,n=Math.ceil(Math.hypot(nx-P.x,nz-P.z)/.12),dx=(nx-P.x)/n,dz=(nz-P.z)/n;let x=P.x,z=P.z;
+  const hit=(a,b)=>COL.blocked(a,b,foot,undefined,st)||treeAt(a,b);
+  for(let k=0;k<n;k++){const ax=x+dx,az=z+dz;if(!hit(ax,az)){x=ax;z=az}else if(!hit(ax,z))x=ax;else if(!hit(x,az))z=az;else break}
+  nx=x;nz=z}
+ else if(COL&&walker){/* on the ground the body clears a low step; in the air it clears nothing, so a jump never carries it into a wall */
+  const st=P.air?.05:undefined;const hit=(x,z)=>COL.blocked(x,z,foot,undefined,st)||treeAt(x,z);
+  if(nx!==P.x||nz!==P.z){if(!hit(P.x,P.z)){if(hit(nx,nz)){if(!hit(nx,P.z))nz=P.z;else if(!hit(P.x,nz))nx=P.x;else{nx=P.x;nz=P.z}}}
+   /* already touching something (spawned or landed against it): it may step away, never further in */
+   else{const core=(x,z)=>COL.blocked(x,z,foot,.12,st);if(core(nx,nz)&&!core(P.x,P.z)){nx=P.x;nz=P.z}else if(core(nx,nz)&&core(P.x,P.z)){/* fully inside: let it out */}}}}
  else{const hit=(x,z)=>{const k=blockedAt(x,z,.4);return k&&!(P.kind==="crow"&&P.y>k.top)||(RM&&P.kind==="crow"&&RM.blocked(x,z,P.y-.2))};
   if(hit(nx,nz)){if(!hit(nx,P.z))nz=P.z;else if(!hit(P.x,nz))nx=P.x;else{nx=P.x;nz=P.z}}}
  P.x=nx;P.z=nz;const g2=groundAt(P.x,P.z);
- if(P.kind==="crow"){const v=((keys.Space?1:0)+flyUp-(keys.KeyC||keys.ControlLeft?1:0)-flyDown)*11;P.y+=v*dt;
+ if(P.kind==="crow"){const v=((keys.Space?1:0)+flyUp-(keys.KeyC||keys.ControlLeft||keys.ShiftLeft||keys.ShiftRight?1:0)-flyDown)*11;P.y+=v*dt;
   const floor=(RM?Math.max(g2,RM.standAt(P.x,P.z,P.y+.4)):Math.max(g2,-.05))+.02;
   /* height is kept above the ground below, so hills and roofs lift the crow; Space climbs, C or Ctrl dives */
   if(!isFinite(P.agl))P.agl=Math.max(0,P.y-floor);P.agl=Math.max(0,Math.min(RM?400:120,P.agl+v*dt*(RM?1.8:1)));
@@ -1490,7 +1508,7 @@ function updatePlayer(dt){
   if(P.vy>0&&!P.air){P.air=true;P.y=Math.max(P.y,P.fy)}
   if(!P.air&&sup<P.fy-.45){P.air=true;P.vy=0}
   if(P.air){P.y+=P.vy*dt;P.vy-=22*dt;if(P.y<=sup){P.y=sup;P.vy=0;P.air=false;P.fy=sup}}
-  else{P.fy=sup;P.y+=(sup-P.y)*Math.min(1,dt*14)}
+  else{P.fy=sup;/* feet on the surface: down at once, up a stair quickly */P.y=sup<P.y?sup:P.y+(sup-P.y)*Math.min(1,dt*24)}
   P.jy=P.air?Math.max(.02,P.y-sup):0}
  else{const target=swimming?-.8*(P.kind==="human"?1.3:.9):g2;
   if(swimming){P.jy=0;P.vy=0;P.air=false;P.fy=target}
@@ -2557,4 +2575,4 @@ window.__ui2={toggleBuild,renderStore,PLOTS,BLD:()=>BLD,ICON_OK:()=>ICON_OK};
 
 })();
 </script>
-<script src="collide.js"></script><script>window.__romeWrapCol&&window.__romeWrapCol()</script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js"></script><script>window.__romeOn&&document.write('<script src="real/people.js"><\/script>')</script>
+<script src="collide.js?v=20261129b"></script><script>window.__romeWrapCol&&window.__romeWrapCol()</script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js"></script><script>window.__romeOn&&document.write('<script src="real/people.js?v=20261129b"><\/script>')</script>

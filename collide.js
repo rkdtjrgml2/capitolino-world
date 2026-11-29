@@ -14,7 +14,7 @@
 (function(){
 "use strict";
 const H=window.__gfxHooks;if(!H||!window.THREE)return;
-const CELL=.25,INV=1/CELL,STEP=.62,HEAD=1.55,RAD=.32;
+const CELL=.25,INV=1/CELL,STEP=window.__colSTEP||.62,HEAD=1.55,RAD=.32;
 /* storage: cells maps a cell key to the first record of a linked list in one shared arena (two typed views of
    the same slots). A record is [owner index, next record, span count, spans...]. One arena instead of a small
    array and typed array per cell keeps memory near 10 MB instead of about 50 MB for the whole map. */
@@ -104,7 +104,8 @@ function solidIn(x,z,lo,hi){
  for(let r=cellAt(x,z);r>=0;r=I[r+1]){const o=OWN[I[r]];if(!o||!alive(o))continue;const e=r+3+I[r+2];for(let k=r+3;k<e;k+=2)if(D[k+1]>lo&&D[k]<hi)return true}return false}
 /* does a body standing with its feet at foot overlap something solid at x,z */
 const RING=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[.7,-.7],[-.7,.7],[-.7,-.7]];
-function blocked(x,z,foot,r){r=r==null?RAD:r;for(const [a,b] of RING)if(solidIn(x+a*r,z+b*r,foot+STEP,foot+HEAD))return true;return false}
+/* step: how far above the feet the body starts; a walker steps over less than STEP, a body in the air over nothing */
+function blocked(x,z,foot,r,step){r=r==null?RAD:r;const lo=foot+(step==null?STEP:step);for(const [a,b] of RING)if(solidIn(x+a*r,z+b*r,lo,foot+HEAD))return true;return false}
 function solidAt(x,z,y){return solidIn(x,z,y-.05,y+.05)}
 
 function spansAt(x,z){const out=[];for(let r=cellAt(x,z);r>=0;r=I[r+1]){const o=OWN[I[r]];if(!o)continue;const a=[];for(let k=r+3;k<r+3+I[r+2];k++)a.push(D[k]<-1e3?'-inf':D[k].toFixed(2));out.push(o.key+(alive(o)?'':'(off)')+':'+a.join(','))}return out}
