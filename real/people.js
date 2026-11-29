@@ -96,7 +96,7 @@ function makePerson(look,col,key){
  const mesh=new THREE.SkinnedMesh(geo,L.mat);mesh.frustumCulled=false;mesh.castShadow=true;
  host.add(mesh);rig.updateMatrixWorld(true);
  mesh.bind(new THREE.Skeleton(L.bones.map(b=>bn[b.name]),L.boneInv),L.bind);
- const holder=new THREE.Group();rig.scale.setScalar(L.scale);rig.position.y=-L.minY;holder.add(rig);
+ const holder=new THREE.Group();rig.scale.setScalar(L.scale);rig.position.y=0;/* the rig already stands with its soles at y=0 */holder.add(rig);
  const mixer=new THREE.AnimationMixer(rig);const acts={};for(const n in L.clips)acts[n]=mixer.clipAction(L.clips[n]);
  const I={holder,mixer,acts,cur:null,mesh,hi:geo,lo};play(I,"Idle",0);return I}
 function play(I,name,fade,speed){const a=I.acts[name];if(!a)return;a.timeScale=speed||1;if(I.cur===a)return;
@@ -104,6 +104,15 @@ function play(I,name,fade,speed){const a=I.acts[name];if(!a)return;a.timeScale=s
 function colorsFor(look){const c={Skin:lin(pick(SKIN)),Hair:lin(pick(HAIR)),HairF:lin(pick(HAIR))};
  if(look.female&&look.key==="woman"){c.Stola=lin(pick(STOLA));c.Palla=lin(pick(PALLA));c.Tunic=lin(pick(TUNIC))}
  else{c.Tunic=lin(pick(TUNIC));c.Cloak=lin(pick(CLOAK))}return c}
+
+/* ---------- contact shadows: a soft dark disc under every drawn person grounds the feet ---------- */
+let BLOB=null;const BM=new THREE.Matrix4(),BQ=new THREE.Quaternion(),BS=new THREE.Vector3(),BP=new THREE.Vector3();
+function setupBlobs(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");
+ const g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,"rgba(0,0,0,.62)");g.addColorStop(.45,"rgba(0,0,0,.38)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,64,64);
+ const geo=new THREE.PlaneGeometry(1,1);geo.rotateX(-Math.PI/2);
+ const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ BLOB=new THREE.InstancedMesh(geo,m,SHOW+1);BLOB.frustumCulled=false;BLOB.renderOrder=1;R.scene.add(BLOB)}
+let blobN=0;function blob(x,y,z,s){if(blobN>SHOW)return;BS.set(s,1,s*.8);BP.set(x,y+.03,z);BM.compose(BP,BQ,BS);BLOB.setMatrixAt(blobN++,BM)}
 
 /* ---------- the player ---------- */
 let PL=null,lastP=null;
@@ -117,7 +126,7 @@ function tickPlayer(dt){const P=R.P;if(!lastP)lastP={x:P.x,z:P.z};
  else if(s<2.6)play(PL,"Walk",.2,s/1.35);
  else if(s<6.5)play(PL,"Run",.18,Math.max(.8,s/4.6));
  else play(PL,"Sprint",.18,Math.max(.8,s/7.5));
- if(!P.fly)PL.mixer.update(dt)}
+ if(!P.fly){PL.mixer.update(dt);blob(P.x,Math.min(P.y,g),P.z,.95)}}
 
 /* ---------- citizens of the Forum ---------- */
 const NPC=[];let FR=null;
@@ -153,9 +162,9 @@ function tickCrowd(dt,now){const cam=R.camera.position,P=R.P;
  order.forEach((n,i)=>{const show=!P.fly&&i<SHOW&&n.d<SHOW_D;const h=n.I.holder;h.visible=show;if(!show)return;
   h.position.set(n.x,n.y,n.z);h.rotation.y=n.yaw;const M=n.I.mesh,g=n.d<HI_D?n.I.hi:n.I.lo;if(M.geometry!==g)M.geometry=g;M.castShadow=n.d<SHADOW_D;
   if(n.mode==="walk")play(n.I,"Walk",.3,n.speed/1.35);else if(n.mode==="talk")play(n.I,"Talk",.4);else play(n.I,(n.x*7|0)%5===0?"LookAround":"Idle",.4);
-  if(n.d<ANIM_FULL)n.I.mixer.update(dt);else if((n.skip=(n.skip+1)%3)===0)n.I.mixer.update(dt*3)})}
+  blob(n.x,n.y,n.z,.9);if(n.d<ANIM_FULL)n.I.mixer.update(dt);else if((n.skip=(n.skip+1)%3)===0)n.I.mixer.update(dt*3)})}
 
-function start(){setupPlayer();setupCrowd();
- const prev=window.__realTick;window.__realTick=(dt,now)=>{if(prev)prev(dt,now);tickPlayer(dt);tickCrowd(dt,now)};
+function start(){setupBlobs();setupPlayer();setupCrowd();
+ const prev=window.__realTick;window.__realTick=(dt,now)=>{if(prev)prev(dt,now);blobN=0;tickPlayer(dt);tickCrowd(dt,now);BLOB.count=blobN;BLOB.instanceMatrix.needsUpdate=true};
  window.__people={NPC,LIB,PL}}
 })();

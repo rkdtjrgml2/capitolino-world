@@ -30,7 +30,7 @@ const SUNDIR=new THREE.Vector3(-.5,.62,.6).normalize();
 scene.add(new THREE.HemisphereLight(0xdfeeff,0x7a6446,.55));
 const sun=new THREE.DirectionalLight(0xffe6c4,1.55);sun.castShadow=true;
 sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
-const SC=sun.shadow.camera;SC.left=-110;SC.right=110;SC.top=110;SC.bottom=-110;SC.near=10;SC.far=700;sun.shadow.bias=-.0004;sun.shadow.normalBias=.4;
+const SC=sun.shadow.camera;SC.left=-80;SC.right=80;SC.top=80;SC.bottom=-80;SC.near=10;SC.far=700;sun.shadow.bias=-.0003;sun.shadow.normalBias=.06;
 scene.add(sun);scene.add(sun.target);
 
 /* ---------- procedural textures (world space uv, 1 uv = 1 m) ---------- */
