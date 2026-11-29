@@ -145,10 +145,26 @@ function setupCrowd(){const fa=R.Z.forum.ang*Math.PI/180;FR={cx:R.Z.forum.cx+Mat
   if(RAND()<.25)n.talk=1}
  /* a few pairs stand and talk */
  for(let i=0;i+1<NPC.length;i+=9){const a=NPC[i],b=NPC[i+1];b.x=a.x+1.1;b.z=a.z+.4;b.y=R.standAt(b.x,b.z,a.y+.5);a.pair=b;b.pair=a;a.wait=b.wait=20+RAND()*40}}
-function tickCrowd(dt,now){const cam=R.camera.position,P=R.P;
+/* people on the streets: citizens far from the camera are moved to the streets round it, out of view,
+   and walk from one street point to another, so every quarter has passers by at the same cost */
+function streetPoint(x,z,r0,r1,away){const S=window.__romeStreets;if(!S||!S.length)return null;
+ /* only the street segments that pass within reach */
+ const segs=[];for(const s of S)for(let i=0;i<s.p.length-1;i++){const [ax,az]=s.p[i],[bx,bz]=s.p[i+1];const dx=bx-ax,dz=bz-az;let t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));if(Math.hypot(x-ax-t*dx,z-az-t*dz)<r1)segs.push([s,i])}
+ if(!segs.length)return null;
+ for(let k=0;k<40;k++){const [s,i]=segs[Math.floor(RAND()*segs.length)],t=RAND();const [ax,az]=s.p[i],[bx,bz]=s.p[i+1];
+  const L=Math.hypot(bx-ax,bz-az)||1,o=(RAND()*2-1)*(s.hw+.9);const px=ax+(bx-ax)*t-(bz-az)/L*o,pz=az+(bz-az)*t+(bx-ax)/L*o;const d=Math.hypot(px-x,pz-z);
+  if(d<r0||d>r1)continue;if(away&&((px-x)*away[0]+(pz-z)*away[1])/d>.2)continue;const y=R.heightAt(px,pz);if(!R.blocked(px,pz,y+.5))return [px,pz]}return null}
+let streetT=0;
+function streetMoves(dt){if((streetT+=dt)<.4)return;streetT=0;const cam=R.camera.position;
+ if(R.rectIn({cx:FR.cx,cz:FR.cz,a:FR.a,L:FR.L+160,W:FR.W+160},cam.x,cam.z)){/* back in the Forum: bring the walkers home */
+  let k=0;for(const n of NPC)if(n.street&&n.d>SHOW_D+10&&k<3){const t=freePoint();n.x=t[0];n.z=t[1];n.y=R.heightAt(n.x,n.z);n.street=0;n.wait=RAND()*3;k++}return}
+ const f=new THREE.Vector3();R.camera.getWorldDirection(f);let moved=0;
+ for(const n of NPC){if(moved>=3)break;if(n.d<SHOW_D+10||n.pair)continue;const q=streetPoint(cam.x,cam.z,50,115,[f.x,f.z]);if(!q)continue;
+  n.x=q[0];n.z=q[1];n.y=R.standAt(n.x,n.z,R.heightAt(n.x,n.z)+.5);n.street=1;n.wait=RAND()*2;n.talk=0;moved++}}
+function tickCrowd(dt,now){const cam=R.camera.position,P=R.P;streetMoves(dt);
  for(const n of NPC){
   if(n.wait>0){n.wait-=dt;if(n.pair){const o=n.pair;n.yaw=Math.atan2(o.x-n.x,o.z-n.z)}
-   n.mode=n.pair?"talk":n.talk?"talk":"idle";if(n.wait<=0){const t=freePoint();n.tx=t[0];n.tz=t[1];if(n.pair){n.pair.pair=null;n.pair=null}}}
+   n.mode=n.pair?"talk":n.talk?"talk":"idle";if(n.wait<=0){const t=(n.street&&streetPoint(n.x,n.z,15,70))||freePoint();n.tx=t[0];n.tz=t[1];if(n.pair){n.pair.pair=null;n.pair=null}}}
   else{const dx=n.tx-n.x,dz=n.tz-n.z,d=Math.hypot(dx,dz);
    if(d<.6){n.wait=3+RAND()*12;n.talk=RAND()<.3}
    else if(Math.hypot(n.x-P.x,n.z-P.z)<1.3&&!P.fly){n.wait=1.5;n.tx=n.x;n.tz=n.z}
