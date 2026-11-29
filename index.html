@@ -233,7 +233,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 #rcard p{margin:6px 0 0;line-height:1.5;color:#ddd3c0}
 #rcard .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-right:5px}
 #rcard .tag.rec{background:#2f6b3a;color:#e8f5e8}#rcard .tag.est{background:#7a5a1e;color:#fff1d0}
-@media (max-width:640px){#rcard{font-size:12px;bottom:auto;top:calc(110px + env(safe-area-inset-top,0px));max-width:62%}#rcard p{display:none}}
+@media (max-width:640px){#rcard{font-size:12px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:calc(10px + env(safe-area-inset-left,0px));max-width:calc(100% - 150px)}#rcard p{display:none}}
 </style>
 
 <div id="stage"></div><div id="rcard" hidden></div>
@@ -2375,6 +2375,7 @@ img.u2it{object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgb
 @media (max-width:640px){#u2build .cards{grid-template-columns:repeat(2,minmax(0,1fr))}#u2store{left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%)}}
 @media (pointer:coarse){#u2log{display:none}#u2menu{right:auto;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:auto;top:calc(env(safe-area-inset-top,0px) + 76px);flex-direction:column;align-items:flex-start}#u2menu .mb{width:42px;height:42px}#u2menu .mb .u2i{width:22px;height:22px}#u2menu .mb kbd{display:none}#u2menu .mini{display:none}
  #u2quest{top:calc(env(safe-area-inset-top,0px) + 160px);width:170px;font-size:11.5px}#hotbar button{width:40px!important;height:40px!important}#hotbar button svg{width:24px!important;height:24px!important}}
+#onM{display:none}@media (max-width:520px){#onM{position:fixed;top:calc(env(safe-area-inset-top,0px) + 143px);line-height:14px;right:calc(env(safe-area-inset-right,0px) + 12px);width:112px;display:flex;justify-content:center;align-items:center;gap:5px;font-size:11px;color:#efe7d6;text-shadow:0 1px 2px #000;white-space:nowrap;z-index:4;pointer-events:none}#onM[hidden]{display:none}#onM i{width:7px;height:7px;border-radius:50%;background:#5fbf4a;box-shadow:0 0 6px #5fbf4a}}
 @media (max-width:520px){#u2me{display:none}#u2quest{display:none}#stats{left:calc(env(safe-area-inset-left,0px) + 60px)!important;padding:5px 8px!important}#resBar{gap:7px!important}#resBar .r{font-size:12px!important;gap:3px!important}#resBar .r.money{font-size:13px!important;padding-right:7px}#resBar .r .u2i,#resBar .r.money .u2i{width:16px;height:16px}}
 `;document.head.appendChild(st)}
 
@@ -2560,7 +2561,7 @@ setInterval(()=>{if(mode==="play")drawLog()},5000);
 /* ---- online count on the status plate (2026-11-27) ---- */
 let onlineN=null;
 addEventListener("caplang",()=>{for(const f of [drawMenu,drawMe,drawQuest,drawOnline,renderStore,()=>{if(!$("u2build").hidden)renderBuild()}])try{f()}catch(_){}});
-function drawOnline(){const el=$("u2me").querySelector(".on");if(!el)return;if(onlineN==null||mode!=="play"){el.hidden=true;return}const t=UT();el.hidden=false;el.innerHTML=`<i></i>${t.onl} ${onlineN.toLocaleString()}${t.onlN}`}
+function drawOnline(){let m=$("onM");if(!m){m=document.createElement("div");m.id="onM";m.hidden=true;document.body.appendChild(m)}const el=$("u2me").querySelector(".on");if(onlineN==null||mode!=="play"){if(el)el.hidden=true;m.hidden=true;return}const t=UT(),h=`<i></i>${t.onl} ${onlineN.toLocaleString()}${t.onlN}`;m.hidden=false;m.innerHTML=h;if(el){el.hidden=false;el.innerHTML=h}}
 async function pollOnline(){if(mode!=="play"||document.hidden||!window.CapOps)return;try{const c=await CapOps.onlineCounts();onlineN=Math.max(1,Number(c[server.id])||0)}catch(e){onlineN=null}drawOnline()}
 setInterval(pollOnline,30000);
 {const _dm=drawMe;drawMe=function(){_dm.apply(this,arguments);drawOnline()}}
