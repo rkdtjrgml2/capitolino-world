@@ -1460,7 +1460,7 @@ function updatePlayer(dt){
   if(joy.id!==null){ix+=joy.x;iy-=joy.y}
   if(keys.KeyQ)cam.yaw+=dt*2;if(keys.KeyE)cam.yaw-=dt*2}
  const L=Math.hypot(ix,iy);if(L>1){ix/=L;iy/=L}
- const run=(keys.ShiftLeft||keys.ShiftRight||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.95))?1.8:1;
+ const run=(P.kind!=="crow"&&(keys.ShiftLeft||keys.ShiftRight)||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.95))?1.8:1;
  const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
  let mx=fx*iy+rx*ix,mz=fz*iy+rz*ix;const mag=Math.min(1,Math.hypot(mx,mz));
  const gh=groundAt(P.x,P.z);
@@ -1478,7 +1478,7 @@ function updatePlayer(dt){
  else{const hit=(x,z)=>{const k=blockedAt(x,z,.4);return k&&!(P.kind==="crow"&&P.y>k.top)||(RM&&P.kind==="crow"&&RM.blocked(x,z,P.y-.2))};
   if(hit(nx,nz)){if(!hit(nx,P.z))nz=P.z;else if(!hit(P.x,nz))nx=P.x;else{nx=P.x;nz=P.z}}}
  P.x=nx;P.z=nz;const g2=groundAt(P.x,P.z);
- if(P.kind==="crow"){const v=((keys.Space?1:0)+flyUp-(keys.KeyC||keys.ControlLeft?1:0)-flyDown)*11;P.y+=v*dt;
+ if(P.kind==="crow"){const v=((keys.Space?1:0)+flyUp-(keys.KeyC||keys.ControlLeft||keys.ShiftLeft||keys.ShiftRight?1:0)-flyDown)*11;P.y+=v*dt;
   const floor=(RM?Math.max(g2,RM.standAt(P.x,P.z,P.y+.4)):Math.max(g2,-.05))+.02;
   /* height is kept above the ground below, so hills and roofs lift the crow; Space climbs, C or Ctrl dives */
   if(!isFinite(P.agl))P.agl=Math.max(0,P.y-floor);P.agl=Math.max(0,Math.min(RM?400:120,P.agl+v*dt*(RM?1.8:1)));
