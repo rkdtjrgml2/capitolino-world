@@ -164,7 +164,16 @@ function tickCrowd(dt,now){const cam=R.camera.position,P=R.P;
   if(n.mode==="walk")play(n.I,"Walk",.3,n.speed/1.35);else if(n.mode==="talk")play(n.I,"Talk",.4);else play(n.I,(n.x*7|0)%5===0?"LookAround":"Idle",.4);
   blob(n.x,n.y,n.z,.9);if(n.d<ANIM_FULL)n.I.mixer.update(dt);else if((n.skip=(n.skip+1)%3)===0)n.I.mixer.update(dt*3)})}
 
-function start(){setupBlobs();setupPlayer();setupCrowd();
- const prev=window.__realTick;window.__realTick=(dt,now)=>{if(prev)prev(dt,now);blobN=0;tickPlayer(dt);tickCrowd(dt,now);BLOB.count=blobN;BLOB.instanceMatrix.needsUpdate=true};
+/* ---------- cult statues and the lamp light inside a cella ---------- */
+const IVORY=lin(0xf1e6cf),GILT=lin(0xd9aa48);let LAMP=null;
+function setupStatues(){const all={};for(const k of["Skin","Leather","Tunic","Hair","EyeWhite","Iris","Lip","HairF","Cloak","Palla","Stola"])all[k]=IVORY;all.Bronze=GILT;all.Leather=GILT;
+ for(const it of R.INSIDE||[]){const st=it.statue;if(!st)continue;const look=LOOKS.find(l=>l.key===st.look)||LOOKS[1];
+  const I=makePerson(look,all,"statue_"+look.key);I.mesh.material=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:.3,envMapIntensity:.8});
+  const h=I.holder;h.position.set(st.x,st.y,st.z);h.rotation.y=st.yaw;h.scale.setScalar(st.scale);play(I,"Talk",0);I.mixer.update(.7);R.scene.add(h)}
+ LAMP=new THREE.PointLight(0xffb866,0,30,1.6);R.scene.add(LAMP)}
+function tickLamp(){if(!LAMP)return;const P=R.P;let on=null;for(const it of R.INSIDE||[])if(it.statue&&Math.hypot(P.x-it.x,P.z-it.z)<it.r+6&&Math.abs(P.y-it.y)<4)on=it;
+ if(on){LAMP.position.copy(on.light);LAMP.intensity=1.6}else LAMP.intensity=0}
+function start(){setupBlobs();setupPlayer();setupStatues();setupCrowd();
+ const prev=window.__realTick;window.__realTick=(dt,now)=>{if(prev)prev(dt,now);blobN=0;tickLamp();tickPlayer(dt);tickCrowd(dt,now);BLOB.count=blobN;BLOB.instanceMatrix.needsUpdate=true};
  window.__people={NPC,LIB,PL}}
 })();

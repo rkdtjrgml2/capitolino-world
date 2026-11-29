@@ -27,7 +27,13 @@ const SUNDIR=new THREE.Vector3(-.5,.62,.6).normalize();
   vertexShader:"varying vec3 vd;void main(){vd=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader:"uniform vec3 top,mid,bot,sun;varying vec3 vd;void main(){float y=vd.y;vec3 c=y>0.?mix(mid,top,smoothstep(0.,.55,y)):bot;c=mix(bot,c,smoothstep(-.02,.08,y));float s=max(dot(vd,sun),0.);c+=vec3(1.,.86,.62)*(pow(s,700.)*1.4+pow(s,10.)*.22);gl_FragColor=vec4(c,1.);}"});
  scene.add(new THREE.Mesh(g,m))}
-scene.add(new THREE.HemisphereLight(0xdfeeff,0x7a6446,.55));
+scene.add(new THREE.HemisphereLight(0xdfeeff,0x7a6446,.32));
+/* image based light from the sky dome: gives polished marble, bronze and gilding a real sheen */
+{const c=document.createElement("canvas");c.width=256;c.height=128;const x=c.getContext("2d");const g=x.createLinearGradient(0,0,0,128);
+ g.addColorStop(0,"#3d7cc9");g.addColorStop(.42,"#a9cbe6");g.addColorStop(.5,"#d8dde0");g.addColorStop(.56,"#9c8a6c");g.addColorStop(1,"#6e5f48");x.fillStyle=g;x.fillRect(0,0,256,128);
+ const sg=x.createRadialGradient(40,30,1,40,30,26);sg.addColorStop(0,"rgba(255,244,220,1)");sg.addColorStop(1,"rgba(255,244,220,0)");x.fillStyle=sg;x.fillRect(0,0,256,128);
+ const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose()}
 const sun=new THREE.DirectionalLight(0xffe6c4,1.55);sun.castShadow=true;
 sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
 const SC=sun.shadow.camera;SC.left=-80;SC.right=80;SC.top=80;SC.bottom=-80;SC.near=10;SC.far=700;sun.shadow.bias=-.0003;sun.shadow.normalBias=.06;
@@ -39,9 +45,18 @@ function canvasTex(w,h,draw,rep){const c=document.createElement("canvas");c.widt
 function rnd(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
 const R=rnd(7);
 function noise(x,w,h,base,amp,n){x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){const v=(R()-.5)*amp;x.fillStyle=v>0?`rgba(255,255,255,${v})`:`rgba(0,0,0,${-v})`;x.fillRect(R()*w,R()*h,1+R()*3,1+R()*3)}}
-/* marble ashlar: blocks 2 m x 0.8 m */
-const texMarble=canvasTex(256,256,(x,w,h)=>{noise(x,w,h,"#ece6da",.08,5000);x.strokeStyle="rgba(120,105,85,.22)";x.lineWidth=1.2;
- for(let r=0;r<5;r++){const y=r*h/5;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();const off=r%2?w/4:0;for(let k=0;k<2;k++){const xx=off+k*w/2;x.beginPath();x.moveTo(xx,y);x.lineTo(xx,y+h/5);x.stroke()}}},[1/4,1/4]);
+/* marble: warm white Luna marble with soft grey veins; ashlar joints only in the bump map, blocks 2 m x 0.8 m (texture = 4 m) */
+function veins(x,w,h,n,col,wid){for(let i=0;i<n;i++){x.strokeStyle=col;x.lineWidth=wid*(.4+R());x.globalAlpha=.04+R()*.1;x.beginPath();let px=R()*w,py=R()*h;x.moveTo(px,py);
+ const dx=(R()-.5)*.5,dy=1;for(let k=0;k<5;k++){const nx=px+(dx+(R()-.5)*.25)*w*.3,ny=py+dy*h*.22;x.quadraticCurveTo(px+(R()-.5)*w*.08,(py+ny)/2,nx,ny);px=nx;py=ny}x.stroke()}x.globalAlpha=1}
+const texMarble=canvasTex(512,512,(x,w,h)=>{noise(x,w,h,"#efe9de",.05,9000);
+ const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"rgba(255,250,240,.25)");g.addColorStop(.5,"rgba(220,210,195,.12)");g.addColorStop(1,"rgba(255,248,235,.2)");x.fillStyle=g;x.fillRect(0,0,w,h);
+ veins(x,w,h,26,"#8d8a86",1.6);veins(x,w,h,14,"#b5a690",3);
+ x.strokeStyle="rgba(130,118,100,.16)";x.lineWidth=1;for(let r=0;r<5;r++){const y=r*h/5;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();const off=r%2?w/4:0;for(let k=0;k<2;k++){const xx=off+k*w/2;x.beginPath();x.moveTo(xx,y);x.lineTo(xx,y+h/5);x.stroke()}}},[1/4,1/4]);
+const bumpMarble=(()=>{const t=canvasTex(256,256,(x,w,h)=>{x.fillStyle="#808080";x.fillRect(0,0,w,h);x.fillStyle="#3a3a3a";
+ for(let r=0;r<5;r++){const y=r*h/5;x.fillRect(0,y,w,1.5);const off=r%2?w/4:0;for(let k=0;k<2;k++)x.fillRect(off+k*w/2,y,1.5,h/5)}
+ for(let i=0;i<3000;i++){x.fillStyle=`rgba(${R()<.5?0:255},${R()<.5?0:255},${R()<.5?0:255},.05)`;x.fillRect(R()*w,R()*h,2,2)}},[1/4,1/4]);t.encoding=THREE.LinearEncoding;return t})();
+/* plain marble for columns, capitals and mouldings: no ashlar joints, faint veins, uv 1 per metre */
+const texMarbleSmooth=canvasTex(256,256,(x,w,h)=>{noise(x,w,h,"#f1ece2",.04,4000);veins(x,w,h,10,"#9a958e",1.2)},[1/3,1/3]);
 const texTravertine=canvasTex(256,256,(x,w,h)=>{noise(x,w,h,"#d9cfba",.1,6000);x.strokeStyle="rgba(90,75,55,.28)";x.lineWidth=1.5;
  for(let r=0;r<4;r++){const y=r*h/4;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();for(let k=0;k<3;k++){const xx=(r%2?w/6:0)+k*w/3;x.beginPath();x.moveTo(xx,y);x.lineTo(xx,y+h/4);x.stroke()}}},[1/6,1/6]);
 const texTile=canvasTex(128,128,(x,w,h)=>{x.fillStyle="#a4492c";x.fillRect(0,0,w,h);
@@ -63,8 +78,19 @@ const texInsula=canvasTex(128,256,(x,w,h)=>{noise(x,w,h,"#ffffff",.12,2000);cons
  for(let f=0;f<fl;f++){const y=h-(f+1)*fh;if(f===0){x.fillStyle="rgba(40,26,18,.85)";x.fillRect(w*.2,y+fh*.25,w*.6,fh*.75)}else{x.fillStyle="rgba(40,30,22,.8)";x.fillRect(w*.18,y+fh*.3,w*.22,fh*.38);x.fillRect(w*.6,y+fh*.3,w*.22,fh*.38)}
   x.fillStyle="rgba(0,0,0,.12)";x.fillRect(0,y+fh-3,w,3)}},[1/4,1/12]);
 
+/* painted wall: a dark red dado, ochre and red panels with thin black borders, the Pompeian scheme of the period; texture = 4 m wide, 4 m high */
+const texFresco=canvasTex(256,256,(x,w,h)=>{x.fillStyle="#9c2e22";x.fillRect(0,0,w,h);x.fillStyle="#2a1a14";x.fillRect(0,h*.78,w,h*.22);
+ for(let i=0;i<2;i++){const px=i*w/2+10,pw=w/2-20;x.fillStyle=i?"#c99a3e":"#a8332a";x.fillRect(px,h*.12,pw,h*.6);x.strokeStyle="#1b1310";x.lineWidth=2;x.strokeRect(px+6,h*.12+6,pw-12,h*.6-12);
+  x.fillStyle="rgba(255,240,200,.35)";x.fillRect(px+pw/2-2,h*.3,4,h*.22)}
+ x.fillStyle="#e8dcc0";x.fillRect(0,h*.76,w,3);x.fillRect(0,h*.08,w,3)},[1/4,1/10]);
+/* opus sectile floor: squares and circles of giallo antico, pavonazzetto, porphyry and serpentine */
+const texSectile=canvasTex(256,256,(x,w,h)=>{const c=["#c9ab6a","#e6e0d4","#7a3a3c","#4a6650"];x.fillStyle="#e9e2d6";x.fillRect(0,0,w,h);
+ for(let i=0;i<2;i++)for(let j=0;j<2;j++){const px=i*w/2,py=j*h/2;x.fillStyle=c[(i+j)%2?0:2];x.fillRect(px+8,py+8,w/2-16,h/2-16);x.fillStyle=c[(i+j)%2?3:1];x.beginPath();x.arc(px+w/4,py+h/4,w/8,0,7);x.fill();
+  x.strokeStyle="rgba(0,0,0,.35)";x.lineWidth=1.5;x.strokeRect(px+8,py+8,w/2-16,h/2-16)}},[1/1.6,1/1.6]);
+const texSand=canvasTex(256,256,(x,w,h)=>{noise(x,w,h,"#cdb48a",.16,12000)},[1/4,1/4]);
 const MAT={
- marble:new THREE.MeshStandardMaterial({map:texMarble,roughness:.55,metalness:0}),
+ marble:new THREE.MeshStandardMaterial({map:texMarble,bumpMap:bumpMarble,bumpScale:.025,roughness:.42,metalness:0,envMapIntensity:.55}),
+ marbleS:new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:texMarbleSmooth,roughness:.36,metalness:0,envMapIntensity:.6}),
  travertine:new THREE.MeshStandardMaterial({map:texTravertine,roughness:.8}),
  tile:new THREE.MeshStandardMaterial({map:texTile,roughness:.7}),
  gold:new THREE.MeshStandardMaterial({map:texGold,roughness:.28,metalness:.85,color:0xffe7a0}),
@@ -76,6 +102,13 @@ const MAT={
  bronze:new THREE.MeshStandardMaterial({color:0x6b4b2a,roughness:.45,metalness:.7}),
  dark:new THREE.MeshStandardMaterial({color:0x1d1611,roughness:1}),
  colosseum:new THREE.MeshStandardMaterial({map:texColosseum,roughness:.85}),
+ sand:new THREE.MeshStandardMaterial({map:texSand,roughness:1}),
+ seat:new THREE.MeshStandardMaterial({map:texTravertine,roughness:.85,side:THREE.DoubleSide}),
+ seatM:new THREE.MeshStandardMaterial({map:texMarble,roughness:.45,side:THREE.DoubleSide,envMapIntensity:.5}),
+ wood:new THREE.MeshStandardMaterial({color:0x6a4a2e,roughness:.9}),
+ fresco:new THREE.MeshStandardMaterial({map:texFresco,roughness:.8,envMapIntensity:.4}),
+ sectile:new THREE.MeshStandardMaterial({map:texSectile,roughness:.28,envMapIntensity:.6}),
+ coffer:new THREE.MeshStandardMaterial({color:0x2a4f7a,roughness:.7}),
  tabularium:new THREE.MeshStandardMaterial({map:texTabularium,roughness:.9})
 };
 
@@ -106,23 +139,81 @@ function gable(F,mat,x,y,z,L,W,r,pedMat){const g=new THREE.BufferGeometry();cons
  M4.makeTranslation(x,y,z);put(g,mat,new THREE.Matrix4().multiplyMatrices(F,M4));
  const t=new THREE.BufferGeometry();const E=[[a,0,w],[a,0,-w],[a,r,0],[b,0,-w],[b,0,w],[b,r,0]];
  t.setAttribute("position",new THREE.Float32BufferAttribute(E.flat(),3));t.computeVertexNormals();put(t,pedMat||"marble",new THREE.Matrix4().multiplyMatrices(F,M4))}
+/* moulding run around a rectangle: profile = [[out,up],...] in metres from the wall face; corners mitred */
+function molding(F,mat,x,y,z,L,W,prof){const pos=[];const sides=[[0,1],[1,0],[0,-1],[-1,0]];
+ for(const [sx,sz] of sides){const along=sx===0?L:W,half=along/2,face=sx===0?W/2:L/2;
+  for(let i=0;i<prof.length-1;i++){const [o0,u0]=prof[i],[o1,u1]=prof[i+1];
+   const P=(t,o,u)=>{const a=t*(half+o),d=face+o;return sx===0?[a*(sz>0?-1:1),u,d*sz]:[d*sx,u,a*(sx>0?1:-1)]};
+   const A=P(-1,o0,u0),B=P(1,o0,u0),C=P(1,o1,u1),D=P(-1,o1,u1);pos.push(...A,...B,...C,...A,...C,...D)}}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+ M4.makeTranslation(x,y,z);put(g,mat,new THREE.Matrix4().multiplyMatrices(F,M4))}
+/* scaled profiles: cyma, torus and fillet runs; h = height of the run */
+const PROF={
+ podBase:h=>[[.0,0],[.45*h,0],[.45*h,.2*h],[.3*h,.32*h],[.18*h,.55*h],[.08*h,.7*h],[.05*h,.85*h],[0,h]],
+ podCrown:h=>[[0,0],[.08*h,.15*h],[.25*h,.45*h],[.42*h,.62*h],[.5*h,.75*h],[.5*h,h],[0,h]],
+ archi:h=>[[0,0],[0,.3*h],[.04*h,.3*h],[.04*h,.62*h],[.08*h,.62*h],[.08*h,.86*h],[.16*h,.94*h],[.18*h,h],[0,h]],
+ cornice:h=>[[0,0],[.12*h,.1*h],[.15*h,.22*h],[.55*h,.3*h],[.62*h,.42*h],[1.05*h,.5*h],[1.1*h,.62*h],[1.12*h,.75*h],[1.3*h,.88*h],[1.32*h,h],[0,h]]};
+function dentils(F,mat,x,y,z,L,W,d){const n1=Math.floor(L/(d*1.6)),n2=Math.floor(W/(d*1.6));
+ for(let i=0;i<n1;i++)for(const s of[-1,1])box(F,mat,x-L/2+(i+.5)*L/n1,y,z+s*(W/2+d*.3),d,d*1.2,d*.6);
+ for(let i=0;i<n2;i++)for(const s of[-1,1])box(F,mat,x+s*(L/2+d*.3),y,z-W/2+(i+.5)*W/n2,d*.6,d*1.2,d)}
 /* hipped / flat tiled roof as a low box */
 function flatRoof(F,x,y,z,L,W){box(F,"tile",x,y,z,L+.6,.5,W+.6)}
 
 /* columns: one InstancedMesh per part for the whole zone */
-const COL=[];/* {x,y,z,h,r,order} */
-function column(F,x,y,z,h,order){const v=new THREE.Vector3(x,y,z).applyMatrix4(F);COL.push({x:v.x,y:v.y,z:v.z,h,r:h/(order==="ion"?9:10)/2,order})}
-function buildColumns(){if(!COL.length)return;
- const shaft=new THREE.CylinderGeometry(.86,1,1,18,1,true);shaft.translate(0,.5,0);
- const base=new THREE.CylinderGeometry(1.25,1.35,1,18);base.translate(0,.5,0);
- const cap=new THREE.CylinderGeometry(1.45,.92,1,18);cap.translate(0,.5,0);
- const aba=new THREE.BoxGeometry(2.9,1,2.9);aba.translate(0,.5,0);
- const parts=[[shaft,MAT.marble,(c)=>[c.y+c.r*1.1,c.h-c.r*3.3,c.r]],[base,MAT.marble,(c)=>[c.y,c.r*1.1,c.r]],
-  [cap,MAT.marble,(c)=>[c.y+c.h-c.r*2.2,c.r*(c.order==="ion"?1.1:1.8),c.r]],[aba,MAT.marble,(c)=>[c.y+c.h-c.r*.45,c.r*.45,c.r]]];
- const m=new THREE.Matrix4();
- for(const [g,mat,fn] of parts){const im=new THREE.InstancedMesh(g,mat.clone(),COL.length);im.material.map=null;im.material.color.set(0xefe9dd);
-  COL.forEach((c,i)=>{const [y,h,r]=fn(c);m.compose(V.set(c.x,y,c.z),Q4.identity(),S3.set(r,h,r));im.setMatrixAt(i,m)});
-  im.castShadow=im.receiveShadow=true;scene.add(im)}}
+const COL=[];/* {x,y,z,h,r,order,a} */
+function column(F,x,y,z,h,order){const v=new THREE.Vector3(x,y,z).applyMatrix4(F);const r=h/(order==="ion"?9:10)/2;const a=new THREE.Euler().setFromRotationMatrix(F).y;
+ COL.push({x:v.x,y:v.y,z:v.z,h,r,order,a});SOLID.push({cx:v.x,cz:v.z,a:0,L:r*2.3,W:r*2.3,top:v.y+h,bot:v.y})}
+/* column parts in units of the lower shaft radius r. Proportions after Vitruvius and the surviving Forum columns:
+   attic base about r tall on a plinth, shaft with entasis and 24 flutes, Ionic capital about 0.9 r, Corinthian about 2.3 r */
+const ORD={ion:{base:1,cap:.95},cor:{base:1,cap:2.3}};
+function lathe(pts,seg){return new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg||32)}
+function merge(list){const out=list.map(g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!=="position"&&k!=="normal")g.deleteAttribute(k);return g});
+ const m=THREE.BufferGeometryUtils.mergeBufferGeometries(out,false);worldUV(m);return m}
+function geoBase(){const pl=new THREE.BoxGeometry(2.7,.32,2.7);pl.translate(0,.16,0);
+ const l=lathe([[0,.32],[1.3,.32],[1.33,.4],[1.31,.48],[1.22,.54],[1.12,.56],[1.08,.6],[1.06,.66],[1.12,.7],[1.15,.76],[1.12,.84],[1.04,.88],[1.0,.93],[1.0,1]],40);return merge([pl,l])}
+function geoShaft(fl){const seg=fl?72:14,g=new THREE.CylinderGeometry(1,1,1,seg,fl?10:1,true);g.translate(0,.5,0);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const th=Math.atan2(z,x);const taper=1-.15*Math.pow(y,1.3)+.015*Math.sin(Math.PI*y*.9);
+  const f=fl&&y>.04&&y<.97?1-.045*(.5+.5*Math.cos(th*24)):1;const rr=taper*f;p.setXYZ(i,Math.cos(th)*rr,y,Math.sin(th)*rr)}
+ g.computeVertexNormals();return g}
+function geoIonic(){const parts=[];
+ const ech=lathe([[.86,0],[.92,.06],[1.02,.16],[1.0,.26],[.6,.3]],32);parts.push(ech);
+ /* the bolster runs along the building axis, the scrolls face front and back */
+ const bol=new THREE.CylinderGeometry(.3,.3,2.0,20,1,false);bol.rotateZ(Math.PI/2);bol.translate(0,.48,0);parts.push(bol);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const t=new THREE.TorusGeometry(.24,.075,8,20);t.rotateY(Math.PI/2);t.translate(sx*1.0,.42,sz*.9);parts.push(t);
+  const d=new THREE.CylinderGeometry(.18,.18,.06,16);d.rotateZ(Math.PI/2);d.translate(sx*1.02,.42,sz*.9);parts.push(d);
+  const e=new THREE.SphereGeometry(.07,8,6);e.translate(sx*1.06,.42,sz*.9);parts.push(e)}
+ const ab=new THREE.BoxGeometry(2.25,.14,2.25);ab.translate(0,.86,0);parts.push(ab);return merge(parts)}
+function leaf(w,h,curl){const g=new THREE.PlaneGeometry(w,h,3,5);g.translate(0,h/2,0);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);const t=y/h;const ww=Math.sin(Math.PI*Math.min(1,t*1.15))*(1-.25*t);p.setX(i,x*ww);p.setZ(i,curl*t*t*h*.55+Math.abs(x)*.25)}
+ g.computeVertexNormals();return g}
+function geoCorinth(){const parts=[];
+ parts.push(lathe([[.86,0],[.88,.15],[.94,.9],[1.02,1.6],[1.1,2.0],[.4,2.02]],32));
+ const ring=(n,rad,w,h,y0,rot,curl)=>{for(let i=0;i<n;i++){const a=rot+i/n*Math.PI*2;const l=leaf(w,h,curl);l.rotateY(-a+Math.PI/2);l.translate(Math.cos(a)*rad,y0,Math.sin(a)*rad);parts.push(l)}};
+ ring(8,.9,.62,.95,.05,0,.9);ring(8,.97,.6,1.35,.35,Math.PI/8,1.1);
+ /* corner volutes and the small central helices */
+ for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;const t=new THREE.TorusGeometry(.17,.06,6,14);t.rotateY(-a);t.translate(Math.cos(a)*1.42,1.92,Math.sin(a)*1.42);parts.push(t);
+  const st=new THREE.CylinderGeometry(.06,.09,.8,6);st.rotateZ(.5);st.rotateY(-a);st.translate(Math.cos(a)*1.15,1.55,Math.sin(a)*1.15);parts.push(st);
+  const b2=new THREE.SphereGeometry(.13,8,6);b2.translate(Math.cos(a+Math.PI/4)*1.16,2.06,Math.sin(a+Math.PI/4)*1.16);parts.push(b2)}
+ /* concave abacus: four bevelled slabs */
+ const ab=new THREE.CylinderGeometry(1.62,1.45,.24,4,1);ab.rotateY(Math.PI/4);ab.translate(0,2.12,0);parts.push(ab);return merge(parts)}
+function geoFar(){const g=new THREE.CylinderGeometry(.92,1.05,1,10,1,false);g.translate(0,.5,0);return g}
+let colSets=null;
+function buildColumns(){if(!COL.length)return;const mat=MAT.marbleS;
+ const mk=(g,n)=>{const im=new THREE.InstancedMesh(g,mat,n);im.castShadow=im.receiveShadow=true;im.count=0;im.frustumCulled=false;scene.add(im);return im};
+ const n=COL.length;colSets={base:mk(geoBase(),n),shaft:mk(geoShaft(true),n),ion:mk(geoIonic(),n),cor:mk(geoCorinth(),n),far:mk(geoFar(),n),farCap:mk(new THREE.BoxGeometry(2.4,1,2.4).translate(0,.5,0),n),last:-1e9};
+ updateColumns(camera.position,true)}
+/* near columns get the carved parts, the rest a plain shaft; re-sorted a few times a second */
+const CM=new THREE.Matrix4(),CQ=new THREE.Quaternion(),CY=new THREE.Vector3(0,1,0);
+function updateColumns(cp,force){const S=colSets;if(!S)return;const now=performance.now();if(!force&&now-S.last<250)return;S.last=now;
+ let nb=0,ns=0,ni=0,nc=0,nf=0;const NEAR=95;
+ for(const c of COL){const d=Math.hypot(c.x-cp.x,c.z-cp.z);const r=c.r,o=ORD[c.order]||ORD.cor;CQ.setFromAxisAngle(CY,c.a);
+  if(d<NEAR){const hb=o.base*r,hc=o.cap*r,hs=c.h-hb-hc;
+   CM.compose(V.set(c.x,c.y,c.z),CQ,S3.set(r,r,r));S.base.setMatrixAt(nb++,CM);
+   CM.compose(V.set(c.x,c.y+hb,c.z),CQ,S3.set(r,hs,r));S.shaft.setMatrixAt(ns++,CM);
+   CM.compose(V.set(c.x,c.y+hb+hs,c.z),CQ,S3.set(r*.86,r,r*.86));(c.order==="ion"?S.ion:S.cor).setMatrixAt(c.order==="ion"?ni++:nc++,CM)}
+  else{CM.compose(V.set(c.x,c.y,c.z),CQ,S3.set(r,c.h-r*.5,r));S.far.setMatrixAt(nf,CM);CM.compose(V.set(c.x,c.y+c.h-r*.5,c.z),CQ,S3.set(r,r*.5,r));S.farCap.setMatrixAt(nf++,CM)}}
+ S.base.count=nb;S.shaft.count=ns;S.ion.count=ni;S.cor.count=nc;S.far.count=nf;S.farCap.count=nf;
+ for(const k of["base","shaft","ion","cor","far","farCap"])S[k].instanceMatrix.needsUpdate=true}
 
 /* walkable surfaces and solid blocks (rectangles in a building frame) */
 const SURF=[],SOLID=[];
@@ -138,7 +229,7 @@ const B={};
 B.temple=function(b){const L=b.L,W=b.W,pod=b.pod,C=b.cols;const [lo,hi]=groundUnder(b,L,W);const y0=b.base!=null?b.base:lo;
  const F=frame(b.cx,b.cz,b.ang,y0);const fr=b.front;const ends=fr===0?[1,-1]:[fr];
  const deep=y0-lo+.5;
- box(F,"marble",0,-deep,0,L+1,deep+.6,W+1);box(F,"marble",0,0,0,L,pod,W);box(F,"marble",0,pod-.5,0,L+.5,.5,W+.5);
+ box(F,"marble",0,-deep,0,L+1,deep+.6,W+1);box(F,"marble",0,0,0,L,pod,W);molding(F,"marbleS",0,0,0,L,W,PROF.podBase(Math.min(1.2,pod*.16)));molding(F,"marbleS",0,pod-Math.min(1,pod*.14),0,L,W,PROF.podCrown(Math.min(1,pod*.14)));
  addSurf(F,0,0,L,W,y0+pod);
  /* front steps: from the ground in front up to the podium top */
  const stepRun=Math.max(4,pod*1.35),sw=W*(C.peri==="peripteral"?.9:.8);
@@ -159,12 +250,14 @@ B.temple=function(b){const L=b.L,W=b.W,pod=b.pod,C=b.cols;const [lo,hi]=groundUn
  else{front(fr,C.rows);cellaL=L-C.rows*sp-inset*2;cellaX=-fr*(L/2-cellaL/2-.2)}
  const seen=new Set();for(const [x,z] of pts){const k=Math.round(x*10)+","+Math.round(z*10);if(seen.has(k))continue;seen.add(k);column(F,x,top,z,ch,C.order)}
  const cw=C.peri==="peripteral"?Wc-2*sp*1.1:(C.peri==="sine_postico"?Wc-2*sp*.9:W-2*inset);
- box(F,"marble",cellaX,top,0,cellaL,ch,cw);addSolid(F,cellaX,0,cellaL,cw,y0+top+ch);
- /* doors */
- for(const e of ends)box(F,"bronze",cellaX+e*(cellaL/2+.05),top,0,.2,ch*.62,Math.min(6,cw*.3));
+ if(b.inside)cellaInside(b,F,y0,top,ch,cellaX,cellaL,cw,fr);
+ else{box(F,"marble",cellaX,top,0,cellaL,ch,cw);addSolid(F,cellaX,0,cellaL,cw,y0+top+ch);
+  for(const e of ends)box(F,"bronze",cellaX+e*(cellaL/2+.05),top,0,.2,ch*.62,Math.min(6,cw*.3))}
  /* entablature: architrave, painted frieze, cornice */
  const eL=L-2*inset+r*2.2,eW=W-2*inset+r*2.2;
- box(F,"marble",0,top+ch,0,eL,ent*.4,eW);box(F,"red",0,top+ch+ent*.4,0,eL+.05,ent*.32,eW+.05);box(F,"marble",0,top+ch+ent*.72,0,eL+1,ent*.28,eW+1);
+ box(F,"marbleS",0,top+ch,0,eL,ent*.38,eW);molding(F,"marbleS",0,top+ch,0,eL,eW,PROF.archi(ent*.38));
+ box(F,"marbleS",0,top+ch+ent*.38,0,eL,ent*.3,eW);
+ box(F,"marbleS",0,top+ch+ent*.68,0,eL,ent*.32,eW);dentils(F,"marbleS",0,top+ch+ent*.7,0,eL,eW,ent*.07);molding(F,"marbleS",0,top+ch+ent*.68,0,eL,eW,PROF.cornice(ent*.32));
  gable(F,b.roof==="gold"?"gold":"tile",0,top+ch+ent,0,eL+1.2,eW+1.2,eW*.2,"marble");
  /* blue tympanum inset at the front */
  for(const e of ends)gable(F,"blue",e*(eL/2+.65),top+ch+ent+.25,0,.1,eW*.86,eW*.2*.86,"blue");
@@ -173,6 +266,37 @@ B.temple=function(b){const L=b.L,W=b.W,pod=b.pod,C=b.cols;const [lo,hi]=groundUn
   for(const s of[-1,1])for(let i=0;i<=24;i++)column(F,-P.L/2+3+i*(P.L-6)/24,.4,s*(P.W/2-4),8.5,"cor");
   gable(F,"tile",0,9,P.W/2-3,P.L,6.5,1.2);gable(F,"tile",0,9,-P.W/2+3,P.L,6.5,1.2)}
 };
+/* a cella you can walk into: walls, a bronze door standing open, painted walls, inlaid floor, coffered ceiling and the cult statue */
+const INSIDE=[];
+function cellaInside(b,F,y0,top,ch,cx,cL,cw,fr){const t=1.3,dw=Math.min(5.2,cw*.36),dh=ch*.66,fx=cx+fr*(cL/2-t/2);
+ /* walls: back, two sides, front either side of the door and the lintel above it */
+ box(F,"marble",cx-fr*(cL/2-t/2),top,0,t,ch,cw);addSolid(F,cx-fr*(cL/2-t/2),0,t,cw,y0+top+ch);
+ for(const s of[-1,1]){box(F,"marble",cx,top,s*(cw/2-t/2),cL,ch,t);addSolid(F,cx,s*(cw/2-t/2),cL,t,y0+top+ch);
+  const seg=(cw-dw)/2;box(F,"marble",fx,top,s*(dw/2+seg/2),t,ch,seg);addSolid(F,fx,s*(dw/2+seg/2),t,seg,y0+top+ch);
+  /* door frame and the open bronze leaves */
+  box(F,"marbleS",fx+fr*(t/2+.05),top,s*(dw/2+.35),.3,dh+.5,.7);
+  const leaf=new THREE.BoxGeometry(.18,dh,dw/2);leaf.translate(0,dh/2,-s*dw/4);leaf.rotateY(-s*fr*1.25);M4.makeTranslation(fx-fr*(t/2),top,s*dw/2);
+  const lg=leaf.clone();lg.translate(0,0,0);put(lg,"bronze",new THREE.Matrix4().multiplyMatrices(F,M4.clone().multiply(new THREE.Matrix4().makeTranslation(0,0,-s*0))))}
+ box(F,"marble",fx,top+dh,0,t,ch-dh,dw);box(F,"marbleS",fx+fr*(t/2+.05),top+dh,0,.3,.6,dw+1.4);
+ /* inside */
+ const iL=cL-2*t,iW=cw-2*t;
+ box(F,"sectile",cx,top,0,iL,.06,iW);MAT.fresco.map.offset.y=-(y0+top+.06)/10;/* dado starts at the floor */
+ for(const s of[-1,1]){box(F,"fresco",cx,top+.06,s*(iW/2-.02),iL,ch*.92,.04)}
+ box(F,"fresco",cx-fr*(iL/2-.02),top+.06,0,.04,ch*.92,iW);
+ for(const s of[-1,1])box(F,"fresco",cx+fr*(iL/2-.02),top+.06,s*(dw/2+(iW-dw)/4),.04,ch*.92,(iW-dw)/2);
+ /* coffered ceiling: a grid of sunken panels with gilded rosettes */
+ const cy=top+ch-.9;box(F,"coffer",cx,cy+.5,0,iL,.4,iW);const nc=Math.floor(iL/2.6),nw=Math.floor(iW/2.6);
+ for(let i=0;i<=nc;i++)box(F,"marbleS",cx-iL/2+i*iL/nc,cy,0,.28,.5,iW);for(let j=0;j<=nw;j++)box(F,"marbleS",cx,cy,-iW/2+j*iW/nw,iL,.5,.28);
+ for(let i=0;i<nc;i++)for(let j=0;j<nw;j++)box(F,"gold",cx-iL/2+(i+.5)*iL/nc,cy+.38,-iW/2+(j+.5)*iW/nw,.35,.1,.35);
+ /* pilasters along the walls */
+ const np=Math.max(2,Math.floor(iL/4));for(let i=0;i<=np;i++)for(const s of[-1,1])box(F,"marbleS",cx-iL/2+.4+i*(iL-.8)/np,top,s*(iW/2-.25),.7,ch-.9,.5);
+ addSurf(F,cx,0,iL+t*2,cw,y0+top);
+ /* the cult statue stands on a high base at the back, facing the door */
+ const sx=cx-fr*(iL/2-2.6);box(F,"marbleS",sx,top,0,2.6,1.6,2.6);molding(F,"marbleS",sx,top,0,2.6,2.6,PROF.podBase(.3));molding(F,"marbleS",sx,top+1.3,0,2.6,2.6,PROF.podCrown(.3));
+ addSolid(F,sx,0,2.6,2.6,y0+top+1.6);
+ const sp=new THREE.Vector3(sx,top+1.6,0).applyMatrix4(F);const yaw=new THREE.Euler().setFromRotationMatrix(F).y+(fr>0?Math.PI/2:-Math.PI/2);
+ const ip=new THREE.Vector3(cx,top,0).applyMatrix4(F);
+ INSIDE.push({id:b.id,x:ip.x,z:ip.z,y:ip.y,r:Math.max(iL,iW)/2+1,statue:{x:sp.x,y:sp.y,z:sp.z,yaw,scale:2.4,look:b.inside.statue||"beard"},light:new THREE.Vector3(cx,top+ch*.55,0).applyMatrix4(F)})}
 function rot(b,u,v){const a=b.ang*Math.PI/180;return [b.cx+u*Math.cos(a)-v*Math.sin(a),b.cz+u*Math.sin(a)+v*Math.cos(a)]}
 B.concordia=function(b){const [lo]=groundUnder(b,b.cellaD+b.pronD,b.cellaW);const y0=lo,F=frame(b.cx,b.cz,b.ang,y0),pod=b.pod,fr=b.front,ch=b.cols.h,ent=ch*.24;
  const cx=-fr*b.pronD/2;box(F,"marble",cx,-1,0,b.cellaD,pod+1,b.cellaW);box(F,"marble",cx,pod,0,b.cellaD,ch,b.cellaW);addSolid(F,cx,0,b.cellaD,b.cellaW,y0+pod+ch);
@@ -238,13 +362,87 @@ B.tabularium=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const F=frame(b.cx
  M4.compose(V.set(0,top-10+5,0),Q4.identity(),S3.set(L,10,W));const gg=g.toNonIndexed();gg.applyMatrix4(new THREE.Matrix4().multiplyMatrices(F,M4));
  const uv=gg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*L/7.5,uv.getY(i));(BUCKET.tabularium=BUCKET.tabularium||[]).push(gg);
  box(F,"marble",0,top,0,L+.6,.8,W+.6);flatRoof(F,0,top+.8,0,L-2,W-2);addSolid(F,0,0,L,W,lo+top);addSurf(F,0,0,L,W,lo+top+.8)};
-B.amphi=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);const a=b.L/2,c=b.W/2,h=b.h;
- const outer=new THREE.CylinderGeometry(1,1,h,120,1,true);const og=outer.toNonIndexed();M4.compose(V.set(0,h/2,0),Q4.identity(),S3.set(a,1,c));og.applyMatrix4(new THREE.Matrix4().multiplyMatrices(F,M4));
- const uv=og.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*80,uv.getY(i));(BUCKET.colosseum=BUCKET.colosseum||[]).push(og);
- const cav=new THREE.CylinderGeometry(.97,.55,h*.85,96,1,true);M4.compose(V.set(0,h*.85/2,0),Q4.identity(),S3.set(a,-1,c));
- const cg=cav.toNonIndexed();cg.applyMatrix4(new THREE.Matrix4().multiplyMatrices(F,M4));worldUV(cg);(BUCKET.travertine=BUCKET.travertine||[]).push(cg);
- const ar=new THREE.CircleGeometry(1,64);ar.rotateX(-Math.PI/2);M4.compose(V.set(0,.6,0),Q4.identity(),S3.set(a*.46,1,c*.44));put(ar,"plaster",new THREE.Matrix4().multiplyMatrices(F,M4));
- addSolid(F,0,0,b.L,b.W,y0+h)};
+/* ---------- the Flavian Amphitheatre, walkable ----------
+   Records: outer ellipse 188 x 156 m, height 48 m, 80 arches per storey, arena 83 x 48 m, podium about 4 m.
+   Storeys: arcades at 0, 10.5, 22.35 m with Tuscan, Ionic and Corinthian orders, attic from 33.95 m with pilasters.
+   The cavea is modelled as stepped rows between the podium and the outer corridor; eight stairways lead up to it.
+   Collision uses an elliptic coordinate s: s=0 at the podium, s=1 at the outer face. */
+const CUST=[];
+function ringPt(E,s,th){return [(E.ai+(E.ao-E.ai)*s)*Math.cos(th),(E.ci+(E.co-E.ci)*s)*Math.sin(th)]}
+function sOf(E,u,v){let lo=-.85,hi=1.6;for(let i=0;i<18;i++){const m=(lo+hi)/2,A=E.ai+(E.ao-E.ai)*m,C=E.ci+(E.co-E.ci)*m;((u/A)**2+(v/C)**2>1)?lo=m:hi=m}const sv=(lo+hi)/2;const A=E.ai+(E.ao-E.ai)*sv,C=E.ci+(E.co-E.ci)*sv;return [sv,Math.atan2(v/C,u/A)]}
+/* a band of the ellipse ring between s0 and s1 at height y (flat), or a wall at s from y0 to y1; angle range optional */
+function ringFlat(F,mat,E,s0,s1,y,t0,t1,n){const pos=[];for(let i=0;i<n;i++){const a0=t0+(t1-t0)*i/n,a1=t0+(t1-t0)*(i+1)/n;const p00=ringPt(E,s0,a0),p01=ringPt(E,s0,a1),p10=ringPt(E,s1,a0),p11=ringPt(E,s1,a1);
+  pos.push(p00[0],y,p00[1],p11[0],y,p11[1],p10[0],y,p10[1],p00[0],y,p00[1],p01[0],y,p01[1],p11[0],y,p11[1])}return flush(F,mat,pos)}
+function ringWall(F,mat,E,sv,y0,y1,t0,t1,n){const pos=[];for(let i=0;i<n;i++){const a0=t0+(t1-t0)*i/n,a1=t0+(t1-t0)*(i+1)/n;const p0=ringPt(E,sv,a0),p1=ringPt(E,sv,a1);
+  pos.push(p0[0],y0,p0[1],p1[0],y0,p1[1],p1[0],y1,p1[1],p0[0],y0,p0[1],p1[0],y1,p1[1],p0[0],y1,p0[1])}return flush(F,mat,pos)}
+function flush(F,mat,pos){if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();put(g,mat,F)}
+B.amphi=function(b){const y0=heightAt(b.cx,b.cz)-.5;const F=frame(b.cx,b.cz,b.ang,y0);const E={ao:b.L/2,co:b.W/2,ai:44,ci:26.5};
+ /* level the ground under and just around the building so the terrain never pokes through the floor */
+ {const a=b.ang*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);for(let j=0;j<T.nz;j++)for(let i=0;i<T.nx;i++){const x=T.x0+i*T.step,z=T.z0+j*T.step;const dx=x-b.cx,dz=z-b.cz;
+  const [sv]=sOf(E,dx*c+dz*sn,-dx*sn+dz*c);if(sv<1.04)T.h[j*T.nx+i]=Math.round(y0*10);else if(sv<1.25){const k=(sv-1.04)/.21;const cur=T.h[j*T.nx+i];T.h[j*T.nx+i]=Math.round(y0*10*(1-k)+cur*k)}}}
+ const NR=72,S0=.03,S1=.9,TOP=38,BAYS=80,TAU=Math.PI*2;
+ const seatH=sv=>{const k=Math.min(NR-1,Math.max(0,Math.floor((sv-S0)/(S1-S0)*NR)));return 4+(k+1)*(TOP-4)/NR};
+ const STAIR=[];for(let k=0;k<8;k++)STAIR.push((k+.5)*Math.PI/4);const SW=.045,SA=.4;
+ const inStair=th=>STAIR.some(c=>Math.abs(Math.atan2(Math.sin(th-c),Math.cos(th-c)))<SW);
+ const stH=sv=>{const rise=seatH(SA),n=Math.ceil(rise/.3);const t=Math.max(0,Math.min(1,(S1-sv)/(S1-SA)));return Math.floor(t*n)/n*rise};
+ /* floors: travertine ring and the sand of the arena */
+ ringFlat(F,"travertine",E,-.85,1,.02,0,TAU,96);
+ {const g=new THREE.CircleGeometry(1,64);g.rotateX(-Math.PI/2);M4.compose(V.set(0,.06,0),Q4.identity(),S3.set(E.ai-.2,1,E.ci-.2));put(g,"sand",new THREE.Matrix4().multiplyMatrices(F,M4))}
+ /* podium wall with the two gates on the long axis */
+ const gate=th=>Math.abs(Math.sin(th))<.07&&Math.abs(Math.cos(th))>.9;
+ const N=192;const ranges=[];{let st=null;for(let i=0;i<=N;i++){const th=i/N*TAU;const ok=i<N&&!gate(th+.5/N*TAU);if(ok&&st==null)st=i;if(!ok&&st!=null){ranges.push([st/N*TAU,i/N*TAU]);st=null}}}
+ for(const [t0,t1] of ranges){const n=Math.max(2,Math.round((t1-t0)/TAU*N));ringWall(F,"marble",E,0,0,4,t0,t1,n);ringWall(F,"red",E,.002,3.2,3.6,t0,t1,n);ringFlat(F,"marble",E,0,S0,4,t0,t1,n)}
+ /* cavea: rows of seats, marble for the first maenianum, travertine above; gaps where the stairways cut through */
+ const seg=[];{let st=null;for(let i=0;i<=N;i++){const th=(i+.5)/N*TAU;const ok=i<N&&!inStair(th);if(ok&&st==null)st=i;if(!ok&&st!=null){seg.push([st/N*TAU,i/N*TAU]);st=null}}}
+ for(let k=0;k<NR;k++){const s0=S0+k*(S1-S0)/NR,s1=S0+(k+1)*(S1-S0)/NR,h=4+(k+1)*(TOP-4)/NR,hp=4+k*(TOP-4)/NR;const mat=k<16?"seatM":"seat";
+  for(const [t0,t1] of seg){const n=Math.max(1,Math.round((t1-t0)/TAU*N));ringFlat(F,mat,E,s0,s1,h,t0,t1,n);ringWall(F,mat,E,s0,hp,h,t0,t1,n)}}
+ /* praecinctio walls between the maeniana */
+ for(const sv of[S0+16*(S1-S0)/NR,S0+40*(S1-S0)/NR])for(const [t0,t1] of seg)ringWall(F,"plaster",E,sv,seatH(sv-.001),seatH(sv-.001)+1.3,t0,t1,Math.max(1,Math.round((t1-t0)/TAU*N)));
+ /* stairways: steps rising inward from the corridor to the middle of the cavea, with side walls */
+ for(const c of STAIR){const n=Math.ceil(seatH(SA)/.3);for(let i=0;i<n;i++){const sa=S1-(i)*(S1-SA)/n,sb=S1-(i+1)*(S1-SA)/n;const h=stH((sa+sb)/2+1e-4);
+   ringFlat(F,"seat",E,sb,sa,h,c-SW,c+SW,3);ringWall(F,"seat",E,sa,stH(sa+.002),h,c-SW,c+SW,3)}
+  for(const side of[-1,1]){const th=c+side*SW;const pos=[];const m=40;for(let i=0;i<m;i++){const sa=SA+(S1-SA)*i/m,sb=SA+(S1-SA)*(i+1)/m;const pa=ringPt(E,sa,th),pb=ringPt(E,sb,th);
+    const ya=stH(sa),yb=stH(sb),ta=seatH(sa),tb=seatH(sb);pos.push(pa[0],ya,pa[1],pb[0],yb,pb[1],pb[0],tb,pb[1],pa[0],ya,pa[1],pb[0],tb,pb[1],pa[0],ta,pa[1])}flush(F,"plaster",pos)}}
+ /* outer facade: 80 bays, three arcades and the attic */
+ const ST=[[0,10.5,7.1,"tus"],[10.5,22.35,6.5,"ion"],[22.35,33.95,6.3,"cor"]];
+ for(let i=0;i<BAYS;i++){const ta=i/BAYS*TAU,tb=(i+1)/BAYS*TAU,tm=(ta+tb)/2;const pa=ringPt(E,1,ta),pb=ringPt(E,1,tb),pm=ringPt(E,1,tm);
+  const tang=Math.atan2(pb[1]-pa[1],pb[0]-pa[0]);const bay=Math.hypot(pb[0]-pa[0],pb[1]-pa[1]);
+  const Fb=new THREE.Matrix4().multiplyMatrices(F,new THREE.Matrix4().compose(V.set(pm[0],0,pm[1]),Q4.setFromAxisAngle(new THREE.Vector3(0,1,0),-tang),S3.set(1,1,1)));
+  const pw=2.5,ow=bay-pw,dep=2.4;/* local x along the facade, local z: positive outward */
+  const outN=-1;/* the outward normal of a counter clockwise ellipse is to the right of the tangent: local -z */
+  for(const [ya,yb,oh,ord] of ST){
+   box(Fb,"travertine",-bay/2+pw/4,ya,outN*-dep/2,pw/2,yb-ya,dep);box(Fb,"travertine",bay/2-pw/4,ya,outN*-dep/2,pw/2,yb-ya,dep);
+   box(Fb,"travertine",0,ya+oh,outN*-dep/2,ow,yb-ya-oh,dep);
+   const arc=new THREE.TorusGeometry(ow/2-.15,.32,4,12,Math.PI);M4.makeTranslation(0,ya+oh-ow/2+.15,outN*.15);put(arc,"travertine",new THREE.Matrix4().multiplyMatrices(Fb,M4));
+   /* engaged half column on the pier, entablature band and cornice */
+   const cr=.55;for(const sx of[-1,1]){box(Fb,"travertine",sx*bay/2,ya+.4,outN*.3,cr*1.6,yb-ya-1.6,cr*.9);box(Fb,"travertine",sx*bay/2,yb-1.6,outN*.35,cr*2.3,.5,cr*1.1)}
+   box(Fb,"travertine",0,yb-1.1,outN*.25,bay+.02,.7,.7);box(Fb,"travertine",0,yb-.4,outN*.4,bay+.02,.4,1);
+   if(ya>0){box(Fb,"travertine",0,ya,outN*.1,ow,1.05,.5)}/* parapet in the upper arches */}
+  /* attic: wall, pilasters, a window every other bay, brackets for the velarium masts */
+  box(Fb,"travertine",0,33.95,outN*-dep/2,bay+.02,14.05,dep);box(Fb,"travertine",bay/2,34.5,outN*.25,1.1,12.4,.5);
+  if(i%2===0)box(Fb,"dark",0,39.5,outN*.02,1.4,2.2,.1);for(const sx of[-.3,.3])box(Fb,"travertine",sx*bay,44.2,outN*.3,.45,.6,.6);
+  box(Fb,"travertine",0,47.2,outN*.35,bay+.02,.8,1.1);
+  /* velarium mast every bay */
+  box(Fb,"wood",0,40,outN*.55,.32,12,.32)}
+ /* corridor ceilings at each storey and the back of the arcades */
+ for(const y of[10.5,22.35,33.95])ringFlat(F,"seat",E,S1,.975,y,0,TAU,BAYS*2);
+ ringWall(F,"seat",E,S1,TOP,48,0,TAU,BAYS*2);ringFlat(F,"seat",E,S1,.975,48,0,TAU,BAYS*2);
+ /* collision and walking surfaces in elliptic coordinates */
+ const a=b.ang*Math.PI/180,ca=Math.cos(a),sa_=Math.sin(a);
+ const loc=(x,z)=>{const dx=x-b.cx,dz=z-b.cz;return sOf(E,dx*ca+dz*sa_,-dx*sa_+dz*ca)};
+ CUST.push({cx:b.cx,cz:b.cz,R:E.ao+4,
+  stand(x,z,feet,g){const [sv,th]=loc(x,z);if(sv>1)return g;let best=y0;const cand=[y0];
+   if(sv>=S0&&sv<S1){if(inStair(th)&&sv>=SA)cand.push(y0+stH(sv));else cand.push(y0+seatH(sv))}
+   if(sv>=0&&sv<S0)cand.push(y0+4);
+   for(const t of cand)if(t<=feet+.7&&t>best)best=t;return best},
+  block(x,z,feet){const [sv,th]=loc(x,z);if(sv>1.001)return false;
+   if(sv>=.975){const f=((th/TAU*BAYS)%1+1)%1;const open=f>.2&&f<.8&&feet<y0+6.5;return !open}
+   if(sv>=0&&sv<S0&&feet<y0+3.4&&!gate(th))return true;
+   const h=sv>=S0&&sv<S1?(inStair(th)&&sv>=SA?y0+stH(sv):y0+seatH(sv)):null;
+   if(h!=null&&h>feet+.7&&h<feet+1.9)return true;
+   if(sv>=SA&&sv<S1&&!inStair(th)){/* the stairway side walls */for(const c of STAIR){const d=Math.atan2(Math.sin(th-c),Math.cos(th-c));if(Math.abs(d)<SW+.012&&Math.abs(d)>=SW-.002&&y0+seatH(sv)>feet+.7)return true}}
+   return false}});
+ INSIDE.push({id:b.id,x:b.cx,z:b.cz,y:y0,r:E.ao,amphi:1})};
 B.precinct=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const F=frame(b.cx,b.cz,b.ang,hi),L=b.L,W=b.W,h=b.h;
  box(F,"travertine",0,lo-hi-1,0,L,hi-lo+1.4,W);addSurf(F,0,0,L,W,hi+.4);for(const s of[-1,1]){box(F,"tufa",0,0,s*W/2,L,h,2);box(F,"tufa",s*L/2,0,0,2,h,W);addSolid(F,0,s*W/2,L,2,lo+h);addSolid(F,s*L/2,0,2,W,lo+h)}
  for(const s of[-1,1]){gable(F,"tile",0,h*.6,s*(W/2-4),L-2,8,1.3,"tufa");for(let i=0;i<=16;i++)column(F,-L/2+5+i*(L-10)/16,.4,s*(W/2-7.5),h*.6-.4,"cor")}};
@@ -263,6 +461,7 @@ function filler(){const keep=[];const pad=9;const rects=Z.buildings.map(b=>({cx:
     const x=uc*ca-vc*sa+60,z=uc*sa+vc*ca+40;
     if(x<T.x0+20||x>T.x0+(T.nx-1)*T.step-20||z<T.z0+20||z>T.z0+(T.nz-1)*T.step-20)continue;
     if(rects.some(r=>rectIn(r,x,z)))continue;
+    if(sacraDist(x,z)<15||Math.hypot((x-719)/1.2,z-156)<120)continue;
     const h0=heightAt(x,z);if(h0<8.2)continue;
     const sl=Math.abs(heightAt(x+6,z)-heightAt(x-6,z))+Math.abs(heightAt(x,z+6)-heightAt(x,z-6));if(sl>10)continue;
     if(R2()<.05)continue;
@@ -312,9 +511,28 @@ function terrain(){const nx=T.nx,nz=T.nz,s=T.step;const g=new THREE.PlaneGeometr
  g.setAttribute("color",new THREE.BufferAttribute(col,3));g.setAttribute("uv",new THREE.BufferAttribute(uv,2));g.computeVertexNormals();
  const tex=canvasTex(256,256,(x,w,h)=>{noise(x,w,h,"#ffffff",.16,9000)},[1/6,1/6]);tex.encoding=THREE.LinearEncoding;
  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,map:tex,roughness:.95}));m.receiveShadow=true;scene.add(m);
+ pavement(fr,caps);
  const w=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshStandardMaterial({color:0x4f7480,roughness:.25,metalness:.1,transparent:true,opacity:.92}));w.rotation.x=-Math.PI/2;w.position.y=6.7;scene.add(w)}
+/* paving laid over the terrain: travertine slabs on the Forum square and the Capitoline platforms, basalt polygons on the Sacra Via */
+const texPave=canvasTex(512,512,(x,w,h)=>{x.fillStyle="#968c7c";x.fillRect(0,0,w,h);const rows=5,rh=h/rows;
+ for(let r=0;r<rows;r++){let u=-(r*97%60);while(u<w){const sw=70+R()*90;const v=200+R()*28|0;x.fillStyle=`rgb(${v},${v-8|0},${v-24|0})`;x.fillRect(u+1.5,r*rh+1.5,sw-3,rh-3);
+  for(let k=0;k<40;k++){x.fillStyle=`rgba(${R()<.5?90:255},${R()<.5?80:250},60,.06)`;x.fillRect(u+R()*sw,r*rh+R()*rh,2+R()*5,1+R()*2)}u+=sw}}},[1/6,1/6]);
+const texBasalt=canvasTex(256,256,(x,w,h)=>{x.fillStyle="#2c2a28";x.fillRect(0,0,w,h);const pts=[];for(let i=0;i<34;i++)pts.push([R()*w,R()*h]);
+ const id=x.getImageData(0,0,w,h),d=id.data;for(let j=0;j<h;j++)for(let i=0;i<w;i++){let b1=1e9,b2=1e9,bi=0;for(let k=0;k<pts.length;k++)for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const dd=(pts[k][0]+ox-i)**2+(pts[k][1]+oy-j)**2;if(dd<b1){b2=b1;b1=dd;bi=k}else if(dd<b2)b2=dd}
+  const edge=Math.sqrt(b2)-Math.sqrt(b1);const v=edge<2.2?40:78+(bi*37%30);const o=(j*w+i)*4;d[o]=v;d[o+1]=v-2;d[o+2]=v-5;d[o+3]=255}x.putImageData(id,0,0)},[1/3.5,1/3.5]);
+function pavement(fr,caps){const mk=(rects,mat)=>{const geos=[];for(const r of rects){const nu=Math.ceil(r.L/2.5),nv=Math.ceil(r.W/2.5);const g=new THREE.PlaneGeometry(r.L,r.W,nu,nv);g.rotateX(-Math.PI/2);
+   const c=Math.cos(r.a),sn=Math.sin(r.a),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const u=p.getX(i),v=p.getZ(i);const x=r.cx+u*c-v*sn,z=r.cz+u*sn+v*c;p.setXYZ(i,x,heightAt(x,z)+.04,z);uv.setXY(i,x,z)}
+   g.computeVertexNormals();geos.push(g)}
+  const m=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(geos),mat);m.receiveShadow=true;scene.add(m)};
+ mk([fr,...caps],new THREE.MeshStandardMaterial({map:texPave,roughness:.75,envMapIntensity:.3,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
+ /* Sacra Via ribbon, 7 m wide */
+ const pos=[],uvs=[],idx=[];let n=0;for(let i=0;i<SACRA.length-1;i++){const [ax,az]=SACRA[i],[bx,bz]=SACRA[i+1];const L=Math.hypot(bx-ax,bz-az),steps=Math.ceil(L/2.5),nx=-(bz-az)/L,nz=(bx-ax)/L;
+  for(let k=0;k<=steps;k++){const t=k/steps,x=ax+(bx-ax)*t,z=az+(bz-az)*t;for(const sd of[-3.5,3.5]){const px=x+nx*sd,pz=z+nz*sd;pos.push(px,heightAt(px,pz)+.07,pz);uvs.push(px,pz)}
+   if(k<steps){idx.push(n,n+1,n+2,n+1,n+3,n+2)}n+=2}}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));g.setIndex(idx);g.computeVertexNormals();
+ const sm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:texBasalt,roughness:.6,envMapIntensity:.4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));sm.receiveShadow=true;scene.add(sm)}
 /* Sacra Via: from the Capitoline slope along the Forum to the Arch of Titus */
-const SACRA=[[25,-80],[95,-45],[180,-55],[245,-35],[300,10],[360,70],[413,125],[470,140]];
+const SACRA=[[25,-80],[95,-45],[180,-55],[245,-35],[300,10],[360,70],[413,125],[470,140],[540,152],[600,156]];
 function sacraDist(x,z){let m=1e9;for(let i=0;i<SACRA.length-1;i++){const [ax,az]=SACRA[i],[bx,bz]=SACRA[i+1];const dx=bx-ax,dz=bz-az;let t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));m=Math.min(m,Math.hypot(ax+dx*t-x,az+dz*t-z))}return m}
 
 /* ---------- player ---------- */
@@ -325,13 +543,19 @@ const body=new THREE.Group();{const tunic=new THREE.Mesh(new THREE.CylinderGeome
  const legs=new THREE.Mesh(new THREE.CylinderGeometry(.12,.1,.4,8),new THREE.MeshStandardMaterial({color:0xc58f6a}));legs.position.y=.2;
  [tunic,toga,head,legs].forEach(o=>{o.castShadow=true;body.add(o)})}
 scene.add(body);
-function standAt(x,z,feet){let g=heightAt(x,z);
- for(const s of SURF){if(!rectIn(s,x,z))continue;let t=s.top;
-  if(s.ramp){const R=s.ramp;const tt=Math.max(0,Math.min(1,(projU(s,x,z)-R.u0)/(R.u1-R.u0)));t=R.y0+(R.y1-R.y0)*tt}
-  if(t<=feet+.7&&t>g)g=t}return g}
+/* spatial grid over solids and surfaces: 16 m cells, each entry listed in every cell its rectangle touches */
+const GRID=new Map(),GC=16;
+function gridAdd(o,kind){const r=Math.hypot(o.L,o.W)/2;for(let i=Math.floor((o.cx-r)/GC);i<=Math.floor((o.cx+r)/GC);i++)for(let j=Math.floor((o.cz-r)/GC);j<=Math.floor((o.cz+r)/GC);j++){const k=i*100003+j;let c=GRID.get(k);if(!c)GRID.set(k,c={s:[],f:[]});c[kind].push(o)}}
+function buildGrid(){GRID.clear();SOLID.forEach(o=>gridAdd(o,"s"));SURF.forEach(o=>gridAdd(o,"f"))}
+const EMPTY={s:[],f:[]};function cell(x,z){return GRID.get(Math.floor(x/GC)*100003+Math.floor(z/GC))||EMPTY}
+function surfTop(s,x,z){if(!s.ramp)return s.top;const R=s.ramp;const tt=Math.max(0,Math.min(1,(projU(s,x,z)-R.u0)/(R.u1-R.u0)));return R.y0+(R.y1-R.y0)*tt}
+function standAt(x,z,feet){let g=heightAt(x,z);for(const c of CUST)if(Math.abs(x-c.cx)<c.R&&Math.abs(z-c.cz)<c.R)g=c.stand(x,z,feet,g);
+ for(const s of cell(x,z).f){if(!rectIn(s,x,z))continue;const t=surfTop(s,x,z);if(t<=feet+.7&&t>g)g=t}return g}
 /* the ramp's u coordinates are in the building frame; store the frame origin with the surface */
 function projU(s,x,z){const F=s.F;if(!F)return 0;const c=Math.cos(F.a),sn=Math.sin(F.a);return (x-F.cx)*c+(z-F.cz)*sn}
-function blocked(x,z,feet){for(const o of SOLID){if(o.top<=feet+.7)continue;if(rectIn(o,x,z))return true}return false}
+/* blocked: a solid taller than a step, or a raised floor (podium, terrace) whose edge is higher than a step */
+function blocked(x,z,feet){for(const k of CUST)if(Math.abs(x-k.cx)<k.R&&Math.abs(z-k.cz)<k.R&&k.block(x,z,feet))return true;const c=cell(x,z);for(const o of c.s){if(o.top<=feet+.7||(o.bot!=null&&o.bot>feet+1.9))continue;if(rectIn(o,x,z))return true}
+ for(const s of c.f){if(s.ramp||s.top<=feet+.7||s.top>feet+60)continue;if(s.thin&&s.top-2.5>feet)continue;if(rectIn(s,x,z))return true}return false}
 const KEY={};addEventListener("keydown",e=>{KEY[e.code]=true;if(e.code==="KeyF"){P.fly=!P.fly;hint()}if(e.code==="F3"){e.preventDefault();perfOn=!perfOn}if(e.code==="KeyH")$("help").hidden=!$("help").hidden});
 addEventListener("keyup",e=>{KEY[e.code]=false});
 let drag=null;renderer.domElement.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId)});
@@ -374,7 +598,7 @@ function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
  camera.position.set(tx+Math.sin(P.yaw)*d*cp,ty+Math.sin(P.pitch)*d,tz+Math.cos(P.yaw)*d*cp);
  const gy=heightAt(camera.position.x,camera.position.z)+.6;if(camera.position.y<gy)camera.position.y=gy;camera.lookAt(tx,ty,tz);
  sun.position.set(P.x+SUNDIR.x*350,P.y+SUNDIR.y*350,P.z+SUNDIR.z*350);sun.target.position.set(P.x,P.y,P.z);
- if(window.__realTick)window.__realTick(dt,now);updateCard();$("alt").textContent=`해발 ${P.y.toFixed(1)} m`;
+ if(window.__realTick)window.__realTick(dt,now);updateColumns(camera.position);updateCard();$("alt").textContent=`해발 ${P.y.toFixed(1)} m`;
  renderer.render(scene,camera);perf(now);requestAnimationFrame(loop)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -386,10 +610,13 @@ Promise.all([fetch("real/terrain.json").then(r=>r.json()),fetch("real/zone1.json
   const n0=SURF.length;try{(B[b.type]||B.box)(b)}catch(err){console.warn("[real]",b.id,err)}
   /* remember the frame for ramp surfaces */
   for(let i=n0;i<SURF.length;i++)if(SURF[i].ramp)SURF[i].F={cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180}}
- terrain();const n=filler();trees();buildColumns();
+ terrain();const n=filler();trees();buildColumns();buildGrid();
  for(const [k,list] of Object.entries(BUCKET)){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);const m=new THREE.Mesh(g,MAT[k]);m.castShadow=m.receiveShadow=true;scene.add(m)}
  P.y=heightAt(P.x,P.z);P.yaw=Math.atan2(-(fc[0]-60-P.x),-(fc[1]-120-P.z))+Math.PI;
  if(Q.get("view")==="sky"){P.fly=true;P.dist=260;P.pitch=.55}
- if(Q.get("x")){P.x=+Q.get("x");P.z=+Q.get("z");P.y=standAt(P.x,P.z,999);P.yaw=+(Q.get("yaw")||0);P.pitch=+(Q.get("pitch")||.18);P.dist=+(Q.get("dist")||9)}
- hint();$("load").hidden=true;window.__real={P,T,Z,heightAt,standAt,blocked,rectIn,SACRA,SOLID,scene,camera,body,insulae:n,columns:COL.length,renderer};if(window.__realReady)window.__realReady(window.__real);requestAnimationFrame(loop)}).catch(e=>{$("load").textContent="불러오기 실패: "+e.message;console.error(e)});
+ if(Q.get("x")){P.x=+Q.get("x");P.z=+Q.get("z");P.y=standAt(P.x,P.z,Q.get("y")?+Q.get("y"):999);P.yaw=+(Q.get("yaw")||0);P.pitch=+(Q.get("pitch")||.18);P.dist=+(Q.get("dist")||9)}
+ const SPOTS={saturn:{x:41,z:-69,yaw:2.53,pitch:.12,dist:3.2},colosseum:{x:590,z:150,yaw:-1.57,pitch:.15,dist:14},arena:{x:719,z:156,y:24,yaw:-1.15,pitch:.25,dist:9},forum:{x:128,z:-66,yaw:2.2,pitch:.18,dist:9}};
+ function go(n){const s=SPOTS[n];if(!s)return false;P.fly=false;P.x=s.x;P.z=s.z;P.y=standAt(s.x,s.z,s.y!=null?s.y:999);P.yaw=s.yaw;P.pitch=s.pitch;P.dist=s.dist;P.vy=0;return true}
+ if(location.hash)go(location.hash.slice(1));addEventListener("hashchange",()=>go(location.hash.slice(1)));
+ hint();$("load").hidden=true;window.__real={go,SPOTS,INSIDE,P,T,Z,heightAt,standAt,blocked,rectIn,SACRA,SOLID,scene,camera,body,insulae:n,columns:COL.length,renderer};if(window.__realReady)window.__realReady(window.__real);requestAnimationFrame(loop)}).catch(e=>{$("load").textContent="불러오기 실패: "+e.message;console.error(e)});
 })();
