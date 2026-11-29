@@ -1572,19 +1572,19 @@ NOTREE.pacis=1;
 const BAYG2={};function bayGeo2(bay,fh,ow,spring,d){const k=[bay,fh,ow,spring,d].map(v=>v.toFixed(2)).join();if(BAYG2[k])return BAYG2[k];
  const sh=new THREE.Shape();sh.moveTo(-bay/2,0);sh.lineTo(-ow/2,0);sh.lineTo(-ow/2,spring);sh.absarc(0,spring,ow/2,Math.PI,0,true);sh.lineTo(ow/2,0);sh.lineTo(bay/2,0);sh.lineTo(bay/2,fh);sh.lineTo(-bay/2,fh);sh.lineTo(-bay/2,0);
  const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:9});g.translate(0,0,-d/2);return BAYG2[k]=g}
-B.marcelli=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,R=58,RB=50.2,TM=84*Math.PI/180;
+B.marcelli=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,R=b.R||58,RB=R-7.8,OR=b.OR||18.5,TM=84*Math.PI/180;
  const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
- levelRect(b.cx+14*ca,b.cz+14*sa,b.ang,98,124,Y-.05,14,false);
+ {const xm=(b.R||58)/2-15;levelRect(b.cx+xm*ca,b.cz+xm*sa,b.ang,(b.R||58)+40,2*(b.R||58)+8,Y-.05,14,false)}
  const TH=Math.PI/2;/* local angle th: x=cos th, z=sin th; cylinder angle = PI/2 - th */
  const ring=(mat,r0,r1,y,t0,t1,down)=>{const g=new THREE.RingGeometry(r0,r1,Math.max(8,Math.round((t1-t0)*30)),1,down?t0:-t1,t1-t0);g.rotateX(down?Math.PI/2:-Math.PI/2);g.translate(0,y,0);put(g,mat,F)};
  const at=(th,r)=>mul(F,M(r*Math.cos(th),0,r*Math.sin(th)),RY(TH-th));
  /* ---- orchestra and the stepped cavea ---- */
- {const g=new THREE.CircleGeometry(18.5,48,-TH,Math.PI);g.rotateX(-Math.PI/2);g.translate(0,Y+.03,0);put(g,"sectile",F)}
- const rows=[];let r=18.5,y=Y;const step=(d,h,mat,kind)=>{rows.push({r,y,d,h,mat,kind});y+=h;r+=d};
+ {const g=new THREE.CircleGeometry(OR,48,-TH,Math.PI);g.rotateX(-Math.PI/2);g.translate(0,Y+.03,0);put(g,"sectile",F)}
+ const rows=[];let r=OR,y=Y;const nR=Math.floor((RB-3.3-OR-7.4)/.75),nI=Math.round(nR*.43),nM=Math.round(nR*.36),nS=nR-nI-nM;const step=(d,h,mat,kind)=>{rows.push({r,y,d,h,mat,kind});y+=h;r+=d};
  for(let i=0;i<3;i++)step(1.1,.3,"seatM","pro");step(.9,1.1,"marble","bal");
- for(let i=0;i<12;i++)step(.75,.42,"seat","ima");step(1.6,1.2,"marble","bal");
- for(let i=0;i<10;i++)step(.75,.45,"seat","med");step(1.6,1.2,"marble","bal");
- for(let i=0;i<6;i++)step(.75,.48,"seat","sum");
+ for(let i=0;i<nI;i++)step(.75,.42,"seat","ima");step(1.6,1.2,"marble","bal");
+ for(let i=0;i<nM;i++)step(.75,.45,"seat","med");step(1.6,1.2,"marble","bal");
+ for(let i=0;i<nS;i++)step(.75,.48,"seat","sum");
  const top=y,rT=r;
  for(const s of rows){const c0=TH-TM,c1=TH+TM;
   band(F,s.kind==="bal"?"marble":"tufa",s.r,s.y,s.h,c0,c1,true,72);
@@ -1594,20 +1594,20 @@ B.marcelli=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,R=58,RB=50.2,T
  for(const s of rows){if(s.kind==="bal"||s.kind==="pro")continue;const nS=s.kind==="ima"?6:12;
   for(let k=0;k<=nS;k++){const th=-TM+k*2*TM/nS;const m=at(th,s.r+s.d*.75);put(UNITB,"marbleS",mul(m,new THREE.Matrix4().compose(new THREE.Vector3(0,s.y+s.h+s.h/4,0),new THREE.Quaternion(),new THREE.Vector3(.95,s.h/2,s.d*.5))))}}
  /* stepped end walls closing the cavea at the side entrances */
- {const sh=new THREE.Shape();sh.moveTo(18.5,Y);for(const s of rows){sh.lineTo(s.r,s.y+s.h);sh.lineTo(s.r+s.d,s.y+s.h)}sh.lineTo(RB,top);sh.lineTo(RB,Y);sh.lineTo(18.5,Y);
+ {const sh=new THREE.Shape();sh.moveTo(OR,Y);for(const s of rows){sh.lineTo(s.r,s.y+s.h);sh.lineTo(s.r+s.d,s.y+s.h)}sh.lineTo(RB,top);sh.lineTo(RB,Y);sh.lineTo(OR,Y);
   const g=new THREE.ExtrudeGeometry(sh,{depth:.6,bevelEnabled:false});for(const s of[-1,1]){const th=s*TM;put(g,"travertine",mul(F,RY(-th),M(0,0,s>0?0:-.6)))}}
  /* summa cavea portico: columns along the top, a lean-to roof against the back wall */
- {const nC=Math.round(2*TM*47.6/3.4);for(let i=0;i<=nC;i++){const th=-TM+i*2*TM/nC;column(F,47.6*Math.cos(th),top,47.6*Math.sin(th),8,"cor")}
-  band(F,"marbleS",47.6,top+8,1.1,TH-TM,TH+TM,false,72);band(F,"marbleS",47.6,top+8,1.1,TH-TM,TH+TM,true,72);
-  const g=new THREE.CylinderGeometry(RB,47.2,1.8,72,1,true,TH-TM,2*TM);g.translate(0,top+9.1+.9,0);flipIn(g,TH);put(g,"tile",F);
-  ring("plaster",47.2,RB,top+9.05,-TM,TM,true)}
+ {const RP=RB-2.6,nC=Math.round(2*TM*RP/3.4);for(let i=0;i<=nC;i++){const th=-TM+i*2*TM/nC;column(F,RP*Math.cos(th),top,RP*Math.sin(th),8,"cor")}
+  band(F,"marbleS",RP,top+8,1.1,TH-TM,TH+TM,false,72);band(F,"marbleS",RP,top+8,1.1,TH-TM,TH+TM,true,72);
+  const g=new THREE.CylinderGeometry(RB,RP-.4,1.8,72,1,true,TH-TM,2*TM);g.translate(0,top+9.1+.9,0);flipIn(g,TH);put(g,"tile",F);
+  ring("plaster",RP-.4,RB,top+9.05,-TM,TM,true)}
  /* ---- back wall of the cavea, ambulatory floors and roof ---- */
  band(F,"tufa",RB,Y,32.6,0,Math.PI,false,96);band(F,"plaster",RB,top,32.6-(top-Y),TH-TM,TH+TM,true,96);
  ring("travertine",RB,R,Y+.03,-TH,TH);
  for(const yy of[Y+11.5,Y+22]){ring("travertine",RB,R-.4,yy,-TH,TH);ring("tufa",RB,R-.4,yy-.02,-TH,TH,true)}
  ring("travertine",RB-.6,R+.9,Y+32.6,-TH,TH);
  /* ---- the facade: 41 bays, Tuscan below, Ionic above, attic ---- */
- const NB=41,D=Math.PI/NB,bay=2*R*Math.tan(D/2),d=1.6;
+ const NB=b.NB||41,D=Math.PI/NB,bay=2*R*Math.tan(D/2),d=1.6;
  const storeys=[{y:Y,fh:11.5,ow:3.1,sp:6.4,cr:.5,ion:false},{y:Y+11.5,fh:10.5,ow:3.1,sp:5.6,cr:.44,ion:true}];
  for(const S of storeys){const AV=archivoltGeo(S.ow,S.sp);const ent=S.fh*.14,hc=S.fh-ent;
   for(let i=0;i<NB;i++){const th=-TH+(i+.5)*D;const m=at(th,R-d/2);put(AV,"travertine",mul(m,M(0,S.y,d/2)));
@@ -1630,21 +1630,21 @@ B.marcelli=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,R=58,RB=50.2,T
  /* shops in the ground floor bays behind the arches: one dark doorway each in the inner wall */
  for(let i=0;i<NB;i+=1){const th=-TH+(i+.5)*D;const m=at(th,RB);box(m,"dark",0,Y,.06,2,3.2,.1)}
  /* ---- stage (pulpitum), scaenae frons, stage roof, stage building, flanking halls ---- */
- const SY=Y+1.5,ZS=38;
+ const SY=Y+1.5,ZS=Math.round(R*.655);
  box(F,"travertine",-6.25,Y,0,11.5,1.5,2*ZS);plane(F,"wood",-6.25,SY+.01,0,11.3,2*ZS-.2,0);
  for(let k=-8;k<=8;k++)box(F,k%2?"marbleS":"marble",-.48,Y+.2,k*4.4,.1,1.1,k%2?1.6:2.4);
  const doors=[[0,3.6],[-13,3.4],[13,3.4]];const segs=[];let z0=-ZS;for(const [zc,w] of doors.slice().sort((p,q)=>p[0]-q[0])){segs.push([z0,zc-w/2]);z0=zc+w/2}segs.push([z0,ZS]);
  for(const [za,zb] of segs)box(F,"marble",-13,Y,(za+zb)/2,2,24,zb-za);
  for(const [zc,w] of doors){box(F,"marble",-13,SY+7.2,zc,2,24-8.7,w);box(F,"dark",-14.1,SY,zc,.1,7.2,w);box(F,"marbleS",-11.9,SY+7.2,zc,.3,.6,w+1)}
  box(F,"marble",-13,Y,0,2,1.5,2*ZS);
- const zc=[];for(let k=0;k<9;k++){zc.push(2.125+k*4.25,-2.125-k*4.25)}
+ const zc=[];for(let k=0;k<Math.ceil(ZS/4.25);k++){zc.push(2.125+k*4.25,-2.125-k*4.25)}
  for(const z of zc){if(Math.abs(z)>ZS-1.5)continue;box(F,"marble",-10.6,SY,z,1.3,1.4,1.3);column(F,-10.6,SY+1.4,z,8.4,"cor");box(F,"marble",-10.6,SY+10.9,z,1.1,.8,1.1);column(F,-10.6,SY+11.7,z,6.6,"cor")}
  box(F,"marbleS",-11.3,SY+9.8,0,2.2,1.1,2*ZS-2);box(F,"marbleS",-11.3,SY+18.3,0,2.2,1,2*ZS-2);box(F,"marbleS",-12.4,Y+24,0,3,.7,2*ZS+1);
  {const Fr=mul(F,RY(Math.PI/2));slope(Fr,2*ZS+1,-1,Y+22.4,-12.5,Y+25)}
  box(F,"travertine",-19,Y,0,10,24,2*ZS);box(F,"travertine",-19,Y+24,0,10.6,.6,2*ZS+.6);
- for(const s of[-1,1]){hall(F,-12,s*48,24,20,Y,22,{mat:"travertine",doors:[{s:s>0?"z-":"z+",o:-6,w:4,h:6},{s:"x-",o:0,w:4,h:6}]});
-  box(F,"travertine",-12,Y+22,s*48,24.6,.6,20.6)}
- b._busy=true};
+ for(const s of[-1,1]){hall(F,-12,s*(ZS+R)/2,24,R-ZS,Y,22,{mat:"travertine",doors:[{s:s>0?"z-":"z+",o:-6,w:4,h:6},{s:"x-",o:0,w:4,h:6}]});
+  box(F,"travertine",-12,Y+22,s*(ZS+R)/2,24.6,.6,R-ZS+.6)}
+ b._busy=true;return {top,F,RB,rows}};
 NOTREE.marcelli=1;
 const VOLUTE=(()=>{const g=new THREE.CylinderGeometry(1,1,1,14);g.rotateX(Math.PI/2);return g})();
 if(!K.Z.buildings.some(b=>b.id==="theatrum_marcelli"))K.Z.buildings.push({id:"theatrum_marcelli",type:"marcelli",ko:"마르켈루스 극장",la:"Theatrum Marcelli",cx:-356,cz:11,ang:-67.5,L:120,W:120,floor:12,
@@ -1684,13 +1684,14 @@ B.portunus=function(b){const Ft=frame(b.cx,b.cz,b.ang,0),Y=b.floor;
  for(let i=0;i<4;i++)column(Ft,t.cx1,t.T,-t.cw+.9+i*(2*t.cw-1.8)/3,o.cH,"ion");
  b._busy=true};
 NOTREE.portunus=1;
-B.tholos=function(b){const Y=b.floor,F=frame(b.cx,b.cz,b.ang,0),R=b.D/2,ch=10.66;
+B.tholos=function(b){const Y=b.floor,F=frame(b.cx,b.cz,b.ang,0),R=b.D/2,ch=b.ch||10.66,NC=b.n||20;
  levelRect(b.cx,b.cz,0,b.D+8,b.D+8,Y-.05,8,false);
  const cyl=(r0,r1,h,mat,y,seg,open)=>{const g=new THREE.CylinderGeometry(r1,r0,h,seg||64,1,!!open);g.translate(0,y+h/2,0);put(g,mat,F)};
  /* stepped base: three steps all round on a tuff foundation */
- cyl(R+1.2,R+1.2,.4,"tufa",Y);for(let k=0;k<3;k++)cyl(R+.9-k*.32,R+.9-k*.32,.34,"marble",Y+.4+k*.34);
- const T=Y+.4+3*.34;
- const RC=R-.75;for(let i=0;i<20;i++){const a=i/20*TAU;column(F,Math.cos(a)*RC,T,Math.sin(a)*RC,ch,"cor")}
+ let T;if(b.pod){cyl(R+.3,R+.3,b.pod,b.podMat||"tufa",Y);cyl(R+.5,R+.5,.4,"marbleS",Y);cyl(R+.45,R+.45,.35,"marbleS",Y+b.pod-.35);T=Y+b.pod;
+  const n=Math.round(b.pod/.3);for(let k=0;k<n;k++){const run=(n-k)*.32;box(F,"marble",R+run/2-.4,Y,0,run,b.pod*(k+1)/n,5)}}
+ else{cyl(R+1.2,R+1.2,.4,"tufa",Y);for(let k=0;k<3;k++)cyl(R+.9-k*.32,R+.9-k*.32,.34,"marble",Y+.4+k*.34);T=Y+.4+3*.34}
+ const RC=R-.75;for(let i=0;i<NC;i++){const a=i/NC*TAU;column(F,Math.cos(a)*RC,T,Math.sin(a)*RC,ch,"cor")}
  /* cella with a door on the east (local +x) */
  const rc=R-2.6,ny=24;
  {const gap=.16;const g=new THREE.CylinderGeometry(rc,rc,ch,72,1,true,Math.PI/2+gap,TAU-2*gap);g.translate(0,T+ch/2,0);put(g,"marble",F);
@@ -1819,6 +1820,64 @@ B.stadium=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,AW=27,XS=-129,X
 NOTREE.stadium=1;
 if(!K.Z.buildings.some(b=>b.id==="stadium_domitiani"))K.Z.buildings.push({id:"stadium_domitiani",type:"stadium",ko:"도미티아누스 경기장 (지금의 나보나 광장)",la:"Stadium Domitiani",cx:-871.3,cz:-792.1,ang:-93.5,L:284,W:106,floor:15.2,
  cert:{pos:"rec",size:"rec",look:"rec"},note:"서기 86년 무렵 도미티아누스가 그리스식 운동경기를 위해 지음. 경기장 바닥 모양은 지금의 나보나 광장 그대로(북쪽 둥근 끝, 남쪽 곧은 끝), 바깥 폭 약 106 m, 약 3만 석, 트래버틴 2층 아치 정면(아래 이오니아식, 위 코린트식 반기둥)은 기록. 층 높이, 좌석 줄과 통로, 맨 위 회랑, 남쪽 끝 벽은 추정"});
+
+/* =====================================================================================================
+   Theatre and Porticus of Pompey (dedicated 55 BC, the first stone theatre in Rome; restored by Augustus,
+   Domitian after the fire of 80, and others). Records (Forma Urbis, excavations, Gleason): the cavea opened
+   east, its curve survives in the street plan (Via di Grotta Pinta: the centre is fitted to it); the Temple
+   of Venus Victrix stood at the top of the seats on the axis; behind the stage the great porticus about 180
+   by 135 m with a garden of plane trees in rows; at its east end the Curia of Pompey where Caesar was killed,
+   later walled up by Augustus (remains behind the Area Sacra). Cavea radius about 75 m. Estimated: the
+   elevation of the facade, the seats and the stage, the temple size, the portico order and height, the
+   garden layout in detail, the size of the curia.
+   ===================================================================================================== */
+B.pompeii=function(b){const th=B.marcelli(b);const F=th.F,Y=b.floor,top=th.top,RB=th.RB;
+ /* Venus Victrix at the summit: its steps are the seats */
+ {const Ft=mul(F,M(RB-5,0,0)),L=24,W=19;box(Ft,"tufa",0,Y,0,L,top-Y,W);
+  /* a broad stair down the seats from the temple to the middle gangway */
+  const hAt=r=>{let h=Y;for(const q of th.rows)if(q.r<=r)h=q.y+q.h;return h};let x=RB-5-L/2,yy=top;while(yy>hAt(x)+.1&&x>20){box(F,"marble",x-.16,hAt(x-.32)-.05,0,.34,yy-hAt(x-.32)+.05,13);x-=.32;yy-=.24}
+  temple(Ft,top,{L,W,pod:3,cH:12,nF:6,plan:"peri",stairs:3,gods:[[STATUE,"marbleS",3.2]],id:"venus_victrix",insc:"VENERI·VICTRICI"})}
+ /* the porticus behind the stage */
+ const xa=-205,xb=-25,ZP=67.5,dep=9,h=8.5;
+ const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);levelRect(b.cx-115*ca,b.cz-115*sa,b.ang,200,2*ZP+10,Y-.05,12,false);
+ for(const s of[-1,1]){portico(F,xa,xb,s,ZP-dep,dep,Y,"granG",h,{double:true,floor:"paveT"});box(F,"brick",(xa+xb)/2,Y,s*(ZP+.3),xb-xa,h+2.2,.6)}
+ {const Fe=mul(F,M(xa+dep,0,0),RY(Math.PI/2));portico(Fe,-(ZP-dep),ZP-dep,-1,0,dep,Y,"granG",h,{double:true,floor:"paveT"})}
+ plane(F,"path",(xa+dep+xb)/2,Y+.03,0,xb-xa-dep,2*(ZP-dep)-1,0);
+ /* garden: two groves of plane trees in rows either side of a central walk, low hedges round the beds */
+ const tr=[],cr=[];const R_=rnd(55);
+ for(const zr of[-30,-21,21,30])for(let x=xa+dep+10;x<xb-8;x+=9){tr.push([x,zr]);}
+ for(const zr of[-25.5,25.5]){plane(F,"lawn",(xa+dep+xb)/2+1,Y+.05,zr,xb-xa-dep-14,15,0);for(const e of[-1,1])box(F,"hedge",(xa+dep+xb)/2+1,Y,zr+e*7.6,xb-xa-dep-14,.9,.6)}
+ {const trunk=new THREE.CylinderGeometry(.28,.42,6,8);trunk.translate(0,3,0);const crown=new THREE.IcosahedronGeometry(3.6,1);crown.scale(1,.8,1);
+  for(const [x,z] of tr){const s=.85+R_()*.3;put(trunk,"wood",mul(F,M(x,Y,z),SC(s,s,s)));put(crown,"hedge",mul(F,M(x,Y+6.6*s,z),SC(s,s*(.9+R_()*.2),s)))}}
+ /* the Curia of Pompey at the east end, walled up (Suetonius) */
+ hall(F,xa-9,0,18,26,Y,14,{mat:"tufa",doors:[{s:"x+",o:0,w:2.2,h:3.2}],win:false});box(F,"tile",xa-9,Y+14,0,18.6,.5,26.6);
+ b._busy=true};
+NOTREE.pompeii=1;
+if(!K.Z.buildings.some(b=>b.id==="theatrum_pompeii"))K.Z.buildings.push({id:"theatrum_pompeii",type:"pompeii",ko:"폼페이우스 극장과 회랑",la:"Theatrum et Porticus Pompei",cx:-803,cz:-385,ang:180,R:75,OR:23,NB:47,L:300,W:150,floor:12.4,
+ cert:{pos:"rec",size:"rec",look:"est"},note:"서기전 55년 봉헌, 로마 첫 석조 극장. 동쪽으로 열린 관람석(곡선이 지금의 그로타 핀타 길에 남음), 관람석 꼭대기 축 위 베누스 빅트릭스 신전, 무대 뒤 약 180×135 m 회랑과 줄지어 심은 플라타너스 정원, 동쪽 끝 폼페이우스 쿠리아(카이사르 암살 장소, 아우구스투스가 막아 버림)는 기록(포르마 우르비스, 발굴). 반지름 약 75 m. 정면 입면, 좌석, 무대, 신전 크기, 회랑 기둥, 쿠리아 크기는 추정. 바닥은 고대 지면(지금보다 약 5 m 낮음)"});
+
+/* =====================================================================================================
+   Area Sacra di Largo Argentina: four Republican temples in a row, all facing east, on the travertine paving
+   laid after the fire of AD 80. Outlines from the excavation (OSM). Records: A peripteral hexastyle; B round
+   (Aedes Fortunae Huiusce Diei, 101 BC) with a front stair and a colossal statue of Fortuna; C the oldest,
+   peripteral without columns at the back, on a high tuff podium; D the largest, prostyle. Column heights estimated.
+   ===================================================================================================== */
+B.aedes=function(b){const Ft=frame(b.cx,b.cz,b.ang,0),Y=b.floor;levelRect(b.cx,b.cz,b.ang,b.L+4,b.W+4,Y-.05,4,true);
+ temple(Ft,Y,Object.assign({L:b.L,W:b.W},b.t));b._busy=true};
+NOTREE.aedes=1;
+B.areasacra=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;levelRect(b.cx,b.cz,b.ang,b.L,b.W,Y-.05,10,false);plane(F,"paveT",0,Y+.02,0,b.L-2,b.W-2,3);b._busy=true};
+for(const e of[
+ {id:"area_sacra",type:"areasacra",ko:"아르젠티나 성역 (신전 넷)",la:"Area Sacra di Largo Argentina",cx:-562,cz:-388,ang:0,L:52,W:118,floor:12.4,
+  cert:{pos:"rec",size:"rec",look:"rec"},note:"공화정 시대 신전 넷이 동쪽을 보고 나란히 선 성역. 서기 80년 화재 뒤 깐 트래버틴 바닥. 발굴 유구(OSM) 그대로. 서쪽 뒤에 폼페이우스 쿠리아"},
+ {id:"aedes_A",type:"aedes",ko:"아르젠티나 신전 A (유투르나 추정)",la:"Aedes A",cx:-561,cz:-427.5,ang:180,L:26,W:17,floor:12.4,t:{pod:2.6,cH:10,nF:6,plan:"peri",podMat:"tufa"},
+  cert:{pos:"rec",size:"rec",look:"rec"},note:"서기전 3세기 중반, 6주 주주식. 크기와 방향은 발굴 유구. 기둥 높이 추정. 중세 산 니콜라 성당이 안에 들어섬"},
+ {id:"aedes_B",type:"tholos",ko:"아르젠티나 신전 B (오늘의 행운 여신 원형 신전)",la:"Aedes Fortunae Huiusce Diei",cx:-562,cz:-396.5,ang:0,D:16,n:18,ch:9.5,pod:2.4,podMat:"tufa",L:20,W:20,floor:12.4,
+  cert:{pos:"rec",size:"rec",look:"rec"},note:"서기전 101년 카툴루스가 봉헌한 원형 신전, 동쪽 앞 계단, 기둥 18개(여섯 개 남음), 높이 8 m 넘는 포르투나 거상(머리 남음)은 기록. 기둥 높이 추정"},
+ {id:"aedes_C",type:"aedes",ko:"아르젠티나 신전 C (페로니아 추정)",la:"Aedes C",cx:-565,cz:-372,ang:180,L:22,W:16,floor:12.4,t:{pod:4.2,cH:9,nF:6,plan:"sine",podMat:"tufa"},
+  cert:{pos:"rec",size:"rec",look:"rec"},note:"넷 가운데 가장 오래됨(서기전 4세기 말에서 3세기 초), 높은 응회암 기단, 뒤쪽에 기둥 없는 주주식. 도미티아누스 때 다시 지음. 기둥 높이 추정"},
+ {id:"aedes_D",type:"aedes",ko:"아르젠티나 신전 D (라레스 페르마리니 추정)",la:"Aedes D",cx:-566,cz:-348,ang:180,L:39,W:20,floor:12.4,t:{pod:3,cH:12,nF:6,plan:"pro",rows:2,podMat:"tufa",cella:"stucco"},
+  cert:{pos:"rec",size:"rec",look:"rec"},note:"넷 가운데 가장 큼, 전주식. 절반은 지금 길 아래에 묻혀 있음. 기둥 높이 추정"}
+])if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(e);
 
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
