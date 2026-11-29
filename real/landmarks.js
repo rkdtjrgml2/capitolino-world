@@ -82,7 +82,7 @@ function stonePine(R){/* Pinus pinea: straight bare trunk 12 to 16 m, forks into
   const g=tube(pts,[.26,.17,.07],6);wood.push(g)}
  for(let k=0;k<78;k++){const a=R()*TAU,r=Math.sqrt(R())*CR;const dome=1-(r/CR)**2;clump(leaves,0,ctr[0]+Math.cos(a)*r,crownY+dome*1.6+(R()-.5)*.5,ctr[2]+Math.sin(a)*r,2.8+R()*1.0,true,R,ctr,2)}
  core.push(blob(CR*.8,1.0,CR*.8,crownY+.8,R,2,.14));
- const far=[paint(tube([tr[0],tr[4],tr[8]],[.42,.32,.2],5),0x6b4a36),paint(blob(CR,1.4,CR,crownY+.8,R,1,.15),0x527040)];
+ const far=[paint(tube([tr[0],tr[4],tr[8]],[.42,.32,.2],5),0x6b4a36),paint(blob(CR,1.4,CR,crownY+.8,R,1,.15),0x46603a)];
  return {wood,leaves,core,far,H}}
 function cypress(R){/* Cupressus sempervirens: a dark narrow flame 14 to 18 m tall, 2 m wide */
  const wood=[],leaves=[],core=[];const H=16,W=1.15;wood.push(tube([[0,0,0],[0,2,0],[0,H*.5,0]],[.25,.2,.1],7));
@@ -114,7 +114,7 @@ function trees(){const Z=K.Z,heightAt=K.heightAt,rectIn=K.rectIn;const R3=rnd(5)
  const busy=Z.buildings.map(b=>({cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180,L:(b.precinct?b.precinct.L:(b.L||b.D||b.cellaD+b.pronD||20))+8,W:(b.precinct?b.precinct.W:(b.W||b.D||b.cellaW||20))+8}));
  busy.push({cx:Z.forum.cx+Math.cos(fa)*90,cz:Z.forum.cz+Math.sin(fa)*90,a:fa,L:420,W:118});
  const pts=[];const near=(x,z,d)=>pts.some(p=>Math.abs(p.x-x)<d&&Math.abs(p.z-z)<d&&Math.hypot(p.x-x,p.z-z)<d);
- const free=(x,z,gap)=>{const h=heightAt(x,z);if(h<9)return false;if(busy.some(r=>rectIn(r,x,z))||K.SOLID.some(o=>rectIn(o,x,z)))return false;if(K.sacraDist(x,z)<9)return false;return !near(x,z,gap)};
+ const free=(x,z,gap)=>{const h=heightAt(x,z);if(h<9)return false;if(busy.some(r=>rectIn(r,x,z))||K.SOLID.some(o=>rectIn(o,x,z)))return false;if(K.sacraDist(x,z)<9)return false;if(K.CUST.some(c=>Math.hypot(x-c.cx,z-c.cz)<c.R+6))return false;return !near(x,z,gap)};
  const slope=(x,z)=>Math.abs(heightAt(x+5,z)-heightAt(x-5,z))+Math.abs(heightAt(x,z+5)-heightAt(x,z-5));
  /* groves: a centre and a mix chosen by setting; trees keep a natural spacing of 5 to 9 m */
  for(let gi=0;gi<140;gi++){const x0=-320+R3()*820,z0=-330+R3()*720;const garden=Math.hypot(x0-230,z0-250)<190;const sl=slope(x0,z0);
@@ -190,7 +190,7 @@ const SURF={
   for(let i=0;i<10;i++)vein(xc,S,R,"#b3ada3",.5+R()*.9,.1+R()*.1);speck(xc,S,R,3000,.04,"255,255,255","100,90,80",1.5);speck(xh,S,R,3000,.12,"190,190,190","70,70,70",1.5)},.25,22),
  /* travertine: creamy, long horizontal pores, big blocks, 6 m texture */
  travertine:surface(512,[1/6,1/6],(xc,xh,S,R)=>{ashlar(xc,xh,S,R,4,3,R=>{const v=212+R()*16;return `rgb(${v|0},${v-12-R()*6|0},${v-36-R()*10|0})`},"rgba(110,92,64,.8)",2.5,"#909090");
-  for(let i=0;i<2600;i++){const x=R()*S,y=R()*S,w=2+R()*14,h=1+R()*2.2;xc.fillStyle=`rgba(${120+R()*30|0},${100+R()*25|0},${70+R()*20|0},${.35+R()*.4})`;xc.fillRect(x,y,w,h);xh.fillStyle="#3c3c3c";xh.fillRect(x,y,w,h)}
+  for(let i=0;i<1600;i++){const x=R()*S,y=R()*S,w=2+R()*10,h=1+R()*2.2;xc.fillStyle=`rgba(${135+R()*30|0},${115+R()*25|0},${85+R()*20|0},${.2+R()*.3})`;xc.fillRect(x,y,w,h);xh.fillStyle="#5a5a5a";xh.fillRect(x,y,w,h)}
   for(let r=0;r<40;r++){xc.fillStyle=`rgba(${R()<.5?"170,150,115":"240,228,200"},.12)`;xc.fillRect(0,R()*S,S,1+R()*3)}},1.0,23),
  /* opus latericium: thin long bricks, wide pale mortar; 1 m texture, 16 courses */
  brick:surface(512,[1/2,1/2],(xc,xh,S,R)=>{xc.fillStyle="#cbbca2";xc.fillRect(0,0,S,S);xh.fillStyle="#505050";xh.fillRect(0,0,S,S);const rows=28,rh=S/rows;
@@ -434,6 +434,58 @@ B.round=function(b){const y0=heightAt(b.cx,b.cz),r=b.D/2,pod=b.pod,ch=b.cols.h;c
  for(let i=0;i<48;i++){const a=i/48*TAU;const g=new THREE.CylinderGeometry(.07,.07,Math.hypot(rr,rh),4);const tilt=Math.atan2(rr,rh);
   put(g,"bronze",mul(F,M(Math.cos(a)*rr/2,ry+rh/2,Math.sin(a)*rr/2),new THREE.Matrix4().makeRotationY(-a),new THREE.Matrix4().makeRotationZ(tilt)))}
  {const g=new THREE.TorusGeometry(rr*.16,.12,6,24);g.rotateX(Math.PI/2);put(g,"bronze",mul(F,M(0,ry+rh*.84,0)))}};
+
+/* ---------- Colosseum facade: 80 bays; Tuscan, Ionic and Corinthian half columns; statues in the upper arches;
+   numbered entrances; the attic with Corinthian pilasters, windows in alternate bays and three consoles a bay for the velarium masts.
+   Heights after the survey of the standing north wall: 10.5 / 11.85 / 11.6 m storeys, attic 14 m, top at 48.5 m ---------- */
+const NUMTEX=(()=>{const c=cnv(1024,1024,(x,W_,H_)=>{x.fillStyle="#d6c8a6";x.fillRect(0,0,W_,H_);const R=rnd(5);speck(x,W_,R,6000,.08,"255,250,230","90,70,40",2);
+ const rom=n=>{const t=[[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let o="";for(const [v,s_] of t)while(n>=v){o+=s_;n-=v}return o};
+ x.textAlign="center";x.textBaseline="middle";for(let i=0;i<80;i++){const cx=(i%10)*102.4+51.2,cy=Math.floor(i/10)*128+64;let fs=60;x.font=`600 ${fs}px "Cinzel",Georgia,serif`;const t=rom(i+1);
+  while(x.measureText(t).width>92&&fs>20){fs-=2;x.font=`600 ${fs}px "Cinzel",Georgia,serif`}x.fillStyle="rgba(40,25,10,.25)";x.fillText(t,cx+2,cy+2);x.fillStyle="#7a2a18";x.fillText(t,cx,cy)}});
+ const t=tex(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t})();
+MAT.colNum=new THREE.MeshStandardMaterial({map:NUMTEX,roughness:.85});
+const IONCAP_H=(()=>{const parts=[];const ech=K.lathe([[1.0,0],[1.08,.1],[1.12,.22],[.5,.26]],14);parts.push(ech);for(const sx of[-1,1]){const t=new THREE.TorusGeometry(.26,.09,6,14);t.translate(sx*1.05,.32,.2);parts.push(t)}
+ const ab=new THREE.BoxGeometry(2.4,.16,1.3);ab.translate(0,.48,.4);parts.push(ab);return half(mergeAll(parts))})();
+const CORCAP_H=(()=>{const parts=[K.lathe([[1.0,0],[1.04,.5],[1.15,1.2],[1.3,1.6],[.4,1.62]],14)];for(let i=0;i<5;i++){const a=i/4*Math.PI;const l=K.leaf(.6,.9,.9);l.rotateY(-a+Math.PI/2);l.translate(Math.cos(a)*1.02,.05,Math.sin(a)*1.02);parts.push(l);
+  const l2=K.leaf(.6,1.2,1.1);l2.rotateY(-a-.3+Math.PI/2);l2.translate(Math.cos(a+.3)*1.06,.35,Math.sin(a+.3)*1.06);parts.push(l2)}
+ const ab=new THREE.BoxGeometry(2.9,.2,1.5);ab.translate(0,1.7,.45);parts.push(ab);return half(mergeAll(parts.map(g=>{g=g.index?g.toNonIndexed():g;if(!g.attributes.uv)g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));return g})))})();
+K.HOOK.amphiFacade=function(F,E,b,ringPt,BAYS){
+ const ST=[[0,10.5,"tus"],[10.5,22.35,"ion"],[22.35,33.95,"cor"]];const d=2.4,colR=.62;
+ for(let i=0;i<BAYS;i++){const ta=i/BAYS*TAU,tb=(i+1)/BAYS*TAU,tm=(ta+tb)/2;const pa=ringPt(E,1,ta),pb=ringPt(E,1,tb),pm=ringPt(E,1,tm);
+  const tang=Math.atan2(pb[1]-pa[1],pb[0]-pa[0]);const bay=Math.hypot(pb[0]-pa[0],pb[1]-pa[1])+.04;
+  /* bay frame: x along the facade, +z outward, the facade plane at z = d/2 */
+  const Fb=mul(F,new THREE.Matrix4().compose(new THREE.Vector3(pm[0],0,pm[1]),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-tang),new THREE.Vector3(1,1,1)),new THREE.Matrix4().makeRotationY(Math.PI),M(0,0,-d/2));
+  const ow=bay-2.55;
+  for(const [ya,yb,ord] of ST){const fh=yb-ya,ent=ord==="tus"?1.5:1.35,spring=fh-ent-ow/2-.55;
+   put(bayGeo(bay,fh,ow,spring,d),"travertine",mul(Fb,M(0,ya,0)));put(archivoltGeo(ow,spring),"travertine",mul(Fb,M(0,ya,d/2)));
+   for(const sx of[-1,1])put(UNITB,"travertine",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(sx*(ow/2+.3),ya+spring-.15,d/2+.06),new THREE.Quaternion(),new THREE.Vector3(.8,.3,.15))));
+   /* half column on the left pier of this bay (the next bay draws the right one) */
+   const T=mul(Fb,M(-bay/2,ya,d/2));const hc=fh-ent;const cap=ord==="tus"?TUSCAP_H:ord==="ion"?IONCAP_H:CORCAP_H;const capH=(ord==="tus"?.62:ord==="ion"?.56:1.8)*colR;
+   if(ord!=="tus"){put(UNITB,"travertine",mul(T,new THREE.Matrix4().compose(new THREE.Vector3(0,.6,.3),new THREE.Quaternion(),new THREE.Vector3(colR*2.6,1.2,.9))))}
+   const by=ord==="tus"?0:1.2;put(TUSBASE_H,"travertine",mul(T,M(0,by,0),new THREE.Matrix4().makeScale(colR,colR,colR)));
+   put(HALFCOL,"travertine",mul(T,M(0,by+colR*.62,0),new THREE.Matrix4().makeScale(colR,hc-by-colR*.62-capH,colR)));
+   put(cap,"travertine",mul(T,M(0,hc-capH,0),new THREE.Matrix4().makeScale(colR,colR,colR)));
+   /* entablature across the bay: architrave, plain frieze, cornice */
+   const Te=mul(Fb,M(0,ya+hc,d/2));put(UNITB,"travertine",mul(Te,new THREE.Matrix4().compose(new THREE.Vector3(0,ent*.2,colR*.55),new THREE.Quaternion(),new THREE.Vector3(bay,ent*.4,colR*1.1))));
+   put(UNITB,"travertine",mul(Te,new THREE.Matrix4().compose(new THREE.Vector3(0,ent*.58,colR*.4),new THREE.Quaternion(),new THREE.Vector3(bay,ent*.36,colR*.8))));
+   put(UNITB,"travertine",mul(Te,new THREE.Matrix4().compose(new THREE.Vector3(0,ent*.88,colR*.85),new THREE.Quaternion(),new THREE.Vector3(bay,ent*.24,colR*1.7))));
+   if(ord==="tus"){/* entrance number over the ground floor arch; the four axial gates are unnumbered */
+    const axial=i%20===0||i%20===19;if(!axial){const n=(i%80);const g=new THREE.PlaneGeometry(1.0,.55);const uv=g.attributes.uv;const u0=(n%10)/10,v0=1-(Math.floor(n/10)+1)/8;
+     for(let k=0;k<uv.count;k++)uv.setXY(k,u0+uv.getX(k)*.1,v0+uv.getY(k)/8);put(g,"colNum",mul(Te,M(0,ent*.58,colR*.81)),true)}}
+   else{/* parapet and a statue in every upper arch (the coins of Titus show them) */
+    put(UNITB,"travertine",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(0,ya+.55,0),new THREE.Quaternion(),new THREE.Vector3(ow,1.1,.5))));
+    put(FIG.stand,"marbleS",mul(Fb,M(0,ya+1.1,-.2),new THREE.Matrix4().makeScale(1.35,1.35,1.2)))}}
+  /* attic: wall, Corinthian pilaster, window in alternate bays, three consoles, cornice, a mast in each console set */
+  const aY=33.95,aH=14.55;put(UNITB,"travertine",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(0,aY+aH/2,0),new THREE.Quaternion(),new THREE.Vector3(bay,aH,d))));
+  put(UNITB,"travertine",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(-bay/2,aY+1+5.8,d/2+.18),new THREE.Quaternion(),new THREE.Vector3(1.1,11.6,.36))));
+  put(UNITB,"travertine",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(-bay/2,aY+12.8,d/2+.3),new THREE.Quaternion(),new THREE.Vector3(1.5,.9,.6))));
+  put(UNITB,"travertine",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(0,aY+.5,d/2+.25),new THREE.Quaternion(),new THREE.Vector3(bay,1,.5))));
+  if(i%2===0){put(UNITB,"dark",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(0,aY+5.6,d/2+.01),new THREE.Quaternion(),new THREE.Vector3(1.5,2.3,.05))));
+   put(UNITB,"travertine",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(0,aY+4.35,d/2+.1),new THREE.Quaternion(),new THREE.Vector3(2.1,.2,.25))))}
+  for(const sx of[-.3,0,.3]){put(UNITB,"travertine",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(sx*bay,aY+10.2,d/2+.35),new THREE.Quaternion(),new THREE.Vector3(.5,.7,.7))));
+   if(sx===0)put(new THREE.CylinderGeometry(.18,.2,13,6),"wood",mul(Fb,M(sx*bay,aY+10.2+6.5-1.2,d/2+.45)))}
+  put(UNITB,"travertine",mul(Fb,new THREE.Matrix4().compose(new THREE.Vector3(0,aY+aH-.45,d/2+.35),new THREE.Quaternion(),new THREE.Vector3(bay,.9,.7+d*0))))}
+ return true};
 
 return {trees,tick}};
 })();

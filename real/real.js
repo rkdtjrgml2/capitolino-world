@@ -444,6 +444,7 @@ B.amphi=function(b){const y0=heightAt(b.cx,b.cz)-.5;const F=frame(b.cx,b.cz,b.an
     const ya=stH(sa),yb=stH(sb),ta=seatH(sa),tb=seatH(sb);pos.push(pa[0],ya,pa[1],pb[0],yb,pb[1],pb[0],tb,pb[1],pa[0],ya,pa[1],pb[0],tb,pb[1],pa[0],ta,pa[1])}flush(F,"plaster",pos)}}
  /* outer facade: 80 bays, three arcades and the attic */
  const ST=[[0,10.5,7.1,"tus"],[10.5,22.35,6.5,"ion"],[22.35,33.95,6.3,"cor"]];
+ if(!(HOOK.amphiFacade&&HOOK.amphiFacade(F,E,b,ringPt,BAYS)))
  for(let i=0;i<BAYS;i++){const ta=i/BAYS*TAU,tb=(i+1)/BAYS*TAU,tm=(ta+tb)/2;const pa=ringPt(E,1,ta),pb=ringPt(E,1,tb),pm=ringPt(E,1,tm);
   const tang=Math.atan2(pb[1]-pa[1],pb[0]-pa[0]);const bay=Math.hypot(pb[0]-pa[0],pb[1]-pa[1]);
   const Fb=new THREE.Matrix4().multiplyMatrices(F,new THREE.Matrix4().compose(V.set(pm[0],0,pm[1]),Q4.setFromAxisAngle(new THREE.Vector3(0,1,0),-tang),S3.set(1,1,1)));
