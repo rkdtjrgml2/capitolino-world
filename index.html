@@ -1623,7 +1623,16 @@ function textSprite(txt,opt){opt=opt||{};const c=document.createElement("canvas"
  if(opt.border){x.strokeStyle=opt.border;x.lineWidth=3;x.stroke()}
  x.fillStyle=opt.fg||"#efe7d6";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,w/2,c.height/2+2);
  const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));
- const sc=(opt.h||.42);sp.scale.set(sc*w/c.height,sc,1);sp.renderOrder=9;return sp}
+ const sc=(opt.h||.42);sp.scale.set(sc*w/c.height,sc,1);sp.renderOrder=9;TAGS.push(sp);return sp}
+/* labels keep a readable size on screen: past about 12 m they grow with distance (never smaller than
+   that apparent size), and fade out between 70 and 90 m so far away ones do not clutter the view */
+const TAGS=[];{const v=new THREE.Vector3(),NEAR=12,FAR0=70,FAR1=90;
+ const fit=()=>{for(let i=TAGS.length-1;i>=0;i--){const sp=TAGS[i];if(!sp.parent){TAGS.splice(i,1);continue}
+   if(!sp.userData.base)sp.userData.base=sp.scale.clone();sp.getWorldPosition(v);const d=v.distanceTo(camera.position);
+   const b=sp.userData.base;
+   sp.scale.set(b.x*Math.max(1,d/NEAR),b.y*Math.max(1,d/NEAR),1);
+   sp.material.opacity=d<FAR0?1:Math.max(0,1-(d-FAR0)/(FAR1-FAR0))}
+  requestAnimationFrame(fit)};requestAnimationFrame(fit)}
 /* citizens: stand-ins for other players until the multiplayer stage */
 const NPCS=[];
 const NPC_DEF=[["marcus",0x3f6fb0,{wood:14,food:4,denarius:40},[]],["julia",0x3f8a2c,{hide:6,food:9,denarius:35},["spear"]],["lucius",0x6b5a4a,{iron:5,stone:8,silver:1,denarius:60},["pick"]],
