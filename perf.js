@@ -79,7 +79,7 @@ if(soft){const FAR=300;const sky=scene.userData.sky;
  R.render=function(sc,cam){
   if(sc===scene&&cam===camera){if(camera.far!==FAR){camera.far=FAR;camera.updateProjectionMatrix()}
    const f=scene.fog;if(f&&(f.far>FAR-20||f.near>FAR*.4)){f.near=FAR*.35;f.far=FAR-20}
-   if(sky&&sky.scale.x!==FAR*.9/1600)sky.scale.setScalar(FAR*.9/1600)}
+   const R0=(sky&&sky.geometry.parameters&&sky.geometry.parameters.radius)||1600;if(sky&&sky.scale.x!==FAR*.9/R0)sky.scale.setScalar(FAR*.9/R0)}
   return prev(sc,cam)}}
 console.log("[perf] tiles",made,"from",count,"meshes",soft?"light mode":"",Math.round(performance.now()-T0)+"ms");
 })();

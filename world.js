@@ -5,7 +5,7 @@
  */
 (function(){
 "use strict";
-const H=window.__gfxHooks;if(!H||!window.THREE)return;
+const H=window.__gfxHooks;if(!H||!window.THREE||window.__romeOn)return;
 const {scene,heightAt}=H;
 const U={time:{value:0}};
 const NOISE=`

@@ -13,7 +13,7 @@ const isTouch=matchMedia("(pointer:coarse)").matches;
 const BASE="assets/";
 /* per kind: file, size rule, clip map, tuning */
 const SPEC={
- human:{file:"human.glb",fit:"h",target:2.12},
+ human:{file:"human.glb",fit:"h",target:window.__romeOn?1.75:2.12},
  wolf:{file:"wolf.glb",fit:"len",target:1.75},
  deer:{file:"deer.glb",fit:"len",target:2.1},
  bear:{file:"bear.glb",fit:"len",target:2.6},
