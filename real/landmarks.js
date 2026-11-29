@@ -1545,12 +1545,17 @@ NOTREE.pacis=1;
  /* only cells within 120 m of the old river need the test */
  for(let j=0;j<T.nz;j++)for(let i=0;i<n;i++)if(O[j*n+i]<65)for(let dj=-12;dj<=12;dj+=3)for(let di=-12;di<=12;di+=3){const ii=i+di,jj=j+dj;if(ii>=0&&jj>=0&&ii<n&&jj<T.nz)near[jj*n+ii]=1}
  for(let j=0;j<T.nz;j++)for(let i=0;i<n;i++){const k=j*n+i;if(!near[k])continue;const x=T.x0+i*T.step,z=T.z0+j*T.step;wet[k]=pin(RV,x,z)&&!pin(IS,x,z)?1:2}
- for(let j=0;j<T.nz;j++)for(let i=0;i<n;i++){const k=j*n+i;if(!wet[k])continue;
-  if(wet[k]===1){if(O[k]>=65)H[k]=40;continue}
-  if(O[k]>=65)continue;
-  let acc=0,wt=0,dmin=9;for(let dj=-6;dj<=6;dj++)for(let di=-6;di<=6;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=n||jj>=T.nz)continue;const kk=jj*n+ii;
-   if(O[kk]>=65){const w=1/(di*di+dj*dj+.5);acc+=O[kk]*w;wt+=w}if(wet[kk]===1)dmin=Math.min(dmin,Math.max(Math.abs(di),Math.abs(dj)))}
-  const base=wt?acc/wt:90;H[k]=Math.round(Math.max(74,Math.min(base,76+dmin*13)))}}
+ /* signed distance to the measured bank (land +, water -) so the water line falls on the bank and not on the 10 m grid */
+ const segs=[];for(const P of[RV,IS])for(let a=0,b=P.length-2;a<P.length;b=a,a+=2)segs.push(P[b],P[b+1],P[a],P[a+1]);
+ const sdist=(x,z,w)=>{let d=1e9;for(let q=0;q<segs.length;q+=4){const ax=segs[q],az=segs[q+1],bx=segs[q+2],bz=segs[q+3];const ex=bx-ax,ez=bz-az;
+   let t=((x-ax)*ex+(z-az)*ez)/(ex*ex+ez*ez||1);t=t<0?0:t>1?1:t;const dx=x-ax-t*ex,dz=z-az-t*ez;const dd=dx*dx+dz*dz;if(dd<d)d=dd}d=Math.sqrt(d);return w?-d:d};
+ for(let j=0;j<T.nz;j++)for(let i=0;i<n;i++){const k=j*n+i;if(!wet[k])continue;const x=T.x0+i*T.step,z=T.z0+j*T.step;
+  if(wet[k]===1){const sd=sdist(x,z,true);H[k]=Math.round(Math.max(40,Math.min(O[k],65+sd*3.5)));continue}
+  const sd=sdist(x,z,false);
+  if(O[k]>=65){if(sd<5)H[k]=Math.round(Math.min(O[k],65+sd*3.5));continue}
+  let acc=0,wt=0;for(let dj=-6;dj<=6;dj++)for(let di=-6;di<=6;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=n||jj>=T.nz)continue;const kk=jj*n+ii;
+   if(O[kk]>=65){const w=1/(di*di+dj*dj+.5);acc+=O[kk]*w;wt+=w}}
+  const base=wt?acc/wt:90;H[k]=Math.round(Math.min(Math.max(base,80),sd<4?65+sd*3.5:79+(sd-4)*1.3))}}
 
 /* =====================================================================================================
    Theatre of Marcellus (Theatrum Marcelli), begun by Caesar, dedicated by Augustus in 13 or 11 BC.
@@ -1656,6 +1661,97 @@ B.sosianus=function(b){const Ft=frame(b.cx,b.cz,b.ang,0),Y=b.floor;levelRect(b.c
 NOTREE.sosianus=1;
 if(!K.Z.buildings.some(b=>b.id==="apollo_sosianus"))K.Z.buildings.push({id:"apollo_sosianus",type:"sosianus",ko:"아폴로 소시아누스 신전",la:"Aedes Apollinis Medici (Sosiani)",cx:-337,cz:-71,ang:-90,L:34,W:21,floor:13.6,
  cert:{pos:"rec",size:"rec",look:"rec"},note:"서기전 34년 이후 소시우스가 다시 지음. 거의 정남향, 정면 6주 코린트식 카라라 대리석 기둥과 앞방 양옆 기둥, 신실 벽의 붙은 반기둥, 4 m 넘는 기단, 극장이 생기며 앞 계단 대신 양옆 계단을 둔 점은 기록. 크기는 남은 유구(OSM). 기둥 높이와 신상은 추정. 지금 다시 세운 기둥 세 개가 서 있음"});
+
+/* =====================================================================================================
+   Forum Boarium by the river: Temple of Portunus and the round Temple of Hercules Victor.
+   Portunus (rebuilt about 120 to 80 BC): Ionic, tetrastyle, pseudoperipteral on a high podium with a front stair;
+   a porch four columns across and two deep, then five engaged half columns on each long side and four on the back;
+   tuff and travertine under stucco. Hercules Victor (about 143 to 132 BC): round peripteral temple 14.8 m across,
+   twenty Corinthian columns 10.66 m tall of Greek marble (ten replaced in Luna marble in the first century AD) on a
+   stepped tuff base, round cella of travertine and marble. Positions, sizes and turn from the standing temples (OSM).
+   Estimated: the Portunus column height, the Hercules roof (lost) and the door to the east.
+   ===================================================================================================== */
+B.portunus=function(b){const Ft=frame(b.cx,b.cz,b.ang,0),Y=b.floor;
+ levelRect(b.cx-6,b.cz+28,b.ang,90,56,Y-.05,12,false);
+ const o={L:b.L,W:b.W,pod:2.6,cH:8.9,nF:4,plan:"pro",rows:2,cella:"stucco",podMat:"travertine"};
+ const t=temple(Ft,Y,o);const hw=b.W/2;
+ /* engaged Ionic half columns: five on each long side, four on the back */
+ for(let i=0;i<5;i++)for(const s of[-1,1])column(Ft,t.cx0+.9+i*(t.cx1-t.cx0-1.8)/4,t.T,s*t.cw,o.cH,"ion");
+ for(let i=0;i<4;i++)column(Ft,t.cx1,t.T,-t.cw+.9+i*(2*t.cw-1.8)/3,o.cH,"ion");
+ b._busy=true};
+NOTREE.portunus=1;
+B.tholos=function(b){const Y=b.floor,F=frame(b.cx,b.cz,b.ang,0),R=b.D/2,ch=10.66;
+ levelRect(b.cx,b.cz,0,b.D+8,b.D+8,Y-.05,8,false);
+ const cyl=(r0,r1,h,mat,y,seg,open)=>{const g=new THREE.CylinderGeometry(r1,r0,h,seg||64,1,!!open);g.translate(0,y+h/2,0);put(g,mat,F)};
+ /* stepped base: three steps all round on a tuff foundation */
+ cyl(R+1.2,R+1.2,.4,"tufa",Y);for(let k=0;k<3;k++)cyl(R+.9-k*.32,R+.9-k*.32,.34,"marble",Y+.4+k*.34);
+ const T=Y+.4+3*.34;
+ const RC=R-.75;for(let i=0;i<20;i++){const a=i/20*TAU;column(F,Math.cos(a)*RC,T,Math.sin(a)*RC,ch,"cor")}
+ /* cella with a door on the east (local +x) */
+ const rc=R-2.6,ny=24;
+ {const gap=.16;const g=new THREE.CylinderGeometry(rc,rc,ch,72,1,true,Math.PI/2+gap,TAU-2*gap);g.translate(0,T+ch/2,0);put(g,"marble",F);
+  const g2=new THREE.CylinderGeometry(rc-.7,rc-.7,ch,72,1,true,Math.PI/2+gap,TAU-2*gap);g2.translate(0,T+ch/2,0);flipIn(g2,Math.PI*1.5);put(g2,"plaster",F)}
+ box(F,"marble",rc-.35,T+6.2,0,.7,ch-6.2,2.6);box(F,"dark",rc-.6,T,0,.1,6.2,2.4);box(F,"marbleS",rc+.05,T+6.2,0,.25,.5,3.2);
+ /* entablature ring and a low conical tiled roof */
+ cyl(RC+.6,RC+.6,.9,"marbleS",T+ch,64,true);cyl(RC+.5,RC+.5,.7,"marble",T+ch+.9,64,true);cyl(RC+.9,RC+.9,.3,"marbleS",T+ch+1.6,64,true);
+ {const g=new THREE.RingGeometry(rc-.7,RC+.9,64);g.rotateX(Math.PI/2);g.translate(0,T+ch-.02,0);put(g,"coffers",F)}
+ cyl(RC+1.1,.4,3.6,"tile",T+ch+1.9,48,false);
+ {const g=new THREE.CircleGeometry(rc-.7,48);g.rotateX(-Math.PI/2);g.translate(0,T+.02,0);put(g,"sectile",F)}
+ box(F,"marble",-rc+1.6,T,0,1.4,1.3,1.4);put(STATUE,"marbleS",mul(F,M(-rc+1.6,T+1.3,0),RY(Math.PI/2),SC(1.6,1.6,1.6)));
+ b._busy=true};
+NOTREE.tholos=1;
+if(!K.Z.buildings.some(b=>b.id==="aedes_portuni"))K.Z.buildings.push({id:"aedes_portuni",type:"portunus",ko:"포르투누스 신전",la:"Aedes Portuni",cx:-223.3,cz:284.5,ang:72.5,L:20.7,W:11.6,floor:8.6,
+ cert:{pos:"rec",size:"rec",look:"rec"},note:"서기전 120년에서 80년 사이 다시 지음. 높은 기단과 앞 계단, 정면 4주 이오니아식, 앞방 기둥 두 줄, 긴 옆면에 반기둥 다섯, 뒤에 넷(유사 주주식), 응회암과 트래버틴에 회반죽 마감은 기록. 지금도 거의 온전히 서 있어 위치, 크기, 방향은 실측. 기둥 높이는 추정"});
+if(!K.Z.buildings.some(b=>b.id==="aedes_herculis_victoris"))K.Z.buildings.push({id:"aedes_herculis_victoris",type:"tholos",ko:"헤라클레스 빅토르 신전 (원형 신전)",la:"Aedes Herculis Victoris",cx:-233.8,cz:340,ang:0,D:14.8,L:18,W:18,floor:8.6,
+ cert:{pos:"rec",size:"rec",look:"rec"},note:"서기전 143년에서 132년 무렵. 지름 14.8 m, 높이 10.66 m의 코린트식 기둥 20개(그리스 대리석, 1세기에 열 개를 루나 대리석으로 교체), 계단식 응회암 기초, 트래버틴과 대리석의 둥근 신실은 기록. 로마에 남은 가장 오래된 대리석 건물. 지붕(사라짐)과 동쪽 문은 추정"});
+
+/* =====================================================================================================
+   Bridges to the Tiber Island. Pons Fabricius (62 BC, still standing): 62 m long, 5.5 m wide, two arches of
+   24.5 m on a central pier pierced by a small flood arch, tuff core faced with brick and travertine, the
+   curator's inscription over the arches. Pons Cestius (about 46 BC; before its 1880s rebuild): 48 m long, 8.2 m
+   wide, a central arch of 23.65 m between two of 5.8 m. Line of each bridge from OSM; the arch rise, the ramps
+   to the banks and the parapets are estimated.
+   ===================================================================================================== */
+B.pons=function(b){const F=frame(b.cx,b.cz,b.ang,0),W=b.W,a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ const Ltot=b.parts.reduce((s,p)=>s+p[1],0),xa=-Ltot/2,xb=Ltot/2;
+ const gy=x=>Math.max(8.4,heightAt(b.cx+x*ca,b.cz+x*sa));const y0=gy(xa+1),y1=gy(xb-1),yC=b.crown;
+ const deck=x=>{const t=(x-xa)/Ltot;return y0+(y1-y0)*t+(yC-(y0+y1)/2)*(1-(2*t-1)**2)};
+ const SPR=7,BOT=3.6;const sh=new THREE.Shape();sh.moveTo(xa,BOT);sh.lineTo(xb,BOT);
+ for(let i=40;i>=0;i--){const x=xa+i*Ltot/40;sh.lineTo(x,deck(x))}sh.lineTo(xa,BOT);
+ const arches=[];let x=xa;for(const p of b.parts){if(p[0]==="s"){const s=p[1],xc=x+s/2;const rise=Math.min(p[2],deck(xc)-1.3-SPR);const Rr=(s*s/4+rise*rise)/(2*rise),yc=SPR+rise-Rr,t0=Math.asin((Rr-rise)/Rr);
+   const h=new THREE.Path();h.moveTo(xc-s/2,BOT+.4);h.lineTo(xc+s/2,BOT+.4);h.lineTo(xc+s/2,SPR);h.absarc(xc,yc,Rr,t0,Math.PI-t0,false);h.lineTo(xc-s/2,BOT+.4);sh.holes.push(h);arches.push({xc,Rr,yc,t0})}
+  if(p[0]==="p"&&p[2]){const h=new THREE.Path();const xc=x+p[1]/2,yy=SPR+p[2];h.moveTo(xc+1.1,yy);h.absarc(xc,yy,1.1,0,TAU,false);sh.holes.push(h)}
+  x+=p[1]}
+ const body=new THREE.ExtrudeGeometry(sh,{depth:W,bevelEnabled:false,curveSegments:24});body.translate(0,0,-W/2);put(body,b.mat||"brick",F);
+ /* travertine arch rings on both faces */
+ for(const A of arches){const r=new THREE.Shape();r.absarc(A.xc,A.yc,A.Rr+1,A.t0,Math.PI-A.t0,false);r.absarc(A.xc,A.yc,A.Rr,Math.PI-A.t0,A.t0,true);
+  const g=new THREE.ExtrudeGeometry(r,{depth:W+.3,bevelEnabled:false,curveSegments:24});g.translate(0,0,-(W+.3)/2);put(g,"travertine",F)}
+ /* parapets following the deck */
+ const pp=new THREE.Shape();pp.moveTo(xa,deck(xa)-.3);for(let i=0;i<=40;i++){const x=xa+i*Ltot/40;pp.lineTo(x,deck(x)+1.1)}for(let i=40;i>=0;i--){const x=xa+i*Ltot/40;pp.lineTo(x,deck(x)-.3)}
+ for(const s of[-1,1]){const g=new THREE.ExtrudeGeometry(pp,{depth:.45,bevelEnabled:false});g.translate(0,0,s>0?W/2-.45:-W/2);put(g,"travertine",F)}
+ {const g=new THREE.PlaneGeometry(Ltot,W-.9,40,1);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,deck(p.getX(i))+.03);put(g,"selceT",F)}
+ if(b.insc){const id="inscr_"+b.id;MAT[id]=inscriptionMat(b.insc,7,1.4);for(const s of[-1,1])put(new THREE.PlaneGeometry(7,1.4),id,mul(F,M(0,deck(0)-1.6,s*(W/2+.03)),RY(s>0?0:Math.PI)),true)}
+ for(const e of[xa,xb])levelRect(b.cx+e*ca,b.cz+e*sa,b.ang,8,W+4,gy(e)-.05,6,false);
+ b._busy=true};
+NOTREE.pons=1;
+for(const e of[
+ {id:"pons_fabricius",type:"pons",ko:"파브리키우스 다리",la:"Pons Fabricius",cx:-443.9,cz:80.6,ang:131,L:62,W:5.5,crown:19.5,mat:"brick",
+  parts:[["a",3.5],["s",24.5,9],["p",6,5.6],["s",24.5,9],["a",3.5]],insc:["L·FABRICIVS·C·F·CVR·VIAR","FACIVNDVM·COERAVIT","IDEMQVE·PROBAVIT"],
+  cert:{pos:"rec",size:"rec",look:"rec"},note:"서기전 62년 도로 감독관 루키우스 파브리키우스가 지음. 길이 62 m, 폭 5.5 m, 24.5 m 아치 둘, 가운데 교각의 작은 홍수용 아치, 응회암 심에 벽돌과 트래버틴 마감, 아치 위 비문은 기록. 지금도 쓰는 로마에서 가장 오래된 다리. 강둑으로 내려가는 경사와 난간은 추정"},
+ {id:"pons_cestius",type:"pons",ko:"케스티우스 다리",la:"Pons Cestius",cx:-521,cz:195.3,ang:106.8,L:79,W:8.2,crown:18,mat:"travertine",
+  parts:[["a",15.5],["s",5.8,2.9],["p",6.4,0],["s",23.65,9],["p",6.4,0],["s",5.8,2.9],["a",15.5]],
+  cert:{pos:"rec",size:"rec",look:"est"},note:"서기전 46년 무렵. 1880년대에 다시 짓기 전 길이 48 m, 폭 8.2 m, 가운데 23.65 m 아치와 양옆 5.8 m 아치는 기록(지금 다리의 가운데 아치가 옛것). 지금 강폭에 맞춘 양끝 둑과 아치 높이는 추정"}
+])if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(e);
+
+/* the travertine ship's prow at the downstream tip of the Tiber Island (first century BC, remains with the staff of Aesculapius) */
+B.navis=function(b){const P=b.pts,y0=5.2,y1=heightAt(b.cx,b.cz)+.9;
+ for(let i=0;i+1<P.length;i++){const [xa,za]=P[i],[xb,zb]=P[i+1];const L=Math.hypot(xb-xa,zb-za),ang=Math.atan2(zb-za,xb-xa)*180/Math.PI;const F=frame((xa+xb)/2,(za+zb)/2,ang,0);
+  box(F,"travertine",0,y0,0,L+.6,y1-y0,1.6);box(F,"travertine",0,y1,0,L+.6,.35,2)}
+ const F=frame(-358,226,90,0);box(F,"travertine",0,y1-3.4,1.1,2.2,2.6,.15);put(new THREE.CylinderGeometry(.12,.12,2.3,8),"travertine",mul(F,M(0,y1-2.1,1.25)));
+ b._busy=true};
+if(!K.Z.buildings.some(b=>b.id==="insula_navis"))K.Z.buildings.push({id:"insula_navis",type:"navis",ko:"티베리나 섬 배 모양 뱃머리",la:"Insula Tiberina",cx:-364,cz:232,ang:0,L:30,W:30,
+ pts:[[-383,241],[-378,244],[-374,245],[-370,246],[-366,245],[-362,242],[-359,240],[-357,237],[-355,234],[-355,230],[-355,224],[-356,221],[-365,204],[-368,197]],
+ cert:{pos:"rec",size:"rec",look:"est"},note:"섬 하류 끝을 배 뱃머리처럼 트래버틴으로 두른 석축(서기전 1세기)과 아스클레피오스 지팡이 부조 유구는 기록. 섬 모양은 실측(OSM). 높이와 마감은 추정. 아스클레피오스 신전은 위치만 알려져 아직 넣지 않음"});
 
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
