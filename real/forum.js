@@ -217,6 +217,99 @@ function install(K){
   K.gable(F,"tile",0,top+ch+ent,0,eL+1.2,eW+1.2,eW*.2,"marble");
   K.gable(F,"blue",fr*(eL/2+.65),top+ch+ent+.25,0,.1,eW*.86,eW*.2*.86,"blue");
   b.note=(b.note?b.note+". ":"")+"앞 기둥 여섯과 옆 기둥 둘씩의 현관. 기단 옆 문으로 국고 방에 들어갈 수 있음. 앞 프리즈 글귀는 플랑쿠스 재건 비문(CIL VI 1316). 국고 방 크기와 안의 궤짝, 글귀 위치는 추정"};
+
+ /* shared upper works of a temple on a podium drawn here: columns, the cella with its statue, entablature, roof.
+    X(d) is the x of a point d metres back from the front face; cols are [d,z] pairs; e0 is d of the front row */
+ function templeTop(b,F,y0,X,fr,o){const {top,ch,order,cols,e0,e1,eW,cella}=o,r=ch/20,ent=ch*.24;
+  for(const [d,z] of cols)K.column(F,X(d),top,z,ch,order);
+  K.cellaInside(b,F,y0,top,ch,X((cella.d0+cella.d1)/2),cella.d1-cella.d0,cella.cw,fr);
+  const eL=e1-e0+r*2.2,eWW=eW+r*2.2,ex=X((e0+e1)/2);
+  K.box(F,"marbleS",ex,top+ch,0,eL,ent*.38,eWW);K.molding(F,"marbleS",ex,top+ch,0,eL,eWW,K.PROF.archi(ent*.38));
+  K.box(F,"marbleS",ex,top+ch+ent*.38,0,eL,ent*.3,eWW);
+  K.box(F,"marbleS",ex,top+ch+ent*.68,0,eL,ent*.32,eWW);K.dentils(F,"marbleS",ex,top+ch+ent*.7,0,eL,eWW,ent*.07);K.molding(F,"marbleS",ex,top+ch+ent*.68,0,eL,eWW,K.PROF.cornice(ent*.32));
+  if(o.inscr){const key="inscr_"+b.id;if(!K.MAT[key]){const tx=K.canvasTex(2048,96,(x,w,h)=>{x.fillStyle="#e8e2d6";x.fillRect(0,0,w,h);x.fillStyle="#7a1d14";let fs=66;x.font=`bold ${fs}px serif`;while(x.measureText(o.inscr).width>w-40&&fs>20){fs-=2;x.font=`bold ${fs}px serif`}
+     x.textAlign="center";x.textBaseline="middle";x.fillText(o.inscr,w/2,h/2+3)},[1,1]);K.MAT[key]=new THREE.MeshStandardMaterial({map:tx,roughness:.4})}
+   K.put(new THREE.PlaneGeometry(eWW*.9,ent*.3*.86),key,mm(F,T4(X(e0)+fr*(r*1.1+.02),top+ch+ent*.38+ent*.15,0),RY(fr*Math.PI/2)),true)}
+  K.gable(F,"tile",ex,top+ch+ent,0,eL+1.2,eWW+1.2,eWW*.2,"marble");
+  K.gable(F,"blue",X(e0)+fr*(r*1.1+.65),top+ch+ent+.25,0,.1,eWW*.86,eWW*.2*.86,"blue")}
+ /* a flight of steps rising along local x (dir +1 toward larger d) or along z, one block per step from the ground */
+ function flight(F,X,fr,axis,a0,c,wd,yb,y1,dir,mat){const n=Math.max(1,Math.round((y1-yb)/.3)),sh=(y1-yb)/n;
+  for(let k=0;k<n;k++){const a=a0+dir*(k*.4+.2);if(axis==="d")K.box(F,mat||"marble",X(a),yb-1,c,.4,1+sh*(k+1),wd);else K.box(F,mat||"marble",X(c),yb-1,a,wd,1+sh*(k+1),.4)}return n*.4}
+ /* a small room in a podium flank: walls are left to the caller, here the fittings of a money changer or the office
+    of weights and measures: a counter, scales, a row of bronze weights */
+ function deskRoom(F,X,d,z,sd,f0){K.box(F,"wood",X(d),f0,z-sd*.4,1.8,.9,.6);K.box(F,"bronze",X(d)-.4,f0+.9,z-sd*.4,.04,.55,.04);K.box(F,"bronze",X(d)-.4,f0+1.42,z-sd*.4,.6,.03,.04);
+  for(const c of[-.28,.28])K.put(new THREE.CylinderGeometry(.09,.06,.03,10),"bronze",mm(F,T4(X(d)-.4+c,f0+1.18,z-sd*.4)));
+  for(let i=0;i<5;i++){const s=.05+i*.025;K.put(new THREE.CylinderGeometry(s,s*1.1,s*1.2,10),"bronze",mm(F,T4(X(d)+.2+i*.14,f0+.9,z-sd*.4)))}}
+
+ /* Temple of Castor and Pollux (the Tiberian rebuilding, AD 6): podium about 50 x 30 m and 7 m high; at the front a
+    speakers' platform (tribunal) half way up, reached by two side stairs, with a narrow central flight from it to
+    the porch; Corinthian peripteros of 8 by 11 columns 12.5 m high; in the flanks of the podium small rooms between
+    the column footings, where money changers sat and the office of weights and measures was kept (Nielsen and Poulsen's
+    excavations; Platner and Ashby). Tribunal height, the stair layout and the fittings of the rooms are estimates. */
+ const origTem2=B.temple;
+ B.temple=function(b){if(b.id!=="castoris"&&b.id!=="divi_iulii")return origTem2.apply(this,arguments);
+  const L=b.L,W=b.W,pod=b.pod,C=b.cols,fr=b.front||1;const [lo]=K.groundUnder(b,L,W);const y0=lo;
+  const F=K.frame(b.cx,b.cz,b.ang,y0);const X=d=>fr*(L/2-d);
+  const slab=(m,d0,d1,y,h,z0,z1)=>{if(d1-d0<.01||z1-z0<.01||h<.01)return;K.box(F,m,X((d0+d1)/2),y,(z0+z1)/2,d1-d0,h,z1-z0)};
+  const gf=Math.max(0,K.heightAt(...K.rot(b,X(-1),0))-y0);/* the paving in front stands above the lowest ground */
+  const ch=C.h,r=ch/20,inset=r*1.6+.3;
+  if(b.id==="castoris"){
+   const dT=8,yT=gf+3.6,f0=.3;
+   slab("marble",-1,L+.5,-1,1+f0,-W/2-.5,W/2+.5);
+   /* the tribunal block and its parapet; the central flight to the porch */
+   slab("marble",0,dT,f0,yT-f0,-W/2,W/2);K.molding(F,"marbleS",X(dT/2),yT-.6,0,dT,W,K.PROF.podCrown(.6));
+   slab("marble",0,.35,yT,1.05,-(W/2-7.6),W/2-7.6);
+   const cw0=10;flight(F,X,fr,"d",dT-(pod-yT)/.3*.4,0,cw0,yT,pod,1);
+   /* side stairs on the front face, rising toward the middle */
+   for(const s of[-1,1]){const g=Math.max(0,K.heightAt(...K.rot(b,X(-1.3),s*(W/2-.3)))-y0);flight(F,X,fr,"z",s*(W/2-.1),-1.3,2.6,g,yT,-s)}
+   /* the main podium with the flank rooms: 9 a side, 3 m wide and 3 m deep, 2.9 m high, a door each */
+   const n=9,rw=3,rd=3,rh=2.9,t=.6,d0=dT+3,step=(L-1.5-d0)/n;const zc=W/2-t-rd;
+   slab("marble",dT,L,f0,pod-f0,-zc,zc);slab("marble",dT,d0,f0,pod-f0,-W/2,-zc);slab("marble",dT,d0,f0,pod-f0,zc,W/2);slab("marble",L-1.5,L,f0,pod-f0,-W/2,-zc);slab("marble",L-1.5,L,f0,pod-f0,zc,W/2);
+   for(const s of[-1,1]){const za=s>0?zc:-W/2,zb=s>0?W/2:-zc;
+    for(let i=0;i<n;i++){const a=d0+i*step,m=a+step/2,ra=m-rw/2,rb=m+rw/2;const fl=Math.max(f0,K.heightAt(...K.rot(b,X(m),s*(W/2+.6)))-y0+.05);
+     slab("marble",ra,rb,f0,fl-f0,za,zb);
+     slab("marble",a,ra,f0,pod-f0,za,zb);slab("marble",rb,a+step,f0,pod-f0,za,zb);/* the piers between rooms */
+     slab("marble",ra,rb,fl+rh,pod-fl-rh,za,zb);/* over the room */
+     const z0=s>0?W/2-t:-W/2,z1=z0+t;slab("marble",ra,m-.7,fl,rh,z0,z1);slab("marble",m+.7,rb,fl,rh,z0,z1);slab("marble",m-.7,m+.7,fl+2.2,rh-2.2,z0,z1);
+     slab("tufa",ra,rb,fl,rh,s>0?zc:-zc-.05,s>0?zc+.05:-zc);slab("travertine",ra,rb,fl,.03,s>0?zc:-W/2+t,s>0?W/2-t:-zc);
+     const jz0=s>0?W/2-.1:-W/2-.04,jz1=jz0+.14;slab("travertine",m-.95,m-.7,fl,2.5,jz0,jz1);slab("travertine",m+.7,m+.95,fl,2.5,jz0,jz1);slab("travertine",m-1.05,m+1.05,fl+2.2,.3,jz0,jz1);
+     if(i%3!==1)deskRoom(F,X,m,s*(zc+.7),-s,fl)}}
+   K.molding(F,"marbleS",X((dT+L)/2),pod-.9,0,L-dT,W,K.PROF.podCrown(.9));
+   /* peripteros 8 x 11 */
+   const Wc=W-2*inset,sp=Wc/7,Lc=L-dT-2*inset,sl=Lc/10,cols=[];const ea=dT+inset;
+   for(let i=0;i<8;i++){cols.push([ea,-Wc/2+i*sp]);cols.push([ea+Lc,-Wc/2+i*sp])}for(let j=1;j<10;j++){cols.push([ea+j*sl,-Wc/2]);cols.push([ea+j*sl,Wc/2])}
+   for(let i=1;i<7;i++)cols.push([ea+sl,-Wc/2+i*sp]);/* a second row in the porch */
+   templeTop(b,F,y0,X,fr,{top:pod,ch,order:C.order,cols,e0:ea,e1:ea+Lc,eW:Wc,cella:{d0:ea+2*sl+.8,d1:ea+Lc-sl*.9,cw:Wc-2*sp*1.1},
+    inscr:"TI · CAESAR · AVGVSTVS · ET · DRVSVS · GERMANICVS · AEDEM · CASTORIS · ET · POLLVCIS · RESTITVERVNT"});
+   b.note=(b.note?b.note+". ":"")+"앞 연설대(트리부날)와 양옆 계단, 연설대에서 현관으로 오르는 가운데 계단. 기단 옆면 작은 방 열여덟 칸(환전상과 도량형 사무소). 연설대 높이와 계단 배치, 방 안 물건, 프리즈 글귀는 추정";
+   return}
+  /* Temple of Divus Iulius (29 BC) on the spot where Caesar's body was burned: in front the speakers' platform
+     (Rostra ad Divi Iulii) adorned with the bronze rams of the ships taken at Actium, a semicircular niche cut into its
+     front holding the round altar, the platform reached by stairs at its sides; behind, the temple on its podium.
+     The niche and the altar survive; the column order, the heights and the stairs are estimates. */
+  {const dT=7,yT=gf+3.4,f0=.3,nr=3.4;
+   slab("marble",-1,L+.5,-1,1+f0,-W/2-.5,W/2+.5);
+   /* the platform: plan with the niche cut out, extruded upward */
+   {const P=[[0,-W/2],[0,-nr]];for(let i=1;i<20;i++){const t=-Math.PI/2+Math.PI*i/20;P.push([nr*Math.cos(t),nr*Math.sin(t)])}P.push([0,nr],[0,W/2],[dT,W/2],[dT,-W/2]);
+    const sh=new THREE.Shape(P.map(([d,z])=>new THREE.Vector2(-fr*d,-z)));/* rotateX(-90deg) sends shape (x,y) to (x, up, -y) */
+    const g=new THREE.ExtrudeGeometry(sh,{depth:yT-f0,bevelEnabled:false});g.rotateX(-Math.PI/2);K.put(g,"marble",mm(F,T4(X(0),f0,0)))}
+   K.molding(F,"marbleS",X(dT/2),yT-.5,0,dT,W,K.PROF.podCrown(.5));
+   /* the round altar in the niche, and the parapet on the platform */
+   K.put(new THREE.CylinderGeometry(1.0,1.1,1.2,24),"marble",mm(F,T4(X(1.4),gf+.6,0)));K.put(new THREE.CylinderGeometry(1.08,1.08,.18,24),"marbleS",mm(F,T4(X(1.4),gf+1.29,0)));
+   for(const s of[-1,1])slab("marble",0,.35,yT,1.05,s>0?nr+.2:-W/2+2.8,s>0?W/2-2.8:-nr-.2);
+   /* bronze rams on the front face either side of the niche, two rows */
+   for(const s of[-1,1])for(const [row,k0] of[[.42,0],[.72,.5]])for(let k=0;k<3;k++){const z=s*(nr+1.6+(k+k0)*((W/2-nr-3.2)/3));if(Math.abs(z)>W/2-1)continue;
+    const y=gf+(yT-gf)*row;const g1=new THREE.ConeGeometry(.32,1.6,8);g1.rotateZ(Math.PI/2);K.put(g1,"bronze",mm(F,T4(X(0)+fr*.75,y,z),RY(fr>0?Math.PI:0)));
+    for(const dy of[-.28,0,.28])K.box(F,"bronze",X(0)+fr*.25,y+dy-.05,z,.5,.1,.7);K.box(F,"bronze",X(0)+fr*.1,y-.45,z,.2,.9,.9)}
+   /* stairs at the sides of the platform, rising back toward the temple, then the flight to the porch */
+   for(const s of[-1,1]){const g=Math.max(0,K.heightAt(...K.rot(b,X(.2),s*(W/2+1.4)))-y0);const run=flight(F,X,fr,"d",0,s*(W/2+1.4),2.6,g,yT,1);slab("marble",run,dT,g-1,yT-g+1,s>0?W/2:-W/2-2.8,s>0?W/2+2.8:-W/2)}
+   const yP=gf+pod;flight(F,X,fr,"d",dT,0,W*.6,yT,yP,1);const dP=dT+Math.round((yP-yT)/.3)*.4;
+   slab("marble",dP,L,f0,yP-f0,-W/2,W/2);slab("marble",dT,dP,f0,yT-f0,-W/2,-W*.3);slab("marble",dT,dP,f0,yT-f0,W*.3,W/2);
+   K.molding(F,"marbleS",X((dP+L)/2),yP-.7,0,L-dP,W,K.PROF.podCrown(.7));
+   const Wc=W-2*inset,sp=Wc/5,ea=dP+inset,e1=L-inset,cols=[];
+   for(let i=0;i<6;i++)cols.push([ea,-Wc/2+i*sp]);for(const s of[-1,1])cols.push([ea+sp,s*Wc/2]);
+   templeTop(b,F,y0,X,fr,{top:yP,ch,order:C.order,cols,e0:ea,e1,eW:Wc,cella:{d0:ea+sp+1.2,d1:L-.4,cw:W-2*inset},inscr:"DIVO · IVLIO"});
+   b.note=(b.note?b.note+". ":"")+"앞 연단(로스트라 아드 디비 율리이) 가운데 반원 감실과 둥근 제단(카이사르를 화장한 자리, 남아 있음), 앞면의 청동 뱃머리(악티움 해전 전리품), 연단 양옆 계단. 기둥 양식과 높이, 계단은 추정"}};
  /* Curia Iulia: inside, the three broad steps for the senators' chairs stay as drawn; added here the aediculae of the
     long walls (three a side, small columns on consoles with pediments, as in the surviving hall), the gilded Victory
     on her base at the far end (Augustus set her up; the statue is lost, her form an estimate) and a coffered ceiling */
