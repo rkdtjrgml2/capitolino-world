@@ -50,8 +50,8 @@ function vivid(){if(Q==="film")return;if(!PAL.toneMapping)renderer.toneMapping=T
   for(const m of ms){if(!m||DONE.has(m)||m.userData.lookGround)continue;DONE.add(m);const c=m.color;
    /* every crown: leaf cards, crown lumps and far trees (vertex coloured), and plain green foliage */
    const green=c&&c.g>c.r*1.12&&c.g>c.b*1.12;
-   const crown=(m.alphaTest>0&&m.map)||(o.isInstancedMesh&&m.vertexColors)||(green&&!m.transparent);
-   if(crown&&c){const w=new THREE.Color(1,1,1);if(m.vertexColors)c.copy(w.lerp(LEAF.clone().multiplyScalar(2.2),PAL.leafPull));else c.lerp(LEAF.clone().multiplyScalar(1.6),PAL.leafPull)}
+   const crown=(m.alphaTest>0&&m.map)||(green&&!m.transparent&&!m.vertexColors);
+   if(crown&&c)c.lerp(LEAF.clone().multiplyScalar(1.6),PAL.leafPull);
    /* the Tiber and pools: deep blue green water instead of a pale sky mirror */
    else if(m.transparent&&m.opacity>.7&&c&&c.b>c.r&&c.g>c.r&&!m.map&&!Array.isArray(o.material)){const w=new THREE.MeshLambertMaterial({color:WATER});DONE.add(w);o.material=w;continue}
    m.needsUpdate=true}})}

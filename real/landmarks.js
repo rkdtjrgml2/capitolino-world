@@ -71,7 +71,7 @@ function clump(out,cell,cx,cy,cz,size,flat,R,ctr,nCards){const u0=(cell%2)*.5,v0
 function blob(rx,ry,rz,cy,R,det,lump){const g=new THREE.IcosahedronGeometry(1,det);const p=g.attributes.position;const seed=R()*10;
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=1+lump*(Math.sin(x*3.1+seed)*Math.sin(y*2.7+seed*1.3)*Math.sin(z*3.3+seed*.7));p.setXYZ(i,x*rx*f,cy+y*ry*f,z*rz*f)}
  g.computeVertexNormals();return g}
-function paint(g,c){const n=g.attributes.position.count,a=new Float32Array(n*3);const col=new THREE.Color(c);for(let i=0;i<n;i++){a[i*3]=col.r;a[i*3+1]=col.g;a[i*3+2]=col.b}g.setAttribute("color",new THREE.BufferAttribute(a,3));if(!g.attributes.uv)g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(n*2),2));return g}
+function paint(g,c){const n=g.attributes.position.count,a=new Float32Array(n*3);const col=new THREE.Color(c).convertSRGBToLinear();for(let i=0;i<n;i++){a[i*3]=col.r;a[i*3+1]=col.g;a[i*3+2]=col.b}g.setAttribute("color",new THREE.BufferAttribute(a,3));if(!g.attributes.uv)g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(n*2),2));return g}
 
 /* ---------- the four species: wood, leaf cards, inner core, far LOD ---------- */
 /* crown cushion: a lumpy blob whose underside is pressed flat (foliage masses hang over air, the top is domed) */
@@ -82,6 +82,8 @@ function paintShade(g,c,y0,y1,dark){const n=g.attributes.position.count,a=new Fl
  for(let i=0;i<n;i++){const t=Math.min(1,Math.max(0,(p.getY(i)-y0)/Math.max(.01,y1-y0)));const up=nr?nr.getY(i)*.5+.5:1;const f=(dark+(1-dark)*t)*(.8+.35*up)*(.93+.14*Math.sin(i*12.9898)*.5);
   a[i*3]=col.r*f;a[i*3+1]=col.g*f;a[i*3+2]=col.b*f}
  g.setAttribute("color",new THREE.BufferAttribute(a,3));if(!g.attributes.uv)g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(n*2),2));return g}
+/* crown mass colours follow the leaf colour of real/palette.js (one place for every colour) */
+function crownCol(k,mix,mixTo){const P=window.ROME_PALETTE||{};const c=new THREE.Color(P.leaf||"#3fa83a").convertSRGBToLinear();if(mixTo!==undefined)c.lerp(new THREE.Color(mixTo).convertSRGBToLinear(),mix);return c.multiplyScalar(k)}
 function stonePine(R){/* Pinus pinea (reference: Roman umbrella pines of the Palatine, Villa Borghese, Via Appia):
    12 to 20 m tall, a clear trunk to about two thirds of the height that forks into 2 or 3 stems; each stem splits into
    upswept limbs that end in separate rounded foliage cushions; together they make an umbrella 9 to 14 m wide and only
@@ -96,13 +98,13 @@ function stonePine(R){/* Pinus pinea (reference: Roman umbrella pines of the Pal
    const end=[top[0]+Math.cos(b)*reach,crownY-.4+R()*.7-(reach/CR)*.5,top[2]+Math.sin(b)*reach];
    wood.push(tube([mid,[(mid[0]+end[0])/2,(mid[1]+end[1])/2+.5,(mid[2]+end[2])/2],end],[.18,.12,.06],6));cush.push([end,1-reach/CR*.4])}}
  cush.push([[top[0]+(R()-.5),crownY+.5,top[2]+(R()-.5)],1.2]);
- for(const [e,w] of cush){const rx=(1.9+R()*1.2)*(.8+.3*w),ry=1.15+R()*.5,rz=rx*(.75+R()*.4);
-  core.push(cushion(rx*.82,ry*.8,rz*.82,e[0],e[1]+.35,e[2],R,2,.2,.45));farC.push(cushion(rx*1.02,ry,rz*1.02,e[0],e[1]+.35,e[2],R,1,.15,.45));
+ for(const [e,w] of cush){const rx=(1.9+R()*1.2)*(.8+.3*w),ry=1.5+R()*.6,rz=rx*(.75+R()*.4);
+  core.push(cushion(rx*.82,ry*.8,rz*.82,e[0],e[1]+.35,e[2],R,2,.2,.6));farC.push(cushion(rx*1.02,ry,rz*1.02,e[0],e[1]+.35,e[2],R,2,.28,.6));
   const nc=Math.round(9+rx*3);for(let k=0;k<nc;k++){const a=R()*TAU,r=Math.sqrt(R());const v=r*Math.PI/2;
    const x=e[0]+Math.cos(a)*rx*r*.95,z=e[2]+Math.sin(a)*rz*r*.95,y=e[1]+.35+Math.cos(v)*ry*.85-(R()<.25?ry*.5:0);
    clump(leaves,0,x,y,z,1.9+R()*.9,R()<.6,R,[e[0],e[1],e[2]],2)}}
- const y0=crownY-1.8,y1=crownY+2;core.forEach(g=>paintShade(g,0x3d5a2a,y0,y1,.45));
- const far=[paint(tube([tr[0],tr[3],tr[7]],[.46,.38,.28],5),0x6b4a36),...farC.map(g=>paintShade(g,0x46663a,y0,y1,.5))];
+ const y0=crownY-1.8,y1=crownY+2;core.forEach(g=>paintShade(g,crownCol(.8),y0,y1,.4));
+ const far=[paint(tube([tr[0],tr[3],tr[7]],[.46,.38,.28],5),0x6b4a36),...farC.map(g=>paintShade(g,crownCol(.85),y0,y1,.4))];
  return {wood,leaves,core,far,H,shaded:true}}
 function cypress(R){/* Cupressus sempervirens: a dark narrow flame 14 to 18 m tall, 2 m wide */
  const wood=[],leaves=[],core=[];const H=16,W=1.15;wood.push(tube([[0,0,0],[0,2,0],[0,H*.5,0]],[.25,.2,.1],7));
@@ -111,7 +113,7 @@ function cypress(R){/* Cupressus sempervirens: a dark narrow flame 14 to 18 m ta
  const lat=[];for(let i=0;i<=14;i++){const t=i/14;lat.push([prof(t)*.92,1+t*(H-1)])}lat[0][0]=.05;lat[14][0]=.02;
  const g=new THREE.LatheGeometry(lat.map(p=>new THREE.Vector2(p[0],p[1])),9);{const p=g.attributes.position;for(let i=0;i<p.count;i++){const f=1+.1*Math.sin(p.getY(i)*2.3+Math.atan2(p.getZ(i),p.getX(i))*3);p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)}g.computeVertexNormals()}
  core.push(g.clone());const gf=new THREE.LatheGeometry(lat.filter((_,i)=>i%2===0).map(p=>new THREE.Vector2(p[0]*1.05,p[1])),7);
- const far=[paint(gf,0x3e5e34)];return {wood,leaves,core,far,H}}
+ core.forEach(g=>paintShade(g,crownCol(.55),1,16,.5));const far=[paintShade(gf,crownCol(.6),1,16,.55)];return {wood,leaves,core,far,H,shaded:true}}
 function olive(R){/* Olea europaea: short twisted trunk, two or three leaning stems, open rounded silver crown */
  const wood=[],leaves=[],core=[];const H=6;const n=2+Math.floor(R()*2);const ends=[];
  for(let k=0;k<n;k++){const a=k/n*TAU+R();const pts=[[0,0,0],[Math.cos(a)*.3,.9,Math.sin(a)*.3],[Math.cos(a)*.9+(R()-.5)*.4,2.0,Math.sin(a)*.9],[Math.cos(a)*1.6,3.1+R()*.5,Math.sin(a)*1.6]];
@@ -119,16 +121,16 @@ function olive(R){/* Olea europaea: short twisted trunk, two or three leaning st
  const ctr=[0,4.2,0];for(let k=0;k<80;k++){const e=ends[k%ends.length];const a=R()*TAU,r=R()*1.6;clump(leaves,2,e[0]+Math.cos(a)*r,e[1]+.5+(R()-.3)*1.3,e[2]+Math.sin(a)*r,1.5+R()*.6,false,R,ctr,2)}
  /* open irregular crown: one silver green mass per limb end, gaps between them */
  const fc=[];for(const e of ends.filter((_,i)=>i%3!==2||R()<.5)){const r=.9+R()*.5;core.push(cushion(r*.8,r*.6,r*.8,e[0],e[1]+.5,e[2],R,2,.3,.6));fc.push(cushion(r*1.1,r*.8,r*1.1,e[0],e[1]+.5,e[2],R,1,.25,.6))}
- core.forEach(g=>paintShade(g,0x55603f,2.6,5.6,.55));
- const far=[paint(tube([[0,0,0],[0,2.4,0]],[.32,.2],5),0x6e6658),...fc.map(g=>paintShade(g,0x7f8a66,2.6,5.6,.6))];return {wood,leaves,core,far,H,shaded:true}}
+ core.forEach(g=>paintShade(g,crownCol(.8,.45,0x8a9878),2.6,5.6,.5));
+ const far=[paint(tube([[0,0,0],[0,2.4,0]],[.32,.2],5),0x6e6658),...fc.map(g=>paintShade(g,crownCol(.9,.45,0x8a9878),2.6,5.6,.5))];return {wood,leaves,core,far,H,shaded:true}}
 function laurel(R){/* Laurus nobilis: dense dark oval crown on several stems, 6 to 8 m */
  const wood=[],leaves=[],core=[];const H=7;for(let k=0;k<3;k++){const a=k/3*TAU+R();wood.push(tube([[0,0,0],[Math.cos(a)*.4,1.5,Math.sin(a)*.4],[Math.cos(a)*.8,3,Math.sin(a)*.8]],[.16,.12,.06],6))}
  const ctr=[0,4.3,0];for(let k=0;k<110;k++){const v=new THREE.Vector3(R()-.5,R()-.5,R()-.5).normalize().multiplyScalar(.75+R()*.3);clump(leaves,3,v.x*2.1,4.3+v.y*2.6,v.z*2.1,1.4+R()*.5,false,R,ctr,2)}
  /* dense oval made of a few overlapping masses, so the outline is bumpy rather than one ball */
  const fc=[];for(let k=0;k<5;k++){const a=k/5*TAU+R(),r=k?.9:0;const cx=Math.cos(a)*r,cz=Math.sin(a)*r,cy=4.3+(k?(R()-.3)*1.4:.3);
   core.push(cushion(1.1+R()*.3,1.3+R()*.4,1.1+R()*.3,cx,cy,cz,R,2,.18,.8));fc.push(cushion(1.5,1.8,1.5,cx*1.2,cy,cz*1.2,R,1,.15,.8))}
- core.forEach(g=>paintShade(g,0x2c4626,2.2,6.8,.5));
- const far=[paint(tube([[0,0,0],[0,2,0]],[.2,.12],5),0x4c443a),...fc.map(g=>paintShade(g,0x34532e,2.2,6.8,.55))];return {wood,leaves,core,far,H,shaded:true}}
+ core.forEach(g=>paintShade(g,crownCol(.62),2.2,6.8,.45));
+ const far=[paint(tube([[0,0,0],[0,2,0]],[.2,.12],5),0x4c443a),...fc.map(g=>paintShade(g,crownCol(.7),2.2,6.8,.45))];return {wood,leaves,core,far,H,shaded:true}}
 
 const leafMat=new THREE.MeshStandardMaterial({map:LEAF,alphaTest:.45,side:THREE.DoubleSide,roughness:.78,metalness:0,envMapIntensity:.35});
 const leafDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAF,alphaTest:.45,side:THREE.DoubleSide});
