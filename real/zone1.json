@@ -840,6 +840,103 @@
     "platner"
    ],
    "note": "기원전 19년 파르티아에게서 깃발을 되찾은 것을 기념한 세 문 개선문. 신격 율리우스 신전 남쪽 옆, 카스토르 신전과의 사이 길 위에 기초가 남아 있어요. 너비 약 17.7 m는 기초 실측, 높이와 옆문 박공 모양, 꼭대기 장식은 동전 그림을 보고 추정했어요."
+  },
+  {
+   "id": "umbilicus",
+   "ko": "움빌리쿠스 (도시의 배꼽)",
+   "la": "Umbilicus Urbis",
+   "type": "umbilicus",
+   "cx": 83,
+   "cz": -108,
+   "D": 4.45,
+   "cert": {
+    "pos": "rec",
+    "size": "rec",
+    "look": "est"
+   },
+   "src": [
+    "platner"
+   ],
+   "note": "로마의 한가운데를 표시한 둥근 벽돌 기단. 지름 약 4.45 m의 밑동이 세베루스 개선문 옆에 남아 있어요. 위쪽 모양과 대리석 마감은 추정."
+  },
+  {
+   "id": "milliarium",
+   "ko": "황금 이정표 (밀리아리움 아우레움)",
+   "la": "Milliarium Aureum",
+   "type": "milliarium",
+   "cx": 77,
+   "cz": -77,
+   "cert": {
+    "pos": "est",
+    "size": "est",
+    "look": "est"
+   },
+   "src": [
+    "platner"
+   ],
+   "note": "기원전 20년 아우구스투스가 세운 금박 청동 기둥. 제국 여러 도시까지의 거리를 새겼어요. 사투르누스 신전 앞 연단 끝에 있었다는 기록만 있고 자리와 모양은 추정."
+  },
+  {
+   "id": "lapis_niger",
+   "ko": "라피스 니게르 (검은 돌)",
+   "la": "Lapis Niger",
+   "type": "lapisNiger",
+   "cx": 119.8,
+   "cz": -104.2,
+   "ang": 24,
+   "L": 4,
+   "W": 3.2,
+   "cert": {
+    "pos": "rec",
+    "size": "rec",
+    "look": "rec"
+   },
+   "src": [
+    "platner",
+    "osm"
+   ],
+   "note": "코미티움 바닥의 검은 대리석 사각형. 그 아래에 아주 오래된 불카누스 제단과 로마에서 가장 오래된 라틴어 비문이 묻혀 있어요. 흰 판석 난간으로 둘러쌌어요."
+  },
+  {
+   "id": "lacus_curtius",
+   "ko": "쿠르티우스 연못 자리",
+   "la": "Lacus Curtius",
+   "type": "lacusCurtius",
+   "cx": 122,
+   "cz": -61,
+   "ang": 24,
+   "L": 10,
+   "W": 9,
+   "cert": {
+    "pos": "rec",
+    "size": "rec",
+    "look": "est"
+   },
+   "src": [
+    "platner",
+    "osm"
+   ],
+   "note": "전설 속 땅이 갈라진 자리를 기념한 포장 구역. 하드리아누스 시대에는 물이 없고 난간과 제단이 있었어요. 바닥 윤곽은 유적, 난간 높이와 제단은 추정."
+  },
+  {
+   "id": "lacus_iuturnae",
+   "ko": "유투르나 샘",
+   "la": "Lacus Iuturnae",
+   "type": "lacusIuturnae",
+   "cx": 192,
+   "cz": 22,
+   "ang": 24,
+   "L": 5.2,
+   "W": 5.2,
+   "cert": {
+    "pos": "rec",
+    "size": "rec",
+    "look": "est"
+   },
+   "src": [
+    "platner"
+   ],
+   "note": "카스토르와 폴룩스가 말에게 물을 먹였다는 샘. 카스토르 신전 동쪽에 가운데 받침이 있는 네모 대리석 수조가 남아 있어요. 받침 위 조각은 빼고 수조만 지었어요."
   }
  ]
 }
