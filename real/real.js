@@ -709,6 +709,32 @@ B.archAug=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang
   for(const x of[-cw/2+.5,cw/2-.5])column(F,x,.2,fz*(W/2+.4),ch-2.6,"cor");box(F,"marbleS",0,ch-2.4,fz*(W/2+.4),cw+.4,1.2,.9)}
  box(F,"marbleS",0,ch,0,cw+1,.6,W+1.2);box(F,"marble",0,ch+.6,0,cw,2.8,W);box(F,"dark",0,ch+1.2,-(W/2+.02),cw-1.6,1.4,.06);box(F,"dark",0,ch+1.2,W/2+.02,cw-1.6,1.4,.06);
  box(F,"marbleS",0,ch+3.4,0,cw+.6,.5,W+.6)};
+/* small monuments of the Forum square */
+function cyl(F,mat,x,y,z,r,h,seg){const g=new THREE.CylinderGeometry(r,r,h,seg||24);g.translate(x,y+h/2,z);put(g,mat,F)}
+function parapet(F,mat,L,W,h,t,gap){/* a low wall round an L x W rectangle; gap: an opening in the z+ side */
+ for(const s of[-1,1])box(F,mat,s*(L/2-t/2),0,0,t,h,W);box(F,mat,0,0,-(W/2-t/2),L,h,t);
+ if(gap){const l=(L-gap)/2;for(const s of[-1,1])box(F,mat,s*(L/2-l/2),0,W/2-t/2,l,h,t)}else box(F,mat,0,0,W/2-t/2,L,h,t)}
+const yForum=b=>heightAt(b.cx,b.cz)+.06;
+/* Umbilicus Urbis: the navel of the city, a round brick drum faced with marble, about 4.45 m across */
+B.umbilicus=function(b){const F=frame(b.cx,b.cz,b.ang||0,yForum(b)),r=b.D/2;
+ cyl(F,"travertine",0,-.6,0,r+.3,.9,32);cyl(F,"marble",0,.3,0,r,.4,32);cyl(F,"brick",0,.7,0,r-.35,2.1,32);cyl(F,"marbleS",0,2.8,0,r-.2,.35,32)};
+/* Milliarium Aureum: Augustus' gilded bronze column listing the distances from Rome to the cities of the empire */
+B.milliarium=function(b){const F=frame(b.cx,b.cz,b.ang||0,yForum(b));
+ box(F,"marble",0,-.3,0,2,.6,2);box(F,"marbleS",0,.3,0,1.6,1.3,1.6);box(F,"marble",0,1.6,0,1.8,.25,1.8);
+ cyl(F,"gold",0,1.85,0,.42,2.9,20);cyl(F,"gold",0,4.75,0,.55,.35,20);box(F,"gold",0,5.1,0,1.1,.25,1.1)};
+/* Lapis Niger: a square of black marble paving fenced by white slabs, over the archaic shrine of Vulcan in the Comitium */
+B.lapisNiger=function(b){const F=frame(b.cx,b.cz,b.ang||0,yForum(b));
+ box(F,"dark",0,-.2,0,b.L,.26,b.W);parapet(F,"marbleS",b.L+.6,b.W+.6,.9,.22,0)};
+/* Lacus Curtius: a paved trapezoid with a parapet and an altar, where the chasm of the legend opened */
+B.lacusCurtius=function(b){const F=frame(b.cx,b.cz,b.ang||0,yForum(b));
+ box(F,"travertine",0,-.2,0,b.L,.24,b.W);parapet(F,"marble",b.L,b.W,.85,.3,3);
+ cyl(F,"marbleS",0,0,-b.W/4,.8,1.1,20);cyl(F,"marble",0,1.1,-b.W/4,.95,.18,20)};
+/* Lacus Iuturnae: the spring of Juturna where the Dioscuri watered their horses, a marble basin with a pedestal in the middle */
+B.lacusIuturnae=function(b){const F=frame(b.cx,b.cz,b.ang||0,yForum(b)),L=b.L,W=b.W;
+ box(F,"marble",0,-.4,0,L,.45,W);parapet(F,"marbleS",L,W,.9,.45,0);
+ const wg=new THREE.PlaneGeometry(L-1,W-1);wg.rotateX(-Math.PI/2);const wp=new THREE.Vector3(0,.62,0).applyMatrix4(F);
+ const wm=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x4f7f8a,roughness:.08,metalness:.1,transparent:true,opacity:.8}));wm.position.copy(wp);wm.rotation.y=-(b.ang||0)*Math.PI/180;scene.add(wm);
+ box(F,"marble",0,.05,0,1.6,1.4,1.6);box(F,"marbleS",0,1.45,0,1.9,.3,1.9)};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
