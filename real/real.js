@@ -519,6 +519,78 @@ B.ludus=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const y0=Math.round((lo
   for(const th of[t0,t1]){const pos=[];for(let k=0;k<ROWS;k++){const top=POD+RISE*k,a=ringPt(E,k/ROWS,th),c=ringPt(E,(k+1)/ROWS,th);
     pos.push(a[0],0,a[1],c[0],0,c[1],c[0],top,c[1],a[0],0,a[1],c[0],top,c[1],a[0],top,a[1])}flush(F,"seat",pos)}}
  const iL=L-2*d-2,iW=W-2*d-2,nc=Math.floor(iL/4);for(let i=0;i<=nc;i++)for(const sz of[-1,1])column(F,-iL/2+i*iL/nc,0,sz*iW/2,4.5,"tus")};
+/* the Baths of Trajan on the Oppian (dedicated AD 109, architect Apollodorus of Damascus), the first of the great imperial baths.
+   Records: the plan in Platner and Ashby 1929 after the 16th century drawings (Palladio), the surviving exedrae and walls in the
+   Colle Oppio park (OSM ruins), the Sette Sale cistern to the north east. Layout after the plan: a walled precinct with side exedrae,
+   the bath block set toward the north east street front, natatio, frigidarium, tepidarium and caldarium on one axis turned to the
+   south west for the afternoon sun, two palaestrae with domed rooms, the hemicycle of seats on the south west side.
+   Sizes are rounded from the plan, heights and roofs are reconstructions. */
+B.thermaeTr=function(b){const L=b.L,W=b.W,TAU=Math.PI*2;const [lo,hi]=groundUnder(b,L,W);const y0=Math.round((hi-(hi-lo)*.35)*10)/10;
+ levelRect(b,L,W,y0,1,22);const F=frame(b.cx,b.cz,b.ang,y0);const hu=L/2,hv=W/2;
+ const RY=a=>new THREE.Matrix4().makeRotationY(a),T=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),mul=(...m)=>m.reduce((a,c)=>new THREE.Matrix4().multiplyMatrices(a,c));
+ /* curved wall as a run of short blocks: points at (cx + R sin a, cz + R cos a), a from a0 to a1 in degrees */
+ const arc=(Fr,mat,cx,cz,R,a0,a1,y,h,t,n)=>{const d=(a1-a0)/n*Math.PI/180;for(let i=0;i<n;i++){const a=(a0*Math.PI/180)+(i+.5)*d;
+  box(mul(Fr,T(cx+R*Math.sin(a),0,cz+R*Math.cos(a)),RY(a)),mat,0,y,0,2*R*Math.sin(Math.abs(d)/2)+.25,h,t)}};
+ const half=(Fr,mat,cx,cz,R,a0,y)=>{const g=new THREE.CircleGeometry(R,24,a0*Math.PI/180,Math.PI);g.rotateX(-Math.PI/2);put(g,mat,mul(Fr,T(cx,y,cz)))};
+ const dome=(Fr,cx,cz,R,y,door)=>{arc(Fr,"brick",cx,cz,R,door+20,door+340,.4,y-.4,1.2,20);
+  const d=new THREE.SphereGeometry(R+.6,28,8,0,TAU,0,Math.PI/2);d.scale(1,.55,1);put(d,"tile",mul(Fr,T(cx,y,cz)));
+  const di=new THREE.SphereGeometry(R-.5,28,8,0,TAU,0,Math.PI/2);di.scale(-1,.5,1);put(di,"plaster",mul(Fr,T(cx,y,cz)))};
+ /* ---- the precinct wall, 12 m, with the gate on the street front (north east, local -z) ---- */
+ const EH=12;room(F,"brick",0,0,L,W,0,EH,1.8,[{s:"z-",o:0,w:12,h:9},{s:"z-",o:-80,w:6,h:6},{s:"z-",o:80,w:6,h:6},{s:"z+",o:-100,w:6,h:6},{s:"z+",o:100,w:6,h:6}],y0);
+ box(F,"marbleS",0,EH,-hv,L+.6,.6,2.4);box(F,"marbleS",0,EH,hv,L+.6,.6,2.4);box(F,"marbleS",-hu,EH,0,2.4,.6,W);box(F,"marbleS",hu,EH,0,2.4,.6,W);
+ /* gate porch: four columns and a pediment */
+ for(const x of[-7.5,-2.5,2.5,7.5])column(F,x,0,-hv-4,10,"cor");box(F,"marble",0,10,-hv-4,18,1.2,3);gable(F,"tile",0,11.2,-hv-3,18.6,7,2.4,"marble");box(F,"travertine",0,-.4,-hv-4,20,.45,7);
+ /* side exedrae bulging out of the short sides, colonnade across the mouth */
+ for(const s of[-1,1]){const cx=s*hu,cz=40,R=28;arc(F,"brick",cx,cz,R,s>0?2:182,s>0?178:358,0,14,1.6,22);half(F,"tile",cx,cz,R+.8,s>0?-90:90,14);
+  box(F,"marbleS",cx,13.4,cz,2,.6,2*R);for(let i=0;i<=10;i++)column(F,cx-s*.6,0,cz-R+2+i*(2*R-4)/10,10,"cor");box(F,"marble",cx-s*.6,10,cz,1.6,1,2*R-2)}
+ /* two smaller exedrae on the street front near the corners */
+ for(const s of[-1,1]){const cx=s*(hu-40),cz=-hv,R=15;arc(F,"brick",cx,cz,R,92,268,0,12,1.4,14);half(F,"tile",cx,cz,R+.7,180,12)}
+ /* the hemicycle of seats on the south west side, facing the gardens */
+ {const cz=hv-2,R=46,N=9;for(let k=0;k<N;k++){const r=R-k*.85,top=(N-k)*.45;arc(F,"travertine",0,cz,r,92,268,0,top,.9,40)}
+  arc(F,"brick",0,cz,R+.9,90,270,0,9,1.2,40)}
+ /* gravel walks in the gardens */
+ box(F,"travertine",0,0,40,L-70,.06,6);for(const x of[-120,120])box(F,"travertine",x,0,10,6,.06,W-40);
+ /* ---- the bath block ---- */
+ const BZ=-hv+14+65,FB=mul(F,T(0,0,BZ)),BL=250,BW=130,BY=.4;
+ /* floor plinth, cut round the natatio pool */
+ const px=30,pz0=-57,pz1=-35;
+ box(FB,"travertine",0,-1,(-BW/2+pz0)/2,BL,1+BY,pz0+BW/2);box(FB,"travertine",0,-1,(pz1+BW/2)/2,BL,1+BY,BW/2-pz1);for(const s of[-1,1])box(FB,"travertine",s*(px+BL/2)/2,-1,(pz0+pz1)/2,BL/2-px,1+BY,pz1-pz0);
+ box(FB,"marbleS",0,-1.6,(pz0+pz1)/2,2*px,.8,pz1-pz0);/* pool floor 0.8 m under the plinth */
+ for(const s of[-1,1])for(let k=0;k<2;k++)box(FB,"marbleS",s*(px-1-k*.8),-1.6,(pz0+pz1)/2,.8+(1-k)*0,.8+(k+1)*.4,pz1-pz0);
+ {const wg=new THREE.PlaneGeometry(2*px,pz1-pz0);wg.rotateX(-Math.PI/2);const wp=new THREE.Vector3(0,BY-.25,(pz0+pz1)/2).applyMatrix4(FB);
+  const wm=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x4f7f8a,roughness:.08,metalness:.1,transparent:true,opacity:.78}));wm.position.copy(wp);wm.rotation.y=-b.ang*Math.PI/180;scene.add(wm)}
+ /* outer walls of the block, 18 m */
+ room(FB,"brick",0,0,BL,BW,BY,18,1.8,[{s:"z-",o:0,w:10,h:10},{s:"z-",o:-80,w:6,h:7},{s:"z-",o:80,w:6,h:7},{s:"z+",o:-80,w:6,h:7},{s:"z+",o:80,w:6,h:7},{s:"x-",o:-5,w:6,h:7},{s:"x+",o:-5,w:6,h:7}],y0);
+ box(FB,"marbleS",0,18+BY,-BW/2,BL+.4,.5,2.2);box(FB,"marbleS",0,18+BY,BW/2,BL+.4,.5,2.2);
+ const hall=(cx,cz,l,w,h,doors,mat)=>{room(FB,mat||"brick",cx,cz,l,w,BY,h,1.4,doors||[],y0);box(FB,"tile",cx,BY+h,cz,l+.6,.5,w+.6)};
+ const win=(cx,cz,l,h,y,face)=>{for(const s of face)box(FB,"dark",cx,BY+y,cz+s,l,h,.15)};
+ /* natatio screen: columns in two storeys on the frigidarium side of the pool */
+ for(let st=0;st<2;st++){for(let i=0;i<=12;i++)column(FB,-30+i*5,BY+st*8,-31.5,7,"cor");box(FB,"marbleS",0,BY+st*8+7,-31.5,62,1,1.6)}
+ /* frigidarium: 60 by 26 m, three vaulted bays on eight columns, clerestory half round windows */
+ {const fh=30,fz=-14;hall(0,fz,60,26,fh,[{s:"z-",o:0,w:10,h:12},{s:"z+",o:0,w:6,h:8},{s:"x-",o:0,w:6,h:9},{s:"x+",o:0,w:6,h:9}],"brick");
+  gable(FB,"tile",0,BY+fh+.5,fz,61,27,5,"brick");for(const x of[-20,0,20])win(x,fz,12,6,fh-9,[-13.75,13.75]);
+  for(const x of[-10,10,-28.5,28.5])for(const s of[-1,1])column(FB,x,BY,fz+s*11,16,"cor");
+  box(FB,"sectile",0,BY,fz,57,.04,23)}
+ /* tepidarium and the caldarium with its big apse to the south west */
+ hall(0,6,20,14,18,[{s:"z-",o:0,w:6,h:8},{s:"z+",o:0,w:6,h:8}]);
+ {const cz=24;hall(0,cz,46,22,26,[{s:"z-",o:0,w:6,h:8}]);win(0,cz,30,8,12,[11.1]);
+  arc(FB,"brick",0,cz+11,13,-88,88,BY,26,1.6,16);half(FB,"tile",0,cz+11,13.8,-90,BY+26);arc(FB,"dark",0,cz+11,13.9,-70,70,BY+10,9,.2,12);
+  for(const [x,z] of[[-6,cz+14],[6,cz+14],[0,cz+18]])box(FB,"marbleS",x,BY,z,4,.5,3)}
+ /* heated halls beside the caldarium, windows to the gardens */
+ for(const s of[-1,1]){hall(s*36,26,26,20,20,[{s:s>0?"x-":"x+",o:0,w:4,h:6}]);win(s*36,26,18,7,8,[10.1]);hall(s*60,24,20,24,18,[{s:"z-",o:0,w:4,h:6}])}
+ /* changing rooms between frigidarium and palaestrae */
+ for(const s of[-1,1])hall(s*39,-14,16,26,18,[{s:"x-",o:0,w:4,h:6},{s:"x+",o:0,w:4,h:6}]);
+ /* domed rooms at the corners of the natatio */
+ for(const s of[-1,1])dome(FB,s*44,-44,8,12,s>0?270:90);
+ /* the two palaestrae: open courts with porticoes */
+ for(const s of[-1,1]){const cx=s*84,cz=-16,l=48,w=50,sp=4.4;
+  for(let i=0;i<=Math.round(l/sp);i++)for(const z of[-w/2,w/2])column(FB,cx-l/2+i*l/Math.round(l/sp),BY,cz+z,7,"cor");
+  for(let i=1;i<Math.round(w/sp);i++)for(const x of[-l/2,l/2])column(FB,cx+x,BY,cz-w/2+i*w/Math.round(w/sp),7,"cor");
+  for(const z of[-w/2-3,w/2+3])box(FB,"tile",cx,BY+7.6,cz+z,l+12,.4,6.4);for(const x of[-l/2-3,l/2+3])box(FB,"tile",cx+x,BY+7.6,cz,6.4,.4,w);
+  box(FB,"sand",cx,BY,cz,l-1,.03,w-1)}
+ /* the end wings: halls of small rooms toward the side gardens */
+ for(const s of[-1,1]){hall(s*118,-36,12,50,14,[{s:s>0?"x-":"x+",o:0,w:4,h:6}]);hall(s*118,30,12,56,14,[{s:s>0?"x-":"x+",o:0,w:4,h:6}])}
+};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
