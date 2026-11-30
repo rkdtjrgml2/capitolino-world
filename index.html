@@ -491,7 +491,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script src="real/air.js?v=20261130e"></script>
 <script>/* the real scale Rome map replaces the old hand made map; /classic or ?classic=1 keeps the old one */
 window.ROME_EMBED=!/\/classic/.test(location.pathname)&&new URLSearchParams(location.search).get("classic")!=="1";</script>
-<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261130p"></script><script src="real/colosseum.js?v=20261130b"></script><script src="real/materials.js?v=20261130a"></script><script src="real/circus.js?v=20261130b"></script><script src="real/forum.js?v=20261130f"></script><script src="real/real.js?v=20261130t"></script><script src="real/solid.js?v=20261129b"></script>
+<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261130q"></script><script src="real/colosseum.js?v=20261130c"></script><script src="real/materials.js?v=20261130a"></script><script src="real/circus.js?v=20261130b"></script><script src="real/forum.js?v=20261130i"></script><script src="real/roads.js?v=20261130b"></script><script src="real/real.js?v=20261130t"></script><script src="real/solid.js?v=20261129b"></script>
 <script>
 (function(){
 "use strict";
@@ -1577,8 +1577,13 @@ let camD=9;
 function updateCamera(dt,target,eyeH){
  cam.target.lerp(tmpV.set(target.x,target.y+eyeH,target.z),Math.min(1,dt*10));
  const cp=Math.cos(cam.pitch);let D=cam.dist;
- for(let k=1;k<=12;k++){const dd=cam.dist*k/12,qx=cam.target.x+Math.sin(cam.yaw)*cp*dd,qz=cam.target.z+Math.cos(cam.yaw)*cp*dd,qy=cam.target.y+Math.sin(cam.pitch)*dd;const b=blockedAt(qx,qz,.6);if(b&&qy<b.top||window.__col&&window.__col.solidAt(qx,qz,qy)){D=Math.max(2.2,dd-cam.dist/12);break}}
- camD+=(D-camD)*Math.min(1,dt*(D<camD?20:4));
+ /* keep the camera on the player's side of walls and ceilings: march out along the view ray in 20 cm steps,
+    testing the ray and two points either side of it (the width of the near plane), and stop short of the first hit */
+ {const C=window.__col,sx=Math.sin(cam.yaw)*cp,sz=Math.cos(cam.yaw)*cp,sy=Math.sin(cam.pitch),lx=Math.cos(cam.yaw)*.35,lz=-Math.sin(cam.yaw)*.35;
+  const hit=(x,z,y)=>{const b=blockedAt(x,z,.3);if(b&&y<b.top)return true;return !!C&&(C.solidAt(x,z,y)||C.solidAt(x,z,y+.25)||C.solidAt(x,z,y-.25))};
+  for(let dd=.3;dd<=cam.dist;dd+=.2){const qx=cam.target.x+sx*dd,qz=cam.target.z+sz*dd,qy=cam.target.y+sy*dd;
+   if(hit(qx,qz,qy)||hit(qx+lx,qz+lz,qy)||hit(qx-lx,qz-lz,qy)){D=Math.max(.6,dd-.45);break}}}
+ camD=D<camD?D:camD+(D-camD)*Math.min(1,dt*4);
  let x=cam.target.x+Math.sin(cam.yaw)*cp*camD,z=cam.target.z+Math.cos(cam.yaw)*cp*camD,y=cam.target.y+Math.sin(cam.pitch)*camD;
  const fl=Math.max(heightAt(x,z),0)+.7;if(y<fl)y=fl;camera.position.set(x,y,z);camera.lookAt(cam.target);
 }
