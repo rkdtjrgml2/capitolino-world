@@ -168,7 +168,7 @@ function tickCrowd(dt,now){const cam=R.camera.position,P=R.P;
 const IVORY=lin(0xf1e6cf),GILT=lin(0xd9aa48);let LAMP=null;
 function setupStatues(){const all={};for(const k of["Skin","Leather","Tunic","Hair","EyeWhite","Iris","Lip","HairF","Cloak","Palla","Stola"])all[k]=IVORY;all.Bronze=GILT;all.Leather=GILT;
  for(const it of R.INSIDE||[]){const st=it.statue;if(!st)continue;const look=LOOKS.find(l=>l.key===st.look)||LOOKS[1];
-  const I=makePerson(look,all,"statue_"+look.key);I.mesh.material=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:.3,envMapIntensity:.8});
+  const pal=st.gilt?Object.fromEntries(Object.keys(all).map(k=>[k,GILT])):all;const I=makePerson(look,pal,"statue_"+look.key+(st.gilt?"_gilt":""));I.mesh.material=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:.3,metalness:st.gilt?.7:0,envMapIntensity:st.gilt?1.2:.8});
   const h=I.holder;h.position.set(st.x,st.y,st.z);h.rotation.y=st.yaw;h.scale.setScalar(st.scale);play(I,"Talk",0);I.mixer.update(.7);R.scene.add(h)}
  LAMP=new THREE.PointLight(0xffb866,0,30,1.6);R.scene.add(LAMP)}
 function tickLamp(){if(!LAMP)return;const P=R.P;let on=null;for(const it of R.INSIDE||[])if(it.statue&&Math.hypot(P.x-it.x,P.z-it.z)<it.r+6&&Math.abs(P.y-it.y)<4)on=it;

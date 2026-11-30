@@ -473,7 +473,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script src="vendor/GLTFLoader.js"></script><script src="vendor/SkeletonUtils.js"></script><script src="vendor/meshopt_decoder.js"></script>
 <script>/* the real scale Rome map replaces the old hand made map; /classic or ?classic=1 keeps the old one */
 window.ROME_EMBED=!/\/classic/.test(location.pathname)&&new URLSearchParams(location.search).get("classic")!=="1";</script>
-<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261130d"></script><script src="real/real.js?v=20261129f"></script><script src="real/solid.js?v=20261129b"></script>
+<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261130d"></script><script src="real/real.js?v=20261130n"></script><script src="real/solid.js?v=20261129b"></script>
 <script>
 (function(){
 "use strict";
@@ -553,7 +553,7 @@ try{
 const $=id=>document.getElementById(id);
 /* real scale Rome: ground, buildings and collision come from real/real.js; data loaded before the world is built */
 const ROME_DATA=(()=>{if(!window.ROME_EMBED||!window.RomeMap)return null;try{const get=u=>{const x=new XMLHttpRequest();x.open("GET",u,false);x.send();if(x.status!==200&&x.status!==0)throw new Error(u+" "+x.status);return JSON.parse(x.responseText)};
- return {terrain:get("real/terrain.json?v=20261129b"),zone:get("real/zone1.json?v=20261129f")}}catch(e){console.warn("[rome] data",e);return null}})();
+ return {terrain:get("real/terrain.json?v=20261129b"),zone:get("real/zone1.json?v=20261130m")}}catch(e){console.warn("[rome] data",e);return null}})();
 const ROME=!!ROME_DATA;window.__romeOn=ROME;let RM=null;
 /* start: on the Capitoline platform above the Forum, the whole valley to the Colosseum ahead */
 const ROME_SPAWN=[128,-66],ROME_FORUM=[165,-50],ROME_START={x:118,z:-70,yaw:-1.94};
@@ -1252,7 +1252,7 @@ function spawn(kind){
  if(P.c)scene.remove(P.c.g);P.kind=kind;P.c=MAKERS[kind]();scene.add(P.c.g);
  P.x=SPAWN[0];P.z=SPAWN[1];P.y=heightAt(P.x,P.z);P.face=Math.PI;cam.yaw=0;
  if(RM){const sp=RM.SPOTS[(location.hash||"").slice(1)]||ROME_START;P.x=sp.x;P.z=sp.z;P.y=RM.standAt(P.x,P.z,sp.y!=null?sp.y:RM.heightAt(P.x,P.z)+.5);cam.yaw=sp.yaw;P.face=sp.yaw+Math.PI}cam.pitch=kind==="crow"?.42:.3;cam.dist=kind==="crow"?13:kind==="human"?8.5:9.5;
- P.flying=false;P.agl=NaN;if(kind==="crow"){P.y+=RM?35:6;P.flying=true}if(RM&&kind!=="crow")cam.pitch=.22;
+ P.flying=false;P.agl=NaN;P.alt=NaN;if(kind==="crow"){P.y+=RM?35:6;P.flying=true}if(RM&&kind!=="crow")cam.pitch=.22;
  P.slots=[null,null,null,null,null,null,null,kind==="human"?"rod":null];P.sel=0;P.vy=0;P.jy=0;P.air=false;P.fy=NaN;if(window.__invReady){toggleInv(false);stopFishing()}
  P.hpMax={wolf:12,deer:8,hare:4,boar:12,bear:20,fish:5}[kind]||10;
  if(kind==="fish"){P.x=FISH_SPAWN[0];P.z=FISH_SPAWN[1];P.y=-1.3;P.face=Math.PI;cam.pitch=.45;cam.dist=8}P.hp=P.hpMax;P.hand=null;P.handMesh=null;P.dead=false;P.cd=0;P.swing=0;
@@ -1513,10 +1513,13 @@ function updatePlayer(dt){
  P.x=nx;P.z=nz;const g2=groundAt(P.x,P.z);
  if(P.kind==="crow"){const v=((keys.Space?1:0)+flyUp-(keys.KeyC||keys.ControlLeft||keys.ShiftLeft||keys.ShiftRight?1:0)-flyDown)*11;P.y+=v*dt;
   const floor=(RM?Math.max(g2,RM.standAt(P.x,P.z,P.y+.4)):Math.max(g2,-.05))+.02;
-  /* height is kept above the ground below, so hills and roofs lift the crow; Space climbs, C or Ctrl dives */
-  if(!isFinite(P.agl))P.agl=Math.max(0,P.y-floor);P.agl=Math.max(0,Math.min(RM?400:120,P.agl+v*dt*(RM?1.8:1)));
-  if(mag>.05&&P.agl<.6&&v>=0)P.agl=Math.min(P.agl+dt*6,3);
-  const want=floor+P.agl;P.y+=(want-P.y)*Math.min(1,dt*(want>P.y?9:3));if(P.y<floor)P.y=floor;P.flying=P.agl>.05||v>0}
+  /* Space climbs, C or Ctrl dives; the crow never goes below the ground or a roof */
+  let want;
+  if(RM){/* real Rome: the crow keeps a fixed height above sea level so the view does not bob over hills and roofs; it only rises when something taller is below */
+   if(!isFinite(P.alt))P.alt=Math.max(floor+40,170);P.alt=Math.max(floor,Math.min(600,P.alt+v*dt*2.2));
+   if(mag>.05&&P.alt<floor+.6&&v>=0)P.alt=Math.min(P.alt+dt*6,floor+3);P.agl=P.alt-floor;want=P.alt}
+  else{if(!isFinite(P.agl))P.agl=Math.max(0,P.y-floor);P.agl=Math.max(0,Math.min(120,P.agl+v*dt));
+   if(mag>.05&&P.agl<.6&&v>=0)P.agl=Math.min(P.agl+dt*6,3);want=floor+P.agl}P.y+=(want-P.y)*Math.min(1,dt*(want>P.y?9:3));if(P.y<floor)P.y=floor;P.flying=P.agl>.05||v>0}
  else if(P.kind==="fish"){const target=Math.max(g2+.3,-1.6)+(keys.Space?1.4:0);P.y+=(target-P.y)*Math.min(1,dt*6)}
  else if(COL&&!swimming){/* solid world: stand on the highest surface within a step, fall with gravity off edges */
   const sup=COL.support(P.x,P.z,P.air?P.y:P.fy,g2);
@@ -2590,4 +2593,4 @@ window.__ui2={toggleBuild,renderStore,PLOTS,BLD:()=>BLD,ICON_OK:()=>ICON_OK};
 
 })();
 </script>
-<script src="collide.js?v=20261129b"></script><script>window.__romeWrapCol&&window.__romeWrapCol()</script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js"></script><script>window.__romeOn&&document.write('<script src="real/people.js?v=20261129b"><\/script>')</script>
+<script src="collide.js?v=20261129b"></script><script>window.__romeWrapCol&&window.__romeWrapCol()</script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js"></script><script>window.__romeOn&&document.write('<script src="real/people.js?v=20261130m"><\/script>')</script>
