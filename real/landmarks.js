@@ -155,6 +155,8 @@ function trees(){const Z=K.Z,heightAt=K.heightAt,rectIn=K.rectIn;const R3=rnd(5)
  for(let i=0;i<26;i++){for(const s of[-1,1]){const x=170+i*7.5,z=402+s*6+i*1.2;if(free(x,z,3))pts.push({x,z,y:heightAt(x,z),sp:"cyp",r:R3()})}}
  /* laurels flank the house of Augustus and the temple of Apollo (recorded: the laurels at Augustus' door) */
  for(const [x,z] of[[150,322],[156,346],[188,322],[184,348],[140,300],[200,300]])if(free(x,z,3))pts.push({x,z,y:heightAt(x,z),sp:"laurel",r:R3()});
+ /* trees a building planted itself (the cypresses on the Mausoleum of Augustus) */
+ for(const p of(window.__romeTrees||[]))pts.push(p);
  /* the solid world: a plain trunk for every tree, kept in the scene but not drawn */
  if(K.COLMESH&&pts.length){const gs=pts.map(p=>{const r=p.sp==="pine"?.38:p.sp==="cyp"?.3:.32;const g=new THREE.CylinderGeometry(r,r*1.15,2.6,8,1,false);g.translate(p.x,p.y+1.3,p.z);return g});
   const cm=new THREE.Mesh(K.merge(gs),new THREE.MeshBasicMaterial());cm.visible=false;K.scene.add(cm);cm.userData.hiddenCol=true;cm.userData.treeCol=true;K.COLMESH.push(cm)}
