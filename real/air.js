@@ -84,7 +84,14 @@ function groundSplat(m){
  m.toneMapped=false;m.customProgramCacheKey=()=>"lookGround";m.needsUpdate=true}
 function scan(){let n=0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh)return;const m=o.material;
  if(m&&!Array.isArray(m)&&m.vertexColors&&m.map&&o.geometry&&o.geometry.attributes.position&&o.geometry.attributes.position.count>20000&&!m.userData.lookGround){m.userData.lookGround=1;groundSplat(m);n++}});return n}
-vivid();{let k=0;const t=setInterval(()=>{vivid();if(++k>40)clearInterval(t)},3000)}if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
+/* 4. faces of two different materials laid in exactly the same plane (a marble facing on a brick wall, a step on a
+   floor) took turns in the depth test and blinked as the camera moved (user 2026-11-30). Every city material now gets
+   its own small fixed depth bias, ordered as the materials were made (details are made after the bulk they sit on),
+   so one of two coincident faces always wins and the picture is steady. ?air=bias0 turns it off. */
+function bias(){if(Q==="bias0"||!K.MAT)return;const keys=Object.keys(K.MAT);
+ keys.forEach((k,i)=>{const m=K.MAT[k];if(!m||!m.isMaterial||m.userData.lkBias)return;m.userData.lkBias=1;if(m.transparent||m.polygonOffset)return;
+  m.polygonOffset=true;m.polygonOffsetFactor=0;m.polygonOffsetUnits=-(i%7);m.needsUpdate=true})}
+vivid();bias();{let k=0;const t=setInterval(()=>{vivid();bias();if(++k>40)clearInterval(t)},3000)}if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
 /* 3. depth precision for the view from above (user 2026-11-30: from the crow's height faces blink while turning or moving).
    The near plane stayed at 30 cm, so at 300 m the depth buffer could not tell apart a roof from the wall top 2 cm
    under it and they took turns. The near plane now follows the height above ground and the distance to the player,
