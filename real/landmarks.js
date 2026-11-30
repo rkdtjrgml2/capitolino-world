@@ -1983,6 +1983,35 @@ NOTREE.octaviae=1;
 if(!K.Z.buildings.some(b=>b.id==="porticus_octaviae"))K.Z.buildings.push({id:"porticus_octaviae",type:"octaviae",ko:"옥타비아 회랑과 두 신전",la:"Porticus Octaviae",cx:-387.5,cz:-139.8,ang:-63.4,L:132,W:119,floor:13.2,
  cert:{pos:"rec",size:"rec",look:"est"},note:"아우구스투스가 누이 옥타비아의 이름으로 세운 회랑(서기 80년 화재 뒤 복구, 지금 남은 모습은 203년 세베루스 재건이라 이 시대보다 늦음). 지금도 서 있는 정문(프로필론)의 위치와 방향, 앞뒤 네 기둥 코린트식 정면, 포르마 우르비스의 이중 열주 사각 회랑 약 119×132 m, 정문을 향해 나란히 선 유피테르 스타토르 신전(로마 첫 대리석 신전, 사방 기둥)과 유노 레기나 신전, 뒤편 옥타비아 쿠리아와 도서관은 기록. 기둥 높이, 두 신전과 홀의 크기와 배치 세부는 추정"});
 
+/* =====================================================================================================
+   Saepta Iulia (planned by Caesar, dedicated by Agrippa 26 BC, burnt AD 80, restored by Domitian and again
+   by Hadrian). Records (Forma Urbis fragments 35hh, 36a and others; Gatti 1937; remains east of the Pantheon
+   and under the Palazzo Doria): a travertine enclosure about 310 by 120 m running north to south on the
+   Agrippan grid of the Pantheon, a long open court framed by covered porticoes, the Porticus Argonautarum on
+   the west (its back wall still stands beside the Pantheon) and the Porticus Meleagri on the east, an arcade
+   of at least eight openings at the north end, a solid party wall to the Diribitorium on the south.
+   Piers about 1.7 m square under the Palazzo Doria. Guesses: heights, column rhythm, the second storey.
+   ===================================================================================================== */
+B.saepta=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,DL=b.L/2,HW=b.W/2,dep=13,h=9;
+ levelRect(b.cx,b.cz,b.ang,b.L+6,b.W+6,Y-.05,8,false);
+ plane(F,"paveT",0,Y+.15,0,b.L-2,b.W-2*dep-2,3);
+ for(const s of[-1,1]){portico(F,-DL+1,DL-1,s,HW-dep-1,dep,Y,"marble",h,{double:true,floor:"paveT",wallMat:"travertine"});
+  /* the upper storey of the outer wall, travertine with windows over the roof */
+  box(F,"travertine",0,Y+h*1.23+dep*.22,s*(HW-.5),b.L,3.2,1)}
+ /* north end: an arcade of eight openings */
+ {const n=8,w=(b.W-2)/n;for(let i=0;i<=n;i++){const z=-HW+1+i*w;box(F,"travertine",-DL+.6,Y,z,1.8,h+2.4,1.8)}
+  for(let i=0;i<n;i++){const z=-HW+1+(i+.5)*w;box(F,"travertine",-DL+.6,Y+h-.6,z,1.8,3,w-1.8)}
+  box(F,"marbleS",-DL+.6,Y+h+2.4,0,2.2,.7,b.W)}
+ /* south end: solid party wall to the Diribitorium, with the vote bridge (pons) as a raised walk inside */
+ box(F,"travertine",DL-.5,Y,0,1,h+3,b.W);
+ box(F,"marble",DL-6,Y,0,7,1.6,b.W-2*dep-6);for(let k=0;k<6;k++)box(F,"marble",DL-10-k*.32,Y,0,.32,1.6*(6-k)/6,6);
+ /* works of art Pliny saw here: groups on bases along the court */
+ for(let i=-3;i<=3;i++)if(i){box(F,"marble",i*38,Y,0,2.4,1.4,2.4);put(STATUE,"marbleS",mul(F,M(i*38,Y+1.4,0),RY(i>0?0:Math.PI),SC(2.4,2.4,2.4)))}
+ b._busy=true};
+NOTREE.saepta=1;
+if(!K.Z.buildings.some(b=>b.id==="saepta_iulia"))K.Z.buildings.push({id:"saepta_iulia",type:"saepta",ko:"사이프타 율리아 (투표장 회랑)",la:"Saepta Iulia",cx:-459,cz:-655,ang:86.1,L:310,W:120,floor:14,
+ cert:{pos:"rec",size:"rec",look:"est"},note:"카이사르가 계획하고 아그리파가 서기전 26년 봉헌한 민회 투표장. 서기 80년 화재 뒤 도미티아누스와 하드리아누스가 다시 지음. 판테온 바로 동쪽, 남북 약 310×120 m 트래버틴 울타리, 가운데 열린 마당, 서쪽 아르고나우타이 회랑(뒷벽이 판테온 옆에 남음)과 동쪽 멜레아그로스 회랑, 북쪽 끝 여덟 칸 아케이드, 남쪽 디리비토리움과의 막힌 벽은 기록(포르마 우르비스 조각, 발굴). 이 시대엔 투표보다 사치품 시장과 구경거리 장소. 높이, 기둥 간격, 2층 여부, 조각 배치는 추정"});
+
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
 })();
