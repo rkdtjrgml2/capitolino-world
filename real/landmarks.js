@@ -1784,7 +1784,11 @@ for(const e of[
   cert:{pos:"rec",size:"rec",look:"est"},note:"서기전 46년 무렵. 1880년대에 다시 짓기 전 길이 48 m, 폭 8.2 m, 가운데 23.65 m 아치와 양옆 5.8 m 아치는 기록(지금 다리의 가운데 아치가 옛것). 지금 강폭에 맞춘 양끝 둑과 아치 높이는 추정"},
  {id:"pons_aemilius",type:"pons",ko:"아이밀리우스 다리",la:"Pons Aemilius",cx:-369.8,cz:278.7,ang:167,L:156,W:9,crown:19.5,mat:"travertine",cut:true,
   parts:[["a",6],["s",12,3.5],["p",7,0],["s",13,4.5],["p",8,4.6],["s",24,9.5],["p",8,4.6],["s",24,9.5],["p",8,4.6],["s",22,8],["p",7,0],["s",11,3.5],["a",6]],
-  cert:{pos:"rec",size:"est",look:"est"},note:"로마 최초의 돌다리. 서기전 179년 교각, 서기전 142년 아치, 아우구스투스가 고침. 강 가운데 남은 아치 하나(폰테 로토)의 자리와 방향은 OSM 실측, 남은 아치 폭 약 24 m, 교각의 뾰족한 물가름돌과 홍수 구멍은 남은 유적대로. 아치 여섯 개 구성, 길이(지금 강폭에 맞춤)와 높이는 추정"}
+  cert:{pos:"rec",size:"est",look:"est"},note:"로마 최초의 돌다리. 서기전 179년 교각, 서기전 142년 아치, 아우구스투스가 고침. 강 가운데 남은 아치 하나(폰테 로토)의 자리와 방향은 OSM 실측, 남은 아치 폭 약 24 m, 교각의 뾰족한 물가름돌과 홍수 구멍은 남은 유적대로. 아치 여섯 개 구성, 길이(지금 강폭에 맞춤)와 높이는 추정"},
+ {id:"pons_aelius",type:"pons",ko:"아일리우스 다리",la:"Pons Aelius",cx:-1420.1,cz:-1123.4,ang:86.4,L:135,W:10.95,crown:18.4,mat:"travertine",cut:true,
+  parts:[["a",4],["s",7,3],["p",4,0],["s",7,3],["p",6,0],["s",18,8.5],["p",7,4.2],["s",18,8.5],["p",7,4.2],["s",18,8.5],["p",6,0],["s",7,3],["p",4,0],["s",7,3],["p",4,0],["s",7,3],["a",4]],
+  insc:["IMP·CAESAR·DIVI·TRAIANI·PARTHICI·FILIVS","DIVI·NERVAE·NEPOS·TRAIANVS·HADRIANVS·AVG","PONTIF·MAX·TRIB·POTEST·XVIII·COS·III·P·P·FECIT"],
+  cert:{pos:"rec",size:"rec",look:"est"},note:"서기 134년 하드리아누스가 자기 영묘로 건너가려고 놓은 다리(지금의 산탄젤로 다리). 가운데 큰 아치 셋과 양쪽 경사로의 작은 아치(영묘 쪽 둘, 시내 쪽 셋), 폭 10.95 m, 길이 약 135 m, 영묘와 한 줄로 놓인 위치는 기록. 비문은 중세 순례 안내서(아인지델른)에 옮겨 적힌 대로. 아치 높이와 난간은 추정. 베르니니의 천사상은 1600년대 것이라 넣지 않음"}
 ])if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(e);
 
 /* the travertine ship's prow at the downstream tip of the Tiber Island (first century BC, remains with the staff of Aesculapius) */
