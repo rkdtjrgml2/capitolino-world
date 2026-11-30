@@ -915,6 +915,82 @@ B.mausHad=function(b){const y0=b.y0,L=b.L,H=b.hBase,R=b.D/2,a=b.ang*Math.PI/180,
   for(const z of[-L/2-7.1,-L/2-.05]){const e=new THREE.Shape();e.moveTo(L/2+18,0);e.lineTo(-L/2+20,H);e.lineTo(-L/2,H);e.lineTo(-L/2,H+.5);e.lineTo(-L/2+20,H+.5);e.lineTo(L/2+18,.5);e.lineTo(L/2+18,0);
    const eg=new THREE.ExtrudeGeometry(e,{depth:.15,bevelEnabled:false});eg.translate(0,0,z);put(eg,"wood",F)}}
  b._busy=true};
+/* The Baths of Agrippa (Thermae Agrippae), the first great public baths of Rome (25 to 19 BC), burnt in AD 80 and restored, and
+   still in use in Hadrian's day beside his new Pantheon. Records: the standing curve of the great round hall (the Arco della Ciambella,
+   about 25 m across inside), the Forma Urbis fragments 37, the drawings of Palladio and Peruzzi, Huelsen 1910, and the Basilica of Neptune
+   behind the Pantheon with its dolphin and trident frieze (a hall about 45 x 19 m). Positions of the round hall and of the basilica come
+   from the remains; the outline of the block, the rooms around the round hall and all heights are reconstructions. */
+B.thermaeAgr=function(b){const L=b.L,W=b.W,y0=b.y0,BY=.4,a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ const loc=(x,z)=>{const dx=x-b.cx,dz=z-b.cz;return [dx*ca+dz*sa,-dx*sa+dz*ca]};
+ levelRect(b,L,W,y0-.05,4,10);const F=frame(b.cx,b.cz,b.ang,y0);const hu=L/2,hv=W/2;
+ const [ru,rv]=loc(...b.rot);
+ /* the floor of the block, and the outer wall with its doors */
+ box(F,"travertine",0,-1.2,0,L,1.2+BY,W);
+ room(F,"brick",0,0,L,W,BY,15,1.6,[{s:"x-",o:rv,w:6,h:8},{s:"x-",o:24,w:5,h:6},{s:"z+",o:-18,w:5,h:6},{s:"z+",o:40,w:5,h:6},{s:"x+",o:22,w:5,h:6},{s:"z-",o:-40,w:4,h:6}],y0);
+ box(F,"marbleS",0,BY+15,hv-.8,L+.4,.5,1.8);box(F,"marbleS",0,BY+15,-hv+.8,L+.4,.5,1.8);box(F,"marbleS",hu-.8,BY+15,0,1.8,.5,W);box(F,"marbleS",-hu+.8,BY+15,0,1.8,.5,W);
+ /* small high windows round the outside */
+ for(let u=-hu+8;u<hu-4;u+=9)for(const s of[-1,1])box(F,"dark",u,BY+10,s*(hv+.02),3.2,2.6,.1);
+ for(let v=-hv+8;v<hv-4;v+=9)for(const s of[-1,1])if(Math.abs(v-rv)>5)box(F,"dark",s*(hu+.02),BY+10,v,.1,2.6,3.2);
+ const hall=(cx,cz,l,w,h,doors,mat)=>{room(F,mat||"brick",cx,cz,l,w,BY,h,1.4,doors||[],y0);box(F,"tile",cx,BY+h,cz,l+.6,.5,w+.6)};
+ /* --- the bath suite on the axis of the round hall: open pool, cold hall, warm room, the round hall --- */
+ {const nu=-41;/* the natatio, open to the sky */
+  for(const s of[-1,1]){box(F,"marbleS",nu+s*10,BY,rv,.5,.4,30);box(F,"marbleS",nu,BY,rv+s*15,20,.4,.5)}
+  const wg=new THREE.PlaneGeometry(19.4,29.4);wg.rotateX(-Math.PI/2);const wp=new THREE.Vector3(nu,BY+.35,rv).applyMatrix4(F);
+  const wm=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x3f7f93,roughness:.08,metalness:.1,transparent:true,opacity:.8}));wm.position.copy(wp);wm.rotation.y=-a;scene.add(wm);
+  box(F,"marbleS",nu,BY,rv,19.4,.2,29.4);
+  for(let i=0;i<=7;i++)column(F,nu+11.5,BY,rv-14+i*4,7,"cor");box(F,"marble",nu+11.5,BY+7,rv,1.4,.9,30);
+  for(const s of[-1,1])box(F,"marbleS",nu-3,BY,rv+s*13,1.2,2.2,1.2)}
+ {const fu=-13;/* the frigidarium, a tall hall with four granite columns */
+  hall(fu,rv,26,34,22,[{s:"x-",o:0,w:8,h:10},{s:"x+",o:0,w:6,h:8},{s:"z+",o:0,w:5,h:7},{s:"z-",o:0,w:5,h:7}]);
+  gable(F,"tile",fu,BY+22.5,rv,27,35,4,"brick");for(const s of[-1,1])box(F,"dark",fu,BY+15,rv+s*17.05,12,5,.15);
+  for(const x of[-7,7])for(const s of[-1,1])column(F,fu+x,BY,rv+s*10,13,"cor");box(F,"sectile",fu,BY,rv,23,.04,31);
+  for(const s of[-1,1]){box(F,"marbleS",fu,BY,rv+s*14.2,9,.9,3);const g=new THREE.PlaneGeometry(8.4,2.6);g.rotateX(-Math.PI/2);const p=new THREE.Vector3(fu,BY+.75,rv+s*14.2).applyMatrix4(F);
+   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x4a8aa0,roughness:.08,transparent:true,opacity:.75}));m.position.copy(p);m.rotation.y=-a;scene.add(m)}}
+ hall(9,rv,14,16,14,[{s:"x-",o:0,w:6,h:8},{s:"x+",o:0,w:6,h:8}]);box(F,"sectile",9,BY,rv,11.4,.04,13.4);
+ /* the round hall: a brick drum with niches, a concrete dome with an eye; the door to the warm room and one to the east rooms */
+ {const Ri=12.5,Ro=15,H=18;const mid=(Ri+Ro)/2,t=Ro-Ri;
+  for(const [a0,a1] of[[-76,166],[194,256]])arcRun(F,"brick",ru,rv,mid,a0,a1,BY,H,t,Math.round((a1-a0)/6));
+  for(const [a0,a1] of[[-102,-76],[166,194]]){arcRun(F,"brick",ru,rv,mid,a0,a1,BY+9,H-9,t,5)}
+  arcRun(F,"marbleS",ru,rv,Ri-.15,-76,256,BY,1.2,.3,54);arcRun(F,"marbleS",ru,rv,Ri+.3,-180,180,BY+H-.6,.6,1.2,60);arcRun(F,"marbleS",ru,rv,Ro+.25,-180,180,BY+H,.7,.6,60);
+  for(const k of[-45,0,45,90,135,225])arcRun(F,"dark",ru,rv,Ri-.05,k-9,k+9,BY+1.5,7,.1,4);/* the big niches inside */
+  for(const k of[-45,0,45,90,135,180,225])arcRun(F,"dark",ru,rv,Ro+.06,k-7,k+7,BY+11,4.5,.1,3);/* windows high on the drum */
+  const prof=[];const n=14;for(let i=0;i<=n;i++){const th=i/n*Math.PI/2;const r=Math.max(2.6,Ro*Math.cos(th));prof.push([r,BY+H+Ro*.82*Math.sin(th)]);if(r<=2.6)break}
+  const top=prof[prof.length-1][1];const inner=[];for(let i=n;i>=0;i--){const th=i/n*Math.PI/2;const r=Math.max(2.6,Ri*Math.cos(th));const y=BY+H+Ri*.82*Math.sin(th);if(r<=2.6&&y>top-1.2)continue;inner.push([r,y])}
+  const pts=prof.concat([[2.6,top-1.4]]).concat(inner);
+  const M0=tMul(F,tT(ru,0,rv));put(lathe(pts,48),"plaster",M0);put(lathe(pts.slice().reverse(),48),"plaster",M0);
+  const fg=new THREE.CircleGeometry(Ri,48);fg.rotateX(-Math.PI/2);put(fg,"sectile",tMul(F,tT(ru,BY+.03,rv)));
+  box(F,"marbleS",ru+3,BY,rv,5,.8,3)}
+ /* heated rooms east of the round hall, opening off it */
+ hall(ru,-hv+6.4,18,10,12,[{s:"z+",o:0,w:4,h:6},{s:"x-",o:0,w:4,h:6}]);
+ /* --- west half: the palaestra court with porticoes, the dressing rooms behind it --- */
+ {const cu=-18,cv=23,l=62,w=30,sp=4;
+  for(let i=0;i<=Math.round(l/sp);i++)for(const z of[-w/2,w/2])column(F,cu-l/2+i*l/Math.round(l/sp),BY,cv+z,7,"cor");
+  for(let i=1;i<Math.round(w/sp);i++)for(const x of[-l/2,l/2])column(F,cu+x,BY,cv-w/2+i*w/Math.round(w/sp),7,"cor");
+  for(const z of[-w/2-2.5,w/2+2.5])box(F,"tile",cu,BY+7.6,cv+z,l+10,.4,5.4);for(const x of[-l/2-2.5,l/2+2.5])box(F,"tile",cu+x,BY+7.6,cv,5.4,.4,w);
+  box(F,"sand",cu,BY,cv,l-1,.03,w-1)}
+ hall(40,23,30,30,13,[{s:"x-",o:0,w:5,h:6},{s:"z-",o:0,w:4,h:6},{s:"x+",o:0,w:5,h:6}]);box(F,"sectile",40,BY,23,27,.04,27);
+ for(let k=0;k<6;k++)box(F,"marbleS",28+k*4.4,BY,35.6,3.6,.6,1.6);
+ /* --- the Basilica of Neptune behind the Pantheon: a long hall with columns, niches and the dolphin frieze --- */
+ {const [nu,nv]=loc(...b.nept);const l=20,w=46,h=18;
+  hall(nu,nv,l,w,h,[{s:"z+",o:0,w:5,h:8},{s:"z-",o:0,w:5,h:8},{s:"x+",o:0,w:7,h:10}],"brick");box(F,"travertine",nu,-1,nv,l+.4,1+BY-.02,w+.4);
+  box(F,"sectile",nu,BY,nv,l-3,.04,w-3);
+  for(let i=0;i<8;i++)for(const s of[-1,1])column(F,nu+s*(l/2-3),BY,nv-w/2+4+i*(w-8)/7,11,"cor");
+  for(let i=0;i<5;i++)if(i!==2)box(F,"dark",nu-l/2+1.42,BY+3,nv-w/2+7+i*(w-14)/4,.1,6,3.4);
+  if(!MAT.nept)MAT.nept=new THREE.MeshStandardMaterial({roughness:.5,map:canvasTex(1024,96,(x,W_,H_)=>{x.fillStyle="#e8e2d6";x.fillRect(0,0,W_,H_);
+   x.fillStyle="#cfc6b6";x.fillRect(0,0,W_,8);x.fillRect(0,H_-10,W_,10);const R=rnd(31);
+   for(let k=0;k<8;k++){const cx=k*128+64;x.save();x.translate(cx,H_/2);
+    for(const s of[-1,1]){x.save();x.scale(s,1);x.strokeStyle="#9c9283";x.fillStyle="#d9d1c3";x.lineWidth=3;x.beginPath();x.moveTo(8,-6);x.bezierCurveTo(30,-34,62,-18,58,6);x.bezierCurveTo(54,22,30,26,16,14);x.closePath();x.fill();x.stroke();
+     x.beginPath();x.moveTo(56,2);x.lineTo(64,-10);x.lineTo(62,10);x.closePath();x.stroke();x.restore()}
+    x.strokeStyle="#8c8273";x.lineWidth=4;x.beginPath();x.moveTo(0,-34);x.lineTo(0,34);x.moveTo(-9,-24);x.lineTo(-9,-34);x.moveTo(9,-24);x.lineTo(9,-34);x.moveTo(-9,-24);x.lineTo(9,-24);x.stroke();x.restore();
+    x.fillStyle="rgba(120,110,95,"+(.05+R()*.06)+")";x.fillRect(k*128,10,128,H_-20)}},[1,1])});
+  for(const s of[-1,1]){const g=new THREE.PlaneGeometry(w-2,1.6);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*(w-2)/16);
+   put(g,"nept",tMul(F,tT(nu+s*(l/2+.03),BY+h-2.2,nv),tRY(s*Math.PI/2)),true);
+   const gi=new THREE.PlaneGeometry(w-4,1.4);const ui=gi.attributes.uv;for(let i=0;i<ui.count;i++)ui.setX(i,ui.getX(i)*(w-4)/16);
+   put(gi,"nept",tMul(F,tT(nu+s*(l/2-1.42),BY+11.4,nv),tRY(-s*Math.PI/2)),true)}
+  box(F,"marbleS",nu,BY+h-.6,nv,l+1.2,.6,w+1.2)}
+ /* the street in front, toward the Pantheon */
+ box(F,"travertine",-hu-6,-.95,rv,12,1,24);
+};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
