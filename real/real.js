@@ -820,6 +820,58 @@ B.porticusAem=function(b){const L=b.L,W=b.W,N=b.n||50,P=L/N,pw=P-8.3,Ri=(P-pw)/2
   /* travertine thresholds */
   box(F,"travertine",uc,yy-.2,vv-e*.45,dw+.6,.25,1.1)}
  b._busy=true};
+/* Mausoleum of Augustus (28 BC): a drum 87 m across (300 Roman feet) of concrete faced with travertine, about 12 m high,
+   under an earth mound planted with evergreen trees (Strabo 5.3.8), a second drum and the bronze statue of Augustus on
+   top; the entrance on the south with the bronze pillars of the Res Gestae and two granite obelisks. Inside, a passage
+   to a ring corridor round the core and the round burial chamber with its central pillar and niches (excavated plan).
+   Outline from OSM; the heights above the drum, the mound profile and the statue are estimated */
+B.mausAug=function(b){const y0=b.y0,R=b.D/2,F=frame(b.cx,b.cz,0,y0),dw=3.6,g=2*Math.asin((dw/2+.6)/R);
+ for(let j=0;j<T.nz;j++)for(let i=0;i<T.nx;i++){const d=Math.hypot(T.x0+i*T.step-b.cx,T.z0+j*T.step-b.cz),o=j*T.nx+i;
+  if(d<=R+14)T.h[o]=Math.round((y0-.1)*10);else if(d<R+40){const k=(d-R-14)/26;T.h[o]=Math.round((y0-.1)*10*(1-k)+T.h[o]*k)}}
+ /* a ring sector in the ground plan (angle 0 east, -90 south), raised from y to y+h */
+ const sector=(mat,r0,r1,a0,a1,y,h)=>{const sh=new THREE.Shape();sh.moveTo(r1*Math.cos(a0),r1*Math.sin(a0));sh.absarc(0,0,r1,a0,a1,false);
+  if(r0>0){sh.lineTo(r0*Math.cos(a1),r0*Math.sin(a1));sh.absarc(0,0,r0,a1,a0,true)}else sh.lineTo(0,0);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:Math.max(8,Math.round(r1*1.2))});geo.rotateX(-Math.PI/2);geo.translate(0,y,0);put(geo,mat,F)};
+ const S=-Math.PI/2,N=Math.PI/2,FULL=[0,Math.PI*2];
+ /* floor inside, the drum, its base, frieze and cornice */
+ sector("brick",0,R-2,...FULL,-.6,.6);
+ sector("travertine",R-2,R,S+g/2,S+2*Math.PI-g/2,0,12);sector("travertine",R-2,R,S-g/2,S+g/2,6.6,5.4);
+ sector("travertine",R,R+1.2,...FULL,-.6,.45);sector("travertine",R,R+.6,...FULL,-.6,.9);
+ sector("marble",R,R+.18,...FULL,9.3,1.5);sector("travertine",R-.3,R+.7,...FULL,11.2,.8);
+ /* the mound and the upper drum, as surfaces of revolution */
+ const lathe=(mat,pts)=>{for(const P of[pts,pts.slice().reverse()]){const geo=new THREE.LatheGeometry(P.map(([r,y])=>new THREE.Vector2(r,y)),72);put(geo,mat,F)}};
+ const M1=[[R+.6,12],[R-.6,12.3],[R-6,15.6],[R-12,19.2],[R-18,22.4],[R-24,24.8],[17.4,25.6],[16.6,25.6]].reverse(),R2=16.6;
+ lathe("lawn",M1);
+ sector("travertine",R2-1.6,R2,...FULL,25,8);sector("marble",R2,R2+.14,...FULL,30.6,1.2);sector("travertine",R2-.2,R2+.5,...FULL,32.4,.7);
+ const M2=[[R2+.3,33.1],[R2-2,33.6],[R2-6,35.6],[R2-10,37.3],[3,38.1],[0,38.2]].reverse();lathe("lawn",M2);
+ cyl(F,"marble",0,38,0,2.8,.6,24);cyl(F,"marble",0,38.6,0,2.3,2.6,24);cyl(F,"marble",0,41.2,0,2.7,.5,24);
+ {const p=new THREE.Vector3(0,41.7,0).applyMatrix4(F);INSIDE.push({id:b.id,x:p.x,z:p.z,y:p.y,r:0,statue:{x:p.x,y:p.y,z:p.z,yaw:0,scale:4.2/1.8,look:"cit",gilt:1}})}
+ /* evergreen trees on the mound: cypresses in rings (the planting pattern is a guess) */
+ const hM=(P,r)=>{for(let i=0;i<P.length-1;i++){const [ra,ya]=P[i],[rb,yb]=P[i+1];if((r-ra)*(r-rb)<=0)return ya+(yb-ya)*(r-ra)/(rb-ra||1)}return P[P.length-1][1]};
+ const TR=window.__romeTrees||(window.__romeTrees=[]);let sd=7;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ for(const [r,n] of[[R-5,46],[R-12,36],[R-19,26],[R2-5,14]]){const P=r>R2?M1:M2;for(let k=0;k<n;k++){const a=(k+.5*(n%2))/n*Math.PI*2+rr()*.05;const x=Math.cos(a)*r,z=Math.sin(a)*r;
+  if(r>R2&&Math.abs(Math.atan2(z,x)-N)<.12)continue;const w=new THREE.Vector3(x,hM(P,r),z).applyMatrix4(F);TR.push({x:w.x,z:w.z,y:w.y-.15,sp:"cyp",r:rr()})}}
+ /* the entrance passage through the drum, the ring corridor and the core */
+ const HD=6;box(F,"travertine",0,0,(R+19.7)/2,dw+2,.02,R-19.7);
+ for(const s of[-1,1])box(F,"tufa",s*(dw/2+.5),0,(R-1+19.7)/2,1,HD+.6,R-1-19.7);box(F,"tufa",0,HD,(R-1+19.7)/2,dw+2,.8,R-1-19.7);
+ const gc=2*Math.asin((dw/2+.2)/19.7);sector("tufa",18.5,19.7,S+gc/2,S+2*Math.PI-gc/2,0,HD+.6);sector("tufa",18.5,19.7,S-gc/2,S+gc/2,HD,.6);
+ sector("tufa",14.3,19.7,...FULL,HD+.6,.6);
+ const pw=2.8,gk=2*Math.asin((pw/2+.2)/15.5);sector("tufa",14.3,15.5,N+gk/2,N+2*Math.PI-gk/2,0,HD+.6);sector("tufa",14.3,15.5,N-gk/2,N+gk/2,4.4,HD+.6-4.4);
+ /* passage through the core to the burial chamber, on the north */
+ for(const s of[-1,1])box(F,"tufa",s*(pw/2+.4),0,-(7.2+14.3)/2,.8,HD+.6,14.3-7.2);box(F,"tufa",0,4.4,-(7.2+14.3)/2,pw+1.6,.6,14.3-7.2);
+ sector("tufa",7.2,14.3,...FULL,HD+.6,.6);
+ const gp=2*Math.asin((pw/2+.2)/7.2);sector("marble",6,7.2,N+gp/2,N+2*Math.PI-gp/2,0,8);sector("marble",6,7.2,N-gp/2,N+gp/2,4.4,3.6);sector("marble",0,7.2,...FULL,8,.6);
+ sector("marbleS",0,6,...FULL,0,.04);cyl(F,"marble",0,0,0,1.7,8,24);
+ /* three niches for the urns in the chamber wall, the travertine door frame outside */
+ for(const a of[0,Math.PI,S]){const x=Math.cos(a)*5.95,z=-Math.sin(a)*5.95;const Fn=tMul(F,tT(x,0,z),tRY(Math.atan2(x,z)));box(Fn,"dark",0,1.2,0,2,2.6,.1);box(Fn,"marble",0,1.1,-.3,2.4,.12,.7)}
+ for(const s of[-1,1])box(F,"travertine",s*(dw/2+.45),0,R+.25,.9,6.8,.6);box(F,"travertine",0,6.6,R+.25,dw+1.8,1,.6);
+ /* the Res Gestae on two bronze pillars at the door, and the two granite obelisks of the forecourt */
+ for(const s of[-1,1]){box(F,"travertine",s*4.6,-.1,R+3,1.6,.8,1.6);box(F,"bronze",s*4.6,.7,R+3,1.2,4.6,1.2);box(F,"travertine",s*4.6,5.3,R+3,1.6,.4,1.6);
+  const ox=s*11,oz=R+9;box(F,"travertine",ox,-.1,oz,3.2,1.2,3.2);box(F,"marble",ox,1.1,oz,2.6,1.6,2.6);
+  const sh=new THREE.CylinderGeometry(.82,1.15,14.75,4,1);sh.rotateY(Math.PI/4);sh.translate(ox,2.7+14.75/2,oz);put(sh,"granR",F);
+  const tp=new THREE.ConeGeometry(.82,1.1,4);tp.rotateY(Math.PI/4);tp.translate(ox,2.7+14.75+.55,oz);put(tp,"bronze",F)}
+ box(F,"travertine",0,-.6,R+8,30,.62,14);
+ b._busy=true};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
