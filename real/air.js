@@ -98,14 +98,42 @@ function roofFade(){if(Q==="roof0")return;for(const k of["imbrex","giltImbrex"])
  m.transparent=true;m.depthWrite=true;const prev=m.onBeforeCompile;m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);
   sh.fragmentShader=sh.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\ngl_FragColor.a*=1.-smoothstep(60.,170.,length(vViewPosition));")};
  const k0=m.customProgramCacheKey?m.customProgramCacheKey():"";m.customProgramCacheKey=()=>k0+"lkFade";m.needsUpdate=true}}
-vivid();bias();roofFade();{let k=0;const t=setInterval(()=>{/* 5. the cover tiles (imbrex) are thin half round ridges; from far away each is narrower than a pixel, so they sparkled
+/* 6. weathering (user 2026-11-30: better materials). Stone, brick, plaster and tile were the same tone over a whole
+   wall, so walls read as printed cards. Every textured city material now carries slow stains and lighter sun bleached
+   patches in world space (a few metres and tens of metres across), and white stone is a touch less than paper white
+   so it no longer burns out in the sun. ?air=weather0 turns it off. */
+const WEATHER_SKIP={lawn:1,hedge:1,water:1,path:1,gold:1,bronze:1,bronzeS:1,giltTile:1,giltImbrex:1,giltDome:1};
+const WHITE={marble:.9,marbleS:.9,travertine:.92,plaster:.92,stucco:.92,seat:.92,seatM:.92};
+function weather(){if(Q==="weather0"||!K.MAT)return;for(const [k,m] of Object.entries(K.MAT)){if(!m||!m.isMaterial||m.userData.lkWeather||WEATHER_SKIP[k]||m.transparent||!m.map)continue;m.userData.lkWeather=1;
+ if(WHITE[k]&&m.color)m.color.multiplyScalar(WHITE[k]);const prev=m.onBeforeCompile;
+ m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);
+  sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 lkW2;").replace("#include <project_vertex>",
+   "#include <project_vertex>\n{vec4 w=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;\n#endif\nlkW2=(modelMatrix*w).xyz;}");
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 lkW2;\nfloat lkH2(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat lkN3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(lkH2(i),lkH2(i+vec3(1,0,0)),f.x),mix(lkH2(i+vec3(0,1,0)),lkH2(i+vec3(1,1,0)),f.x),f.y),mix(mix(lkH2(i+vec3(0,0,1)),lkH2(i+vec3(1,0,1)),f.x),mix(lkH2(i+vec3(0,1,1)),lkH2(i+vec3(1,1,1)),f.x),f.y),f.z);}")
+   .replace("#include <map_fragment>","#include <map_fragment>\n{float a=lkN3(lkW2*.045),b=lkN3(lkW2*.32+3.7),c=lkN3(lkW2*vec3(.6,.11,.6)+9.1);\nfloat st=smoothstep(.55,.85,b*.65+c*.35)*.2;float bl=smoothstep(.6,.9,a)*.1;\ndiffuseColor.rgb*=(1.-st)*(1.+bl)*(.95+.1*a);}")};
+ const k0=m.customProgramCacheKey?m.customProgramCacheKey():"";m.customProgramCacheKey=()=>k0+"lkWeather";m.needsUpdate=true}}
+vivid();bias();roofFade();weather();{let k=0;const t=setInterval(()=>{/* 5. the cover tiles (imbrex) are thin half round ridges; from far away each is narrower than a pixel, so they sparkled
    as the camera moved (measured on a real GPU: 88 percent of the remaining shimmer came from roofs). They now fade out
    between 60 and 170 m, where the tiled roof texture underneath carries the pattern. ?air=roof0 turns it off. */
 function roofFade(){if(Q==="roof0")return;for(const k of["imbrex","giltImbrex"]){const m=K.MAT&&K.MAT[k];if(!m||m.userData.lkFade)continue;m.userData.lkFade=1;
  m.transparent=true;m.depthWrite=true;const prev=m.onBeforeCompile;m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);
   sh.fragmentShader=sh.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\ngl_FragColor.a*=1.-smoothstep(60.,170.,length(vViewPosition));")};
  const k0=m.customProgramCacheKey?m.customProgramCacheKey():"";m.customProgramCacheKey=()=>k0+"lkFade";m.needsUpdate=true}}
-vivid();bias();roofFade();if(++k>40)clearInterval(t)},3000)}if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
+/* 6. weathering (user 2026-11-30: better materials). Stone, brick, plaster and tile were the same tone over a whole
+   wall, so walls read as printed cards. Every textured city material now carries slow stains and lighter sun bleached
+   patches in world space (a few metres and tens of metres across), and white stone is a touch less than paper white
+   so it no longer burns out in the sun. ?air=weather0 turns it off. */
+const WEATHER_SKIP={lawn:1,hedge:1,water:1,path:1,gold:1,bronze:1,bronzeS:1,giltTile:1,giltImbrex:1,giltDome:1};
+const WHITE={marble:.9,marbleS:.9,travertine:.92,plaster:.92,stucco:.92,seat:.92,seatM:.92};
+function weather(){if(Q==="weather0"||!K.MAT)return;for(const [k,m] of Object.entries(K.MAT)){if(!m||!m.isMaterial||m.userData.lkWeather||WEATHER_SKIP[k]||m.transparent||!m.map)continue;m.userData.lkWeather=1;
+ if(WHITE[k]&&m.color)m.color.multiplyScalar(WHITE[k]);const prev=m.onBeforeCompile;
+ m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);
+  sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 lkW2;").replace("#include <project_vertex>",
+   "#include <project_vertex>\n{vec4 w=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;\n#endif\nlkW2=(modelMatrix*w).xyz;}");
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 lkW2;\nfloat lkH2(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat lkN3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(lkH2(i),lkH2(i+vec3(1,0,0)),f.x),mix(lkH2(i+vec3(0,1,0)),lkH2(i+vec3(1,1,0)),f.x),f.y),mix(mix(lkH2(i+vec3(0,0,1)),lkH2(i+vec3(1,0,1)),f.x),mix(lkH2(i+vec3(0,1,1)),lkH2(i+vec3(1,1,1)),f.x),f.y),f.z);}")
+   .replace("#include <map_fragment>","#include <map_fragment>\n{float a=lkN3(lkW2*.045),b=lkN3(lkW2*.32+3.7),c=lkN3(lkW2*vec3(.6,.11,.6)+9.1);\nfloat st=smoothstep(.55,.85,b*.65+c*.35)*.2;float bl=smoothstep(.6,.9,a)*.1;\ndiffuseColor.rgb*=(1.-st)*(1.+bl)*(.95+.1*a);}")};
+ const k0=m.customProgramCacheKey?m.customProgramCacheKey():"";m.customProgramCacheKey=()=>k0+"lkWeather";m.needsUpdate=true}}
+vivid();bias();roofFade();weather();if(++k>40)clearInterval(t)},3000)}if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
 /* 3. depth precision for the view from above (user 2026-11-30: from the crow's height faces blink while turning or moving).
    The near plane stayed at 30 cm, so at 300 m the depth buffer could not tell apart a roof from the wall top 2 cm
    under it and they took turns. The near plane now follows the height above ground and the distance to the player,
