@@ -1765,6 +1765,10 @@ B.pons=function(b){const F=frame(b.cx,b.cz,b.ang,0),W=b.W,a=b.ang*Math.PI/180,ca
  const pp=new THREE.Shape();pp.moveTo(xa,deck(xa)-.3);for(let i=0;i<=40;i++){const x=xa+i*Ltot/40;pp.lineTo(x,deck(x)+1.1)}for(let i=40;i>=0;i--){const x=xa+i*Ltot/40;pp.lineTo(x,deck(x)-.3)}
  for(const s of[-1,1]){const g=new THREE.ExtrudeGeometry(pp,{depth:.45,bevelEnabled:false});g.translate(0,0,s>0?W/2-.45:-W/2);put(g,"travertine",F)}
  {const g=new THREE.PlaneGeometry(Ltot,W-.9,40,1);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,deck(p.getX(i))+.03);put(g,"selceT",F)}
+ /* pointed cutwaters on the piers, up to the springing (Pons Aemilius) */
+ if(b.cut){let x=xa;for(const p of b.parts){if(p[0]==="p"){const xc=x+p[1]/2,pw=p[1],h=SPR+1-BOT;for(const s of[-1,1]){const c=new THREE.Shape();c.moveTo(xc-pw/2,s*W/2);c.lineTo(xc,s*(W/2+pw*.62));c.lineTo(xc+pw/2,s*W/2);c.lineTo(xc-pw/2,s*W/2);
+   const g=new THREE.ExtrudeGeometry(c,{depth:h,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,BOT+h,0);put(g,"travertine",F);
+   const k=new THREE.ConeGeometry(pw*.5,2.2,3,1);k.rotateY(s>0?Math.PI/2:-Math.PI/2);put(k,"travertine",mul(F,M(xc,BOT+h+1.1,s*(W/2+pw*.21)),SC(1,1,1.24)))}}x+=p[1]}}
  if(b.insc){const id="inscr_"+b.id;MAT[id]=inscriptionMat(b.insc,7,1.4);for(const s of[-1,1])put(new THREE.PlaneGeometry(7,1.4),id,mul(F,M(0,deck(0)-1.6,s*(W/2+.03)),RY(s>0?0:Math.PI)),true)}
  for(const e of[xa,xb])levelRect(b.cx+e*ca,b.cz+e*sa,b.ang,8,W+4,gy(e)-.05,6,false);
  b._busy=true};
@@ -1775,7 +1779,10 @@ for(const e of[
   cert:{pos:"rec",size:"rec",look:"rec"},note:"서기전 62년 도로 감독관 루키우스 파브리키우스가 지음. 길이 62 m, 폭 5.5 m, 24.5 m 아치 둘, 가운데 교각의 작은 홍수용 아치, 응회암 심에 벽돌과 트래버틴 마감, 아치 위 비문은 기록. 지금도 쓰는 로마에서 가장 오래된 다리. 강둑으로 내려가는 경사와 난간은 추정"},
  {id:"pons_cestius",type:"pons",ko:"케스티우스 다리",la:"Pons Cestius",cx:-521,cz:195.3,ang:106.8,L:79,W:8.2,crown:18,mat:"travertine",
   parts:[["a",15.5],["s",5.8,2.9],["p",6.4,0],["s",23.65,9],["p",6.4,0],["s",5.8,2.9],["a",15.5]],
-  cert:{pos:"rec",size:"rec",look:"est"},note:"서기전 46년 무렵. 1880년대에 다시 짓기 전 길이 48 m, 폭 8.2 m, 가운데 23.65 m 아치와 양옆 5.8 m 아치는 기록(지금 다리의 가운데 아치가 옛것). 지금 강폭에 맞춘 양끝 둑과 아치 높이는 추정"}
+  cert:{pos:"rec",size:"rec",look:"est"},note:"서기전 46년 무렵. 1880년대에 다시 짓기 전 길이 48 m, 폭 8.2 m, 가운데 23.65 m 아치와 양옆 5.8 m 아치는 기록(지금 다리의 가운데 아치가 옛것). 지금 강폭에 맞춘 양끝 둑과 아치 높이는 추정"},
+ {id:"pons_aemilius",type:"pons",ko:"아이밀리우스 다리",la:"Pons Aemilius",cx:-369.8,cz:278.7,ang:167,L:156,W:9,crown:19.5,mat:"travertine",cut:true,
+  parts:[["a",6],["s",12,3.5],["p",7,0],["s",13,4.5],["p",8,4.6],["s",24,9.5],["p",8,4.6],["s",24,9.5],["p",8,4.6],["s",22,8],["p",7,0],["s",11,3.5],["a",6]],
+  cert:{pos:"rec",size:"est",look:"est"},note:"로마 최초의 돌다리. 서기전 179년 교각, 서기전 142년 아치, 아우구스투스가 고침. 강 가운데 남은 아치 하나(폰테 로토)의 자리와 방향은 OSM 실측, 남은 아치 폭 약 24 m, 교각의 뾰족한 물가름돌과 홍수 구멍은 남은 유적대로. 아치 여섯 개 구성, 길이(지금 강폭에 맞춤)와 높이는 추정"}
 ])if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(e);
 
 /* the travertine ship's prow at the downstream tip of the Tiber Island (first century BC, remains with the staff of Aesculapius) */
