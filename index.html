@@ -708,6 +708,16 @@ const RP={x:SPAWN[0],y:0,z:SPAWN[1],fly:false};
 if(ROME){renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;
  scene.children.filter(o=>o.isHemisphereLight||o===scene.userData.sky).forEach(o=>scene.remove(o));
  try{RM=window.RomeMap.init({renderer,scene,camera,sun,P:RP,terrain:ROME_DATA.terrain,zone:ROME_DATA.zone})}catch(e){console.error("[rome] init",e)}
+ /* what the feet stand on, for the footsteps: the material of the drawn surface just under the feet */
+ if(RM)(()=>{const rc=new THREE.Raycaster(),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
+  const KIND={selceT:"basalt",selce:"basalt",basalt:"basalt",wood:"wood",lawn:"grass",hedge:"grass",path:"dirt",sand:"dirt",water:"water"};
+  window.__romeSurface=(x,y,z)=>{if(!RM.COLMESH)return null;o.set(x,y+.7,z);rc.set(o,dn);rc.far=1.6;
+   const near=RM.COLMESH.filter(m=>m.visible!==false&&m.geometry&&m.geometry.boundingSphere&&Math.hypot(m.geometry.boundingSphere.center.x-x,m.geometry.boundingSphere.center.z-z)<m.geometry.boundingSphere.radius+2);
+   const h=rc.intersectObjects(near,false)[0];
+   if(!h)return RM.heightAt(x,z)<6.9?"water":"grass";
+   const n=(h.object.material&&h.object.material.name)||"";if(KIND[n])return KIND[n];
+   if(!n&&h.object.material&&h.object.material.map&&!h.object.userData.pave)return "basalt";
+   return "stone"}})();
  const sc2=sun.shadow.camera;sc2.left=-70;sc2.right=70;sc2.top=70;sc2.bottom=-70;sc2.near=1;sc2.far=400;sc2.updateProjectionMatrix();sun.shadow.bias=-.0003;sun.shadow.normalBias=.06}
 
 /* ============ terrain ============ */
@@ -2590,4 +2600,4 @@ window.__ui2={toggleBuild,renderStore,PLOTS,BLD:()=>BLD,ICON_OK:()=>ICON_OK};
 
 })();
 </script>
-<script src="collide.js?v=20261129b"></script><script>window.__romeWrapCol&&window.__romeWrapCol()</script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js"></script><script>window.__romeOn&&document.write('<script src="real/people.js?v=20261129b"><\/script>')</script>
+<script src="collide.js?v=20261129b"></script><script>window.__romeWrapCol&&window.__romeWrapCol()</script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js?v=20261130a"></script><script>window.__romeOn&&document.write('<script src="real/people.js?v=20261129b"><\/script>')</script>
