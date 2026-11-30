@@ -635,6 +635,60 @@ B.thermaeTi=function(b){const L=b.L,W=b.W;const [lo]=groundUnder(b,L,W);const y0
   box(F,"sand",cx,BY,cz,l-1,.03,w-1);
   hall(s*36,26,26,16,15,[{s:"z+",o:0,w:4,h:6},{s:s>0?"x-":"x+",o:0,w:4,h:6}]);win(s*36,26,16,6,6,[26+8.05])}
 };
+/* Temple of the Deified Claudius on the Caelian: a garden terrace about 180 x 200 m held up by arcaded substructures,
+   a nymphaeum of niches on the east face, porticoes round three sides, the temple in the middle facing west to the Palatine */
+B.claudium=function(b){const L=b.L,W=b.W;const [lo,hi]=groundUnder(b,L,W);const y0=Math.round((hi-2)*10)/10;
+ /* cut the hill down inside the terrace only; outside, the ground keeps its own slope up to the foot of the substructures */
+ {const a=b.ang*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);for(let j=0;j<T.nz;j++)for(let i=0;i<T.nx;i++){const dx=T.x0+i*T.step-b.cx,dz=T.z0+j*T.step-b.cz;
+  if(Math.abs(dx*c+dz*sn)<=L/2&&Math.abs(-dx*sn+dz*c)<=W/2){const o=j*T.nx+i;T.h[o]=Math.min(T.h[o],Math.round(y0*10))}}}
+ const F=frame(b.cx,b.cz,b.ang,y0);const hu=L/2,hv=W/2,BY=.4;
+ box(F,"brick",0,lo-y0-1,0,L,y0-lo+1+BY,W);box(F,"travertine",0,BY-.6,0,L+1,.6,W+1);
+ /* the faces: two storeys of rusticated travertine arches on the west, brick arcades north and south, the nymphaeum east */
+ const face=(ax,e,len,mat,bay,ow)=>{const n=Math.floor(len/bay);for(let i=0;i<n;i++){const t=-len/2+bay*(i+.5);
+   for(let k=0;k<2;k++){const yb=-6-k*8.5;const gy=heightAt(...rot(b,ax==="u"?e:t,ax==="u"?t:e))-y0;if(yb<gy+1)continue;const h=Math.min(6,yb+6-gy-.4);
+    if(ax==="u")box(F,"dark",e,yb+6-h,t,.3,h,ow);else box(F,"dark",t,yb+6-h,e,ow,h,.3)}
+   if(ax==="u")box(F,mat,e,-1.6,t,.5,.5,bay-ow);else box(F,mat,t,-1.6,e,bay-ow,.5,.5)}};
+ for(const e of[-1,1])face("u",e*(hu+.05)*(e<0?1:1),W,e<0?"travertine":"brick",e<0?6.5:7,e<0?3.6:4.2);
+ for(const e of[-1,1])face("v",e*(hv+.05),L,"brick",7,4.2);
+ {const n=9,sp=W/n;for(let i=0;i<n;i++){const v=-hv+sp*(i+.5),round=i%2===0;const gy=heightAt(...rot(b,hu+1,v))-y0;const top=-2;if(top-gy<4)continue;const h=Math.min(9,top-gy-.5);
+   box(F,"dark",hu+.2,top-h,v,.3,h,round?7:9);if(!round)for(const s of[-1,1])column(F,hu+1.2,top-h,v+s*5.2,h,"cor");else box(F,"marbleS",hu+.6,top-h,v,1,.6,8)}}
+ /* the west stair up from the Clivus Scauri, on the temple axis */
+ {let yb=heightAt(...rot(b,-hu-26,0));for(let k=0;k<3;k++)yb=heightAt(...rot(b,-hu-Math.ceil((y0+BY-yb)/.3)*.4-.5,0));
+  const run=Math.ceil((y0+BY-yb)/.3)*.4;let gl=yb;for(let t=0;t<=run;t+=2)for(const v of[-13,0,13])gl=Math.min(gl,heightAt(...rot(b,-hu-t,v)));
+  box(F,"brick",-hu-run/2,gl-y0-1,0,run,yb-gl+1,24);stairs(F,b,"u",-hu,-1,0,24,yb,y0+BY,y0,"travertine");
+  for(const s of[-1,1])box(F,"travertine",-hu-run/2,gl-y0-1,s*13,run,y0+BY-gl+2,2)}
+ /* a second stair on the north, toward the Colosseum valley */
+ {const u0=-45;let yb=heightAt(...rot(b,u0,-hv-20));for(let k=0;k<3;k++)yb=heightAt(...rot(b,u0,-hv-Math.ceil((y0+BY-yb)/.3)*.4-.5));
+  const run=Math.ceil((y0+BY-yb)/.3)*.4;let gl=yb;for(let t=0;t<=run;t+=2)for(const u of[u0-7,u0,u0+7])gl=Math.min(gl,heightAt(...rot(b,u,-hv-t)));
+  box(F,"brick",u0,gl-y0-1,-hv-run/2,14,yb-gl+1,run);stairs(F,b,"v",-hv,-1,u0,14,yb,y0+BY,y0,"travertine");
+  for(const s of[-1,1])box(F,"brick",u0+s*8,gl-y0-1,-hv-run/2,2,y0+BY-gl+2,run)}
+ /* porticoes on north, east and south: a back wall on the edge, a row of columns, a lean-to tile roof */
+ const PH=8,PD=8;
+ const portico=(ax,e,len,gaps)=>{const n=Math.round(len/4.5);for(let i=0;i<=n;i++){const t=-len/2+i*len/n;if(gaps.some(g=>Math.abs(t-g[0])<g[1]))continue;
+   if(ax==="v")column(F,t,BY,e-Math.sign(e)*PD,PH,"cor");else column(F,e-Math.sign(e)*PD,BY,t,PH,"cor")}
+  const segs=[];let a=-len/2;for(const g of gaps.slice().sort((p,q)=>p[0]-q[0])){segs.push([a,g[0]-g[1]]);a=g[0]+g[1]}segs.push([a,len/2]);
+  for(const [s0,s1] of segs){const l=s1-s0,m=(s0+s1)/2;if(l<.5)continue;if(ax==="v")box(F,"plaster",m,BY,e-Math.sign(e)*.6,l,PH+1.2,1.2);else box(F,"plaster",e-Math.sign(e)*.6,BY,m,1.2,PH+1.2,l)}
+  if(ax==="v"){box(F,"marble",0,BY+PH,e-Math.sign(e)*PD,len,.9,1.4);box(F,"tile",0,BY+PH+.9,e-Math.sign(e)*PD/2,len,.4,PD+1.4)}
+  else{box(F,"marble",e-Math.sign(e)*PD,BY+PH,0,1.4,.9,len);box(F,"tile",e-Math.sign(e)*PD/2,BY+PH+.9,0,PD+1.4,.4,len)}};
+ portico("v",-hv,L,[[-45,7.5]]);portico("v",hv,L,[]);portico("u",hu,W-2*PD-2,[]);
+ /* the temple, its front to the west */
+ const tm=b.temple;const tc=rot(b,tm.u,0);B.temple(Object.assign({},tm,{id:b.id+"_aedes",cx:tc[0],cz:tc[1],ang:b.ang,front:-1,base:y0+BY}));
+ /* paved walk from the west stair to the temple steps, gravel paths and clipped hedge beds in the garden */
+ box(F,"travertine",(-hu+tm.u-tm.L/2)/2-4,BY,0,tm.u-tm.L/2+hu-4,.05,14);
+ /* the whole top is gravel, with lawn beds edged by clipped box hedges, as in the garden terraces of the Forma Urbis */
+ box(F,MAT.path?"path":"sand",0,BY,0,L-2,.04,W-2);
+ const bed=(u,v,l,w)=>{box(F,"lawn",u,BY,v,l,.08,w);for(const s of[-1,1]){box(F,"hedge",u,BY,v+s*(w/2-.4),l,1,.8);box(F,"hedge",u+s*(l/2-.4),BY,v,.8,1,w-1.6)}};
+ for(const u of[-64,-42])for(const v of[-56,-36,36,56])bed(u,v,16,14);
+ for(let i=0;i<4;i++)for(const s of[-1,1])for(let j=0;j<3;j++)bed(30+i*14,s*(24+j*18),10,12);
+ box(F,"travertine",50,BY,0,64,.06,8);
+ const tr=[];for(let i=0;i<9;i++)for(const s of[-1,1])tr.push([-72+i*12,s*20,0]);for(let i=0;i<7;i++)for(const s of[-1,1])tr.push([24+i*10,s*12,0]);
+ for(let i=0;i<5;i++)for(const s of[-1,1])tr.push([24+i*14,s*78,1]);for(const s of[-1,1])for(const v of[-46,46])tr.push([s*0+(-53),v,1]);
+ const tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.26,1,6),new THREE.MeshStandardMaterial({color:0x5a4230,roughness:1}),tr.length);
+ const cr=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,7),new THREE.MeshStandardMaterial({color:0x31502a,roughness:.95}),tr.length);
+ const m=new THREE.Matrix4(),q=new THREE.Quaternion();tr.forEach(([u,v],i)=>{const p=new THREE.Vector3(u,BY,v).applyMatrix4(F);
+  const k=tr[i][2];m.compose(new THREE.Vector3(p.x,p.y+(k?2.5:1.5),p.z),q,new THREE.Vector3(1,k?5:3,1));tk.setMatrixAt(i,m);
+  if(k)m.compose(new THREE.Vector3(p.x,p.y+6.5,p.z),q,new THREE.Vector3(3.6,2.8,3.6));else m.compose(new THREE.Vector3(p.x,p.y+6,p.z),q,new THREE.Vector3(1.2,5.5,1.2));cr.setMatrixAt(i,m)});
+ tk.castShadow=cr.castShadow=true;scene.add(tk);scene.add(cr);COLMESH.push(tk)};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
