@@ -715,7 +715,7 @@ const SUNDIR=new THREE.Vector3(-.55,.75,.38).normalize();
    collide.js from their own meshes, so feet rest on exactly what is seen and a wall stops the body where the wall is drawn.
    A human steps up at most 45 cm (a stair is 30 cm); anything higher must be climbed by stairs. */
 if(ROME)window.__romeWrapCol=()=>{const C=window.__col;if(!C||!RM||!window.RomeSolid)return;const T0=performance.now();
- const S=RM.SOLIDW=window.RomeSolid((RM.COLMESH||[]).filter(m=>!m.userData.pave),{step:.45,head:1.7,rad:.3});
+ const S=RM.SOLIDW=window.RomeSolid((RM.COLMESH||[]),{step:.45,head:1.7,rad:.3});
  console.log("[rome] solid world",S.tris,"triangles",S.tileIndex,"tiles",Math.round(performance.now()-T0)+"ms");
  const water=(x,z)=>RM.heightAt(x,z)<6.9;
  const rectSolidAt=RM.solidAt;/* the camera keeps the building volumes, since only the shells of the drawn world are solid */
