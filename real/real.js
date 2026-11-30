@@ -820,6 +820,101 @@ B.porticusAem=function(b){const L=b.L,W=b.W,N=b.n||50,P=L/N,pw=P-8.3,Ri=(P-pw)/2
   /* travertine thresholds */
   box(F,"travertine",uc,yy-.2,vv-e*.45,dw+.6,.25,1.1)}
  b._busy=true};
+/* Mausoleum of Augustus (28 BC): a drum 87 m across (300 Roman feet) of concrete faced with travertine, about 12 m high,
+   under an earth mound planted with evergreen trees (Strabo 5.3.8), a second drum and the bronze statue of Augustus on
+   top; the entrance on the south with the bronze pillars of the Res Gestae and two granite obelisks. Inside, a passage
+   to a ring corridor round the core and the round burial chamber with its central pillar and niches (excavated plan).
+   Outline from OSM; the heights above the drum, the mound profile and the statue are estimated */
+B.mausAug=function(b){const y0=b.y0,R=b.D/2,F=frame(b.cx,b.cz,0,y0),dw=3.6,g=2*Math.asin((dw/2+.6)/R);
+ for(let j=0;j<T.nz;j++)for(let i=0;i<T.nx;i++){const d=Math.hypot(T.x0+i*T.step-b.cx,T.z0+j*T.step-b.cz),o=j*T.nx+i;
+  if(d<=R+14)T.h[o]=Math.round((y0-.1)*10);else if(d<R+40){const k=(d-R-14)/26;T.h[o]=Math.round((y0-.1)*10*(1-k)+T.h[o]*k)}}
+ /* a ring sector in the ground plan (angle 0 east, -90 south), raised from y to y+h */
+ const sector=(mat,r0,r1,a0,a1,y,h)=>{const sh=new THREE.Shape();sh.moveTo(r1*Math.cos(a0),r1*Math.sin(a0));sh.absarc(0,0,r1,a0,a1,false);
+  if(r0>0){sh.lineTo(r0*Math.cos(a1),r0*Math.sin(a1));sh.absarc(0,0,r0,a1,a0,true)}else sh.lineTo(0,0);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:Math.max(8,Math.round(r1*1.2))});geo.rotateX(-Math.PI/2);geo.translate(0,y,0);put(geo,mat,F)};
+ const S=-Math.PI/2,N=Math.PI/2,FULL=[0,Math.PI*2];
+ /* floor inside, the drum, its base, frieze and cornice */
+ sector("brick",0,R-2,...FULL,-.6,.6);
+ sector("travertine",R-2,R,S+g/2,S+2*Math.PI-g/2,0,12);sector("travertine",R-2,R,S-g/2,S+g/2,6.6,5.4);
+ sector("travertine",R,R+1.2,...FULL,-.6,.45);sector("travertine",R,R+.6,...FULL,-.6,.9);
+ sector("marble",R,R+.18,...FULL,9.3,1.5);sector("travertine",R-.3,R+.7,...FULL,11.2,.8);
+ /* the mound and the upper drum, as surfaces of revolution */
+ const lathe=(mat,pts)=>{for(const P of[pts,pts.slice().reverse()]){const geo=new THREE.LatheGeometry(P.map(([r,y])=>new THREE.Vector2(r,y)),72);put(geo,mat,F)}};
+ const M1=[[R+.6,12],[R-.6,12.3],[R-6,15.6],[R-12,19.2],[R-18,22.4],[R-24,24.8],[17.4,25.6],[16.6,25.6]].reverse(),R2=16.6;
+ lathe("lawn",M1);
+ sector("travertine",R2-1.6,R2,...FULL,25,8);sector("marble",R2,R2+.14,...FULL,30.6,1.2);sector("travertine",R2-.2,R2+.5,...FULL,32.4,.7);
+ const M2=[[R2+.3,33.1],[R2-2,33.6],[R2-6,35.6],[R2-10,37.3],[3,38.1],[0,38.2]].reverse();lathe("lawn",M2);
+ cyl(F,"marble",0,38,0,2.8,.6,24);cyl(F,"marble",0,38.6,0,2.3,2.6,24);cyl(F,"marble",0,41.2,0,2.7,.5,24);
+ {const p=new THREE.Vector3(0,41.7,0).applyMatrix4(F);INSIDE.push({id:b.id,x:p.x,z:p.z,y:p.y,r:0,statue:{x:p.x,y:p.y,z:p.z,yaw:0,scale:4.2/1.8,look:"cit",gilt:1}})}
+ /* evergreen trees on the mound: cypresses in rings (the planting pattern is a guess) */
+ const hM=(P,r)=>{for(let i=0;i<P.length-1;i++){const [ra,ya]=P[i],[rb,yb]=P[i+1];if((r-ra)*(r-rb)<=0)return ya+(yb-ya)*(r-ra)/(rb-ra||1)}return P[P.length-1][1]};
+ const TR=window.__romeTrees||(window.__romeTrees=[]);let sd=7;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ for(const [r,n] of[[R-5,46],[R-12,36],[R-19,26],[R2-5,14]]){const P=r>R2?M1:M2;for(let k=0;k<n;k++){const a=(k+.5*(n%2))/n*Math.PI*2+rr()*.05;const x=Math.cos(a)*r,z=Math.sin(a)*r;
+  if(r>R2&&Math.abs(Math.atan2(z,x)-N)<.12)continue;const w=new THREE.Vector3(x,hM(P,r),z).applyMatrix4(F);TR.push({x:w.x,z:w.z,y:w.y-.15,sp:"cyp",r:rr()})}}
+ /* the entrance passage through the drum, the ring corridor and the core */
+ const HD=6;box(F,"travertine",0,0,(R+19.7)/2,dw+2,.02,R-19.7);
+ for(const s of[-1,1])box(F,"tufa",s*(dw/2+.5),0,(R-1+19.7)/2,1,HD+.6,R-1-19.7);box(F,"tufa",0,HD,(R-1+19.7)/2,dw+2,.8,R-1-19.7);
+ const gc=2*Math.asin((dw/2+.2)/19.7);sector("tufa",18.5,19.7,S+gc/2,S+2*Math.PI-gc/2,0,HD+.6);sector("tufa",18.5,19.7,S-gc/2,S+gc/2,HD,.6);
+ sector("tufa",14.3,19.7,...FULL,HD+.6,.6);
+ const pw=2.8,gk=2*Math.asin((pw/2+.2)/15.5);sector("tufa",14.3,15.5,N+gk/2,N+2*Math.PI-gk/2,0,HD+.6);sector("tufa",14.3,15.5,N-gk/2,N+gk/2,4.4,HD+.6-4.4);
+ /* passage through the core to the burial chamber, on the north */
+ for(const s of[-1,1])box(F,"tufa",s*(pw/2+.4),0,-(7.2+14.3)/2,.8,HD+.6,14.3-7.2);box(F,"tufa",0,4.4,-(7.2+14.3)/2,pw+1.6,.6,14.3-7.2);
+ sector("tufa",7.2,14.3,...FULL,HD+.6,.6);
+ const gp=2*Math.asin((pw/2+.2)/7.2);sector("marble",6,7.2,N+gp/2,N+2*Math.PI-gp/2,0,8);sector("marble",6,7.2,N-gp/2,N+gp/2,4.4,3.6);sector("marble",0,7.2,...FULL,8,.6);
+ sector("marbleS",0,6,...FULL,0,.04);cyl(F,"marble",0,0,0,1.7,8,24);
+ /* three niches for the urns in the chamber wall, the travertine door frame outside */
+ for(const a of[0,Math.PI,S]){const x=Math.cos(a)*5.95,z=-Math.sin(a)*5.95;const Fn=tMul(F,tT(x,0,z),tRY(Math.atan2(x,z)));box(Fn,"dark",0,1.2,0,2,2.6,.1);box(Fn,"marble",0,1.1,-.3,2.4,.12,.7)}
+ for(const s of[-1,1])box(F,"travertine",s*(dw/2+.45),0,R+.25,.9,6.8,.6);box(F,"travertine",0,6.6,R+.25,dw+1.8,1,.6);
+ /* the Res Gestae on two bronze pillars at the door, and the two granite obelisks of the forecourt */
+ for(const s of[-1,1]){box(F,"travertine",s*4.6,-.1,R+3,1.6,.8,1.6);box(F,"bronze",s*4.6,.7,R+3,1.2,4.6,1.2);box(F,"travertine",s*4.6,5.3,R+3,1.6,.4,1.6);
+  const ox=s*11,oz=R+9;box(F,"travertine",ox,-.1,oz,3.2,1.2,3.2);box(F,"marble",ox,1.1,oz,2.6,1.6,2.6);
+  const sh=new THREE.CylinderGeometry(.82,1.15,14.75,4,1);sh.rotateY(Math.PI/4);sh.translate(ox,2.7+14.75/2,oz);put(sh,"granR",F);
+  const tp=new THREE.ConeGeometry(.82,1.1,4);tp.rotateY(Math.PI/4);tp.translate(ox,2.7+14.75+.55,oz);put(tp,"bronze",F)}
+ box(F,"travertine",0,-.6,R+8,30,.62,14);
+ b._busy=true};
+/* Mausoleum of Hadrian, as a building site in the last years of Hadrian (begun about AD 130, finished by Antoninus Pius in 139):
+   the square base, 84 m a side, faced with marble, is done; the drum, 64 m across and planned 21 m high, is rising in
+   concrete and travertine behind timber scaffolding, with a treadwheel crane, stacked blocks and an earth ramp for the
+   carts. Plan sizes recorded (excavation; Procopius); position and line from OSM (the drum inside Castel Sant'Angelo,
+   square to the Pons Aelius). How far the work had gone, the scaffolding, crane and ramp are estimated */
+B.mausHad=function(b){const y0=b.y0,L=b.L,H=b.hBase,R=b.D/2,a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),F=frame(b.cx,b.cz,b.ang,y0);
+ for(let j=0;j<T.nz;j++)for(let i=0;i<T.nx;i++){const dx=T.x0+i*T.step-b.cx,dz=T.z0+j*T.step-b.cz,u=dx*ca+dz*sa,v=-dx*sa+dz*ca,o=j*T.nx+i;
+  const d=Math.max(Math.abs(u),Math.abs(v))-L/2;if(d>20||T.h[o]<66)continue;if(d<=6)T.h[o]=Math.round((y0-.1)*10);else{const k=(d-6)/14;T.h[o]=Math.round((y0-.1)*10*(1-k)+T.h[o]*k)}}
+ const sector=(mat,r0,r1,a0,a1,y,h)=>{const sh=new THREE.Shape();sh.moveTo(r1*Math.cos(a0),r1*Math.sin(a0));sh.absarc(0,0,r1,a0,a1,false);
+  if(r0>0){sh.lineTo(r0*Math.cos(a1),r0*Math.sin(a1));sh.absarc(0,0,r0,a1,a0,true)}else sh.lineTo(0,0);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:Math.max(8,Math.round(r1*1.2*(a1-a0)/6.283))});geo.rotateX(-Math.PI/2);geo.translate(0,y,0);put(geo,mat,F)};
+ /* the base: concrete core faced with marble, moulded plinth and cornice, a frieze band, the door to the spiral ramp facing the bridge */
+ box(F,"travertine",0,-1,0,L,H+1,L);box(F,"marble",0,-1,0,L+1.4,1.6,L+1.4);box(F,"marble",0,.6,0,L+.8,.5,L+.8);
+ box(F,"marble",0,H-2.6,0,L+.3,1.6,L+.3);box(F,"marble",0,H-.9,0,L+1.6,.9,L+1.6);
+ for(const s of[-1,1])for(const t of[-1,1])box(F,"marble",s*(L/2-.2),1.1,t*(L/2-.2),2.2,H-3.7,2.2);
+ for(const [nx,nz] of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=-3;k<=3;k++){if(nx>0&&k===0)continue;const o=k*10.5,x=nx?nx*(L/2+.12):o,z=nz?nz*(L/2+.12):o;
+  if(nx)box(F,"marble",x,1.1,z,.25,H-3.7,1.4);else box(F,"marble",x,1.1,z,1.4,H-3.7,.25)}
+ box(F,"dark",L/2+.05,.6,0,.12,5.4,3.8);for(const s of[-1,1])box(F,"marble",L/2+.3,.6,s*2.35,.6,6,.9);box(F,"marble",L/2+.3,6.6,0,.6,.9,5.6);
+ for(const s of[-1,1])box(F,"dark",L/2+.14,7.6,s*9,.06,2,7);
+ /* the drum, built to about two thirds of its height: travertine facing, the top left ragged where the courses stop */
+ const top=H,hD=b.hDone;sector("travertine",R-3,R,0,Math.PI*2,top,hD-2);
+ for(let k=0;k<16;k++){const a0=k/16*Math.PI*2,a1=(k+1)/16*Math.PI*2,hh=[2,1.2,.6,0,0,.6,1.2,1.8,2,2,1.4,.6,0,.6,1.4,2][k];if(hh>0)sector("travertine",R-3,R,a0,a1,top+hD-2,hh)}
+ sector("tufa",0,R-3,0,Math.PI*2,top,hD-3.2);
+ for(let k=0;k<12;k++){const ang=k/12*Math.PI*2;const Fr=tMul(F,tRY(-ang));box(Fr,"tufa",(R-3)/2+3,top+hD-3.2,0,R-6,1.6,1.4)}
+ sector("tufa",3.5,7.5,0,Math.PI*2,top+hD-3.2,2.4);
+ /* timber scaffolding round the unfinished side of the drum: standards, ledgers and plank decks */
+ const sc=[];for(let k=0;k<=22;k++){const ang=-1.1+k*.1;sc.push(ang)}
+ for(const ang of sc)for(const r of[R+1,R+2.6]){const x=Math.cos(ang)*r,z=-Math.sin(ang)*r;box(F,"wood",x,top,z,.22,hD+3.2,.22)}
+ for(let i=0;i<sc.length-1;i++){const am=(sc[i]+sc[i+1])/2,len=R*.1+.2;const Fr=tMul(F,tRY(am));
+  for(let yy=2;yy<=hD+2;yy+=2.2){for(const r of[R+1,R+2.6])box(Fr,"wood",r,top+yy,0,.16,.16,len*(r/R));if((yy|0)%4===2)box(Fr,"wood",R+1.8,top+yy+.16,0,1.9,.08,len*1.04)}}
+ /* a treadwheel crane on the base, lifting a block to the top of the drum */
+ {const Fc=tMul(F,tT(-R-4.5,top,R*.5),tRY(.7));box(Fc,"wood",0,0,0,4.2,.4,4.2);const w=new THREE.TorusGeometry(2.6,.18,6,24);put(w,"wood",tMul(Fc,tT(0,3,0)));
+  for(let k=0;k<6;k++){const g=new THREE.BoxGeometry(.12,5.2,.12);g.rotateZ(k*Math.PI/6);put(g,"wood",tMul(Fc,tT(0,3,0)))}
+  for(const s of[-1,1]){const g=new THREE.BoxGeometry(.35,16,.35);g.rotateZ(-.42);g.rotateX(s*.12);g.translate(3.3,7.8,s*.9);put(g,"wood",Fc)}
+  box(Fc,"wood",6.6,13.6,0,.1,-9.2+13.4,.1);box(Fc,"travertine",6.6,4.4,0,1.8,1,1.2)}
+ /* blocks waiting on the base and on the ground, and the earth ramp the carts come up by */
+ for(let k=0;k<7;k++){box(F,"travertine",-L/2+5+k*2.2,top,L/2-4,1.9,1,1.1);if(k<4)box(F,"travertine",-L/2+6+k*2.2,top+1,L/2-4,1.9,1,1.1)}
+ for(let k=0;k<6;k++)box(F,"marble",L/2+8,0,-30+k*1.6,2.6,.8,1.3);for(let k=0;k<5;k++)box(F,"travertine",L/2+11,0,-28+k*2,1.8,1,1.6);
+ {const sh=new THREE.Shape();sh.moveTo(L/2+18,0);sh.lineTo(-L/2+20,H);sh.lineTo(-L/2,H);sh.lineTo(-L/2,0);sh.lineTo(L/2+18,0);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:7,bevelEnabled:false});g.translate(0,0,-L/2-7);put(g,"sand",F);
+  for(const z of[-L/2-7.1,-L/2-.05]){const e=new THREE.Shape();e.moveTo(L/2+18,0);e.lineTo(-L/2+20,H);e.lineTo(-L/2,H);e.lineTo(-L/2,H+.5);e.lineTo(-L/2+20,H+.5);e.lineTo(L/2+18,.5);e.lineTo(L/2+18,0);
+   const eg=new THREE.ExtrudeGeometry(e,{depth:.15,bevelEnabled:false});eg.translate(0,0,z);put(eg,"wood",F)}}
+ b._busy=true};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
