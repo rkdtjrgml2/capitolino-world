@@ -1438,7 +1438,7 @@ function portico(F,xa,xb,s,zf,dep,Y,mat,h,o){o=o||{};const L=xb-xa,xc=(xa+xb)/2,
  for(let i=0;i<=n;i++){const x=xa+.8+i*(L-1.6)/n;gcol(F,x,P,s*zf,h,mat);if(o.double&&i%1===0)gcol(F,x,P,s*(zf+dep/2),h,mat)}
  const eY=P+h;box(F,"marbleS",xc,eY,s*zf,L+.4,h*.1,1.2);box(F,"marble",xc,eY+h*.1,s*zf,L+.4,h*.08,1.1);box(F,"marbleS",xc,eY+h*.18,s*(zf+.1),L+.8,h*.05,1.6);
  if(o.double)box(F,"marbleS",xc,eY,s*(zf+dep/2),L,h*.12,.9);
- const top=eY+h*.23;slope(F,L,s*(zf+.6),top,s*(zf+dep),top+dep*.22,false,false);
+ const top=eY+h*.23;slope(mul(F,M(xc,0,0)),L,s*(zf+.6),top,s*(zf+dep),top+dep*.22,false,false);
  {const g=new THREE.PlaneGeometry(L,dep-.6);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*L/3.4,uv.getY(i)*dep/3.4);put(g,"coffers",mul(F,M(xc,eY+h*.1,s*(zf+dep/2-.3))),true)}
  if(o.wall!==false)box(F,o.wallMat||"marble",xc,P,s*(zf+dep+.5),L,top+dep*.22-P,1);
  return {P,top:top+dep*.22}}
@@ -1940,6 +1940,48 @@ B.arapacis=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,L=11.6,W=10.6,
 NOTREE.arapacis=1;
 if(!K.Z.buildings.some(b=>b.id==="ara_pacis"))K.Z.buildings.push({id:"ara_pacis",type:"arapacis",ko:"아우구스투스 평화의 제단 (아라 파키스)",la:"Ara Pacis Augustae",cx:-366,cz:-1286,ang:0,L:16,W:14,floor:16.6,
  cert:{pos:"est",size:"rec",look:"rec"},note:"서기전 13년 서원, 서기전 9년 봉헌. 플라미니우스 길 옆, 지금의 피아노 궁 아래에서 발견. 약 11.6×10.6 m 대리석 울타리, 서쪽 주 출입구와 계단, 동쪽 문, 아래 아칸서스 덩굴과 위 행렬 부조, 구석 세로 홈 기둥, 안쪽 계단 위 제단은 기록(지금 다시 맞춰 남아 있음). 정확한 자리는 궁 아래 약 20 m 안에서 추정, 부조는 무늬로 나타냄(실제 장면을 그대로 옮긴 것은 아님)"});
+
+/* =====================================================================================================
+   Porticus Octaviae (built by Augustus in the name of his sister Octavia after 27 BC over the Porticus
+   Metelli; burnt AD 80 and restored; the Severan rebuilding of 203 is later than our date). Records: the
+   propylon still stands in Via del Portico d'Ottavia (OSM way 123530471), double tetrastyle Corinthian front
+   to the outside and to the court; the Forma Urbis shows a double colonnaded square about 119 by 132 m with
+   two temples side by side facing the propylon: Iuppiter Stator by Hermodorus of Salamis, the first marble
+   temple in Rome, peripteral (Vitruvius 3.2.5), and Iuno Regina; the Curia and Schola Octaviae with the
+   library at the back (Pliny NH 36). Guesses: column heights, the sizes of the temples and the halls.
+   ===================================================================================================== */
+B.octaviae=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,DL=b.L/2,HW=b.W/2,dep=8,h=7.6;
+ levelRect(b.cx,b.cz,b.ang,b.L+14,b.W+6,Y-.05,10,false);
+ plane(F,"paveT",0,Y+.02,0,b.L-2*dep-2,b.W-2*dep-2,3);
+ /* the two long sides */
+ for(const s of[-1,1])portico(F,-DL,DL,s,HW-dep-1,dep,Y,"marble",h,{double:true,floor:"paveT"});
+ /* the back, and the front either side of the propylon */
+ {const Fe=mul(F,M(DL-dep-1,0,0),RY(Math.PI/2));portico(Fe,-(HW-dep-1),HW-dep-1,1,0,dep,Y,"marble",h,{double:true,floor:"paveT"})}
+ {const Fe=mul(F,M(-DL+dep+1,0,0),RY(Math.PI/2));for(const [za,zb] of[[-(HW-dep-1),-10.4],[10.4,HW-dep-1]]){const r=portico(Fe,za,zb,-1,0,dep,Y,"marble",h,{double:true,floor:"paveT",wall:false});
+  /* the front is open to the street: an outer colonnade instead of a wall */
+  const L=zb-za,xc=(za+zb)/2,n=Math.max(2,Math.round(L/(h*.48)));for(let i=0;i<=n;i++)gcol(Fe,za+.8+i*(L-1.6)/n,Y,-dep,h,"marble");
+  box(Fe,"marbleS",xc,Y+h,-dep,L+.4,h*.12,1.2);box(Fe,"marble",xc,Y+h*1.12,-dep,L+.4,r.top-Y-h*1.12,1)}}
+ /* propylon: stair to the street, four columns on each face, pediment on both */
+ {const Fp=mul(F,M(-DL+.5,0,0)),PL=11.2,PW=19.6,P=1.2,cH=9.2;
+  box(Fp,"marble",0,Y,0,PL,P,PW);
+  for(let k=0;k<5;k++)box(Fp,"marble",-PL/2-(5-k)*.34+.17,Y,0,.34,P*(k+1)/5,PW-1);
+  plane(Fp,"sectile",0,Y+P+.02,0,PL-.4,PW-.4,2.4);
+  for(const x of[-PL/2+.9,PL/2-.9])for(const z of[-6.9,-2.3,2.3,6.9])column(Fp,x,Y+P,z,cH,"cor");
+  for(const s of[-1,1]){box(Fp,"brick",0,Y+P,s*(PW/2-.6),PL-3.2,cH,1.2);box(Fp,"marble",0,Y+P,s*(PW/2-.6),PL-3.2,.5,1.4)}
+  const eY=Y+P+cH,eh=cH*.21;box(Fp,"marbleS",0,eY,0,PL+.2,eh*.42,PW+.2);box(Fp,"marble",0,eY+eh*.42,0,PL+.2,eh*.33,PW+.2);box(Fp,"marbleS",0,eY+eh*.75,0,PL+1,eh*.25,PW+1);
+  {const g=new THREE.PlaneGeometry(PL-1,PW-1);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*PL/3.2,uv.getY(i)*PW/3.2);put(g,"coffers",mul(Fp,M(0,eY-.03,0)),true)}
+  K.gable(Fp,"tile",0,eY+eh,0,PL+1.2,PW+1.2,PW*.2,"marble")}
+ /* the two temples, side by side, fronts toward the propylon */
+ const TX=6;
+ {const Ft=mul(F,M(TX,0,25));temple(Ft,Y,{L:38,W:21,pod:2.4,cH:11,nF:6,plan:"peri",gods:[[STATUE,"marbleS",3]],id:"iovis_statoris"})}
+ {const Ft=mul(F,M(TX-2,0,-25));temple(Ft,Y,{L:34,W:19,pod:2.4,cH:10.4,nF:6,plan:"pro",rows:2,gods:[[STATUE,"marbleS",2.8]],id:"iunonis_reginae"})}
+ /* Curia and Schola Octaviae with the library, behind the temples */
+ hall(F,DL-dep-10,0,16,40,Y,13,{mat:"plaster",doors:[{s:"x-",o:0,w:4,h:6},{s:"x-",o:-12,w:2.4,h:4},{s:"x-",o:12,w:2.4,h:4}],win:false});
+ box(F,"tile",DL-dep-10,Y+13,0,16.6,.5,40.6);
+ b._busy=true};
+NOTREE.octaviae=1;
+if(!K.Z.buildings.some(b=>b.id==="porticus_octaviae"))K.Z.buildings.push({id:"porticus_octaviae",type:"octaviae",ko:"옥타비아 회랑과 두 신전",la:"Porticus Octaviae",cx:-387.5,cz:-139.8,ang:-63.4,L:132,W:119,floor:13.2,
+ cert:{pos:"rec",size:"rec",look:"est"},note:"아우구스투스가 누이 옥타비아의 이름으로 세운 회랑(서기 80년 화재 뒤 복구, 지금 남은 모습은 203년 세베루스 재건이라 이 시대보다 늦음). 지금도 서 있는 정문(프로필론)의 위치와 방향, 앞뒤 네 기둥 코린트식 정면, 포르마 우르비스의 이중 열주 사각 회랑 약 119×132 m, 정문을 향해 나란히 선 유피테르 스타토르 신전(로마 첫 대리석 신전, 사방 기둥)과 유노 레기나 신전, 뒤편 옥타비아 쿠리아와 도서관은 기록. 기둥 높이, 두 신전과 홀의 크기와 배치 세부는 추정"});
 
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};
