@@ -12,7 +12,9 @@ window.ROME_PALETTE={
  /* ground (flat and hills alike): albedo of fresh grass and of bare earth, plus overall ground brightness */
  grass:"#6ccf2e",soil:"#c9a35c",groundGain:.62,
  /* how much dry grass, worn earth patches and paths show through (0 none, 1 as painted) */
- dry:.05,earth:.6,
+ dry:.05,earth:.9,
+ /* how much the meadow varies in slow patches between a sunny yellow green and a cooler deeper green (0 one flat colour) */
+ grassVar:.6,
  /* tree crowns of every species: leaf colour the leaves are pulled toward, and how strongly (0 keep, 1 full) */
  leaf:"#3fb024",leafPull:1,leafGain:1.6,
  /* the Tiber, fountains and pools: matte (no grey sun glare at low angles) */

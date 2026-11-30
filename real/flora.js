@@ -57,11 +57,11 @@ function cross(w,h,cell,n){const gs=[];for(let k=0;k<n;k++){const g=new THREE.Pl
  return THREE.BufferGeometryUtils.mergeBufferGeometries(gs,false)}
 function shrubGeo(){const R=rnd(5);const gs=[];
  const core=new THREE.IcosahedronGeometry(1,2);{const p=core.attributes.position;for(let i=0;i<p.count;i++){let X=p.getX(i),Y=p.getY(i),Z=p.getZ(i);const f=1+.18*Math.sin(X*4.1)*Math.sin(Y*3.7+1)*Math.sin(Z*4.3+2);
-  p.setXYZ(i,X*f*.62,Math.max(-.1,Y*.5*f)+.55,Z*f*.62)}core.computeVertexNormals();}
+  p.setXYZ(i,X*f*.5,Math.max(-.1,Y*.42*f)+.5,Z*f*.5)}core.computeVertexNormals();}
  const c=core.toNonIndexed();c.deleteAttribute("uv");{const n=c.attributes.position.count,a=new Float32Array(n*2).fill(.5);c.setAttribute("uv",new THREE.BufferAttribute(a,2))}
- const cn=c.attributes.position.count,col=new Float32Array(cn*3);for(let i=0;i<cn;i++){const t=Math.min(1,Math.max(0,c.attributes.position.getY(i)/1.3));const f=.45+.55*t;col[i*3]=f;col[i*3+1]=f;col[i*3+2]=f}
+ const cn=c.attributes.position.count,col=new Float32Array(cn*3);for(let i=0;i<cn;i++){const t=Math.min(1,Math.max(0,c.attributes.position.getY(i)/1.3));const f=.3+.35*t;col[i*3]=f;col[i*3+1]=f;col[i*3+2]=f}
  c.setAttribute("color",new THREE.BufferAttribute(col,3));gs.push(c);
- for(let k=0;k<12;k++){const g=new THREE.PlaneGeometry(.95,.95);g.rotateX((R()-.5)*1.4);g.rotateY(R()*TAU);const a=R()*TAU,r=.45;g.translate(Math.cos(a)*r,.55+R()*.45,Math.sin(a)*r);
+ for(let k=0;k<20;k++){const sz=.6+R()*.45;const g=new THREE.PlaneGeometry(sz,sz);g.rotateX((R()-.5)*1.6);g.rotateY(R()*TAU);const a=R()*TAU,r=.25+R()*.4,yy=.3+R()*.75;g.translate(Math.cos(a)*r*(1.1-yy*.4),yy,Math.sin(a)*r*(1.1-yy*.4));
   const gn=g.toNonIndexed();const n=gn.attributes.position.count;gn.setAttribute("color",new THREE.BufferAttribute(new Float32Array(n*3).fill(1),3));
   const nr=gn.attributes.normal,p=gn.attributes.position;for(let i=0;i<n;i++){const v=new THREE.Vector3(p.getX(i),p.getY(i)-.5,p.getZ(i)).normalize();nr.setXYZ(i,v.x,v.y*.6+.4,v.z)}gs.push(gn)}
  return THREE.BufferGeometryUtils.mergeBufferGeometries(gs,false)}

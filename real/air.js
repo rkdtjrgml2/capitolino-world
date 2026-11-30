@@ -57,13 +57,13 @@ function vivid(){if(Q==="film")return;if(!PAL.toneMapping)renderer.toneMapping=T
    m.needsUpdate=true}})}
 
 function groundSplat(m){
- const U={uGrass:{value:new THREE.Color(PAL.grass).convertSRGBToLinear()},uSoil:{value:new THREE.Color(PAL.soil).convertSRGBToLinear()},uGain:{value:PAL.groundGain},uDry:{value:PAL.dry},uEarth:{value:PAL.earth},tG:{value:tex("ground_grass.webp",5,true)},tY:{value:tex("ground_dry.webp",6,true)},tE:{value:tex("ground_dirt.webp",4,true)},tR:{value:tex("ground_rock.webp",7,true)}};
+ const U={uGrass:{value:new THREE.Color(PAL.grass).convertSRGBToLinear()},uSoil:{value:new THREE.Color(PAL.soil).convertSRGBToLinear()},uGain:{value:PAL.groundGain},uDry:{value:PAL.dry},uEarth:{value:PAL.earth},uVar:{value:PAL.grassVar==null?.6:PAL.grassVar},tG:{value:tex("ground_grass.webp",5,true)},tY:{value:tex("ground_dry.webp",6,true)},tE:{value:tex("ground_dirt.webp",4,true)},tR:{value:tex("ground_rock.webp",7,true)}};
  m.map=U.tG.value;m.normalMap=tex("ground_n.webp",5,false);m.normalScale.set(.8,.8);m.roughness=1;
  const prevOBC=m.onBeforeCompile;
  m.onBeforeCompile=function(sh,r){if(prevOBC)prevOBC.call(this,sh,r);Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 lkWP;varying float lkUp;").replace("#include <worldpos_vertex>",
    "#include <worldpos_vertex>\nlkWP=(modelMatrix*vec4(transformed,1.0)).xyz;lkUp=normalize(mat3(modelMatrix)*objectNormal).y;");
-  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tG,tY,tE,tR;uniform vec3 uGrass,uSoil;uniform float uGain,uDry,uEarth;varying float lkUp;"+NOISE)
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tG,tY,tE,tR;uniform vec3 uGrass,uSoil;uniform float uGain,uDry,uEarth,uVar;varying float lkUp;"+NOISE)
    .replace("#include <map_fragment>",`{vec2 q=lkWP.xz;
     vec3 g=texture2D(tG,q/5.).rgb,y=texture2D(tY,q/6.).rgb,e=texture2D(tE,q/4.).rgb,rk=texture2D(tR,q/7.).rgb;
     g=mapTexelToLinear(vec4(g,1.)).rgb;y=mapTexelToLinear(vec4(y,1.)).rgb;e=mapTexelToLinear(vec4(e,1.)).rgb;rk=mapTexelToLinear(vec4(rk,1.)).rgb;
@@ -74,7 +74,7 @@ function groundSplat(m){
     float lkPa=smoothstep(.76,.82,n2*.7+n3*.3);wE=max(wE,lkPa*.3*uEarth);
     float wR=smoothstep(.3,.5,1.-lkUp)*.7;
     /* living green like the first hill map: the photo keeps only its blade detail, the hue is a fresh meadow green */
-    float lg=dot(g,vec3(.2126,.7152,.0722))/.144;g=uGrass*mix(1.,lg,.6);float le=dot(e,vec3(.2126,.7152,.0722))/.18;e=uSoil*mix(1.,le,.5);
+    float lg=dot(g,vec3(.2126,.7152,.0722))/.144;g=uGrass*mix(1.,lg,.6);{float va=lkV(q*.018+11.),vb=lkV(q*.07+5.);g*=mix(vec3(1.),mix(vec3(.78,.86,.9),vec3(1.22,1.04,.62),va),uVar*smoothstep(.15,.85,vb*.6+va*.4));}float le=dot(e,vec3(.2126,.7152,.0722))/.18;e=uSoil*mix(1.,le,.5);
     vec3 c=mix(g,y,wY);c=mix(c,e,wE);c=mix(c,rk,wR);
     c*=.86+.28*lkV(q*.02+3.1);
     diffuseColor.rgb*=c*uGain;}`)
