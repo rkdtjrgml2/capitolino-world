@@ -2059,6 +2059,70 @@ if(!K.Z.buildings.some(b=>b.id==="iseum_campense"))K.Z.buildings.push({id:"iseum
  cert:{pos:"rec",size:"rec",look:"est"},note:"서기 80년 화재 뒤 도미티아누스가 다시 지은 이집트 신 이시스와 세라피스의 성역. 사이프타 율리아 바로 동쪽, 남북 약 220×70 m. 남쪽 반원 후진과 작은 엑세드라(세라페움, 지붕 모양은 알 수 없어 열주 반원으로 둠, 지금 산토 스테파노 델 카코 아래), 회랑 둘린 마당과 동쪽 입구, 가운데 이시스 신전(산타 마리아 소프라 미네르바 동쪽), 시에네산 붉은 화강암 작은 오벨리스크 쌍과 스핑크스는 기록(포르마 우르비스, 발굴, 지금 판테온과 미네르바 광장의 오벨리스크). 건물 입면, 이시스 신전 모양, 높이는 추정"});
 
 /* =====================================================================================================
+   Houses. Each one is built from its own record: a surviving Roman house in the city, or a measured plan from
+   Ostia, Pompeii or Herculaneum chosen for the lot. B.insula builds a Hadrianic apartment block: a row of
+   tabernae with mezzanines (pergulae) on the street, wide travertine lintels, upper floors with windows in
+   brick, an optional balcony on corbels (as at the Casa di Diana, Ostia) and an optional inner court with an
+   arcade (Casa dei Dipinti, Ostia). Window rhythm, finish and storeys come from each entry, not a template.
+   ===================================================================================================== */
+MAT.brickO=mkS(surface(512,[1/2,1/2],(xc,xh,S,R)=>{xc.fillStyle="#8f5a44";xc.fillRect(0,0,S,S);xh.fillStyle="#6a6a6a";xh.fillRect(0,0,S,S);const rows=44,rh=S/rows;
+ for(let r=0;r<rows;r++){let u=-(r%2)*S/16;while(u<S){const w=S/9+R()*S/30;const v=R();xc.fillStyle=`rgb(${128+v*40|0},${76+v*30|0},${56+v*20|0})`;xc.fillRect(u+1,r*rh+1.5,w-2,rh-3);xh.fillStyle=`rgb(${150+R()*30|0},${150},${150})`;xh.fillRect(u+1,r*rh+1.5,w-2,rh-3);u+=w}}
+ xc.fillStyle="rgba(210,200,180,.08)";for(let r=0;r<rows;r++)xc.fillRect(0,r*rh,S,1.5)},.5,41),{roughness:.85});
+MAT.shade=new THREE.MeshStandardMaterial({color:0x17120e,roughness:1});
+MAT.shutter=new THREE.MeshStandardMaterial({color:0x5a3d26,roughness:.8});
+B.insula=function(b){const F=frame(b.cx,b.cz,b.ang,0),L=b.L,W=b.W,o=b.ins,R=rnd(o.seed||7);const fr=o.front||1;
+ /* stand the house on the lowest ground under its street front: the uphill part is set into the slope */
+ let Y=1e9;for(let k=-2;k<=2;k++){const a=b.ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a),u=k*L/4,v=fr*W/2;Y=Math.min(Y,K.heightAt(b.cx+u*c-v*s,b.cz+u*s+v*c))}
+ if(b.floor!=null)Y=b.floor;
+ const wm=o.mat||"brickO",G=o.ground||5,FH=o.fh||3.3,N=o.floors||4,H=G+N*FH,t=.6;
+ {const a=b.ang*Math.PI/180,sh=fr*4;levelRect(b.cx-Math.sin(a)*sh,b.cz+Math.cos(a)*sh,b.ang,L+4,W+8,Y-.05,5,true)}
+ /* side walls and back wall, full height */
+ for(const s of[-1,1])box(F,wm,s*(L/2-t/2),Y,0,t,H,W);
+ box(F,wm,0,Y,-fr*(W/2-t/2),L,H,t);
+ /* street front: tabernae */
+ const ns=o.shops||Math.max(2,Math.round(L/4.6)),sw=L/ns,zf=fr*(W/2-t/2),depth=o.shopD||5.5;
+ for(let i=0;i<ns;i++){const x0=-L/2+i*sw,xc=x0+sw/2,ow=Math.min(3.4,sw-1.2);
+  box(F,wm,x0+(sw-ow)/4,Y,zf,(sw-ow)/2,G,t);box(F,wm,x0+sw-(sw-ow)/4,Y,zf,(sw-ow)/2,G,t);
+  box(F,"travertine",xc,Y+3.4,zf,ow+.6,.45,t+.05);box(F,wm,xc,Y+3.85,zf,ow,G-3.85,t);
+  /* the mezzanine window over the door, the shop room behind */
+  box(F,"shade",xc,Y+4.05,zf+fr*.31,1.1,.7,.02);
+  box(F,wm,x0+.15,Y,zf-fr*depth/2,.3,G,depth);box(F,"plaster",xc,Y,zf-fr*(depth+.15),sw,G,.3);
+  box(F,"wood",xc,Y+2.6,zf-fr*depth/2,sw-.3,.12,depth-.4);
+  plane(F,"paveT",xc,Y+.03,zf-fr*depth/2,sw-.3,depth,2)}
+ /* upper floors: each floor its own window rhythm */
+ for(let f=0;f<N;f++){const y=Y+G+f*FH;const top=f===N-1;const nw=Math.max(2,Math.round(L/(top?2.6:(o.bay||3.1))));const wh=top?.9:(f===0?1.7:1.4),ww=top?.7:(f===0?1.2:1.0);
+  box(F,"travertine",0,y-.08,fr*W/2+fr*.04,L,.16,.08);
+  for(let i=0;i<nw;i++){if(o.skip&&R()<o.skip)continue;const x=-L/2+(i+.5)*L/nw;const yw=y+FH*.35;
+   box(F,"shade",x,yw,fr*(W/2+.01),ww,wh,.02);box(F,"travertine",x,yw-.1,fr*(W/2+.06),ww+.2,.1,.14);
+   box(F,"brickO",x,yw+wh,fr*(W/2+.02),ww+.4,.18,.04);
+   if(R()<(o.shutters||.3))for(const s of[-1,1])box(F,"shutter",x+s*(ww/2+.25),yw,fr*(W/2+.04),.48,wh,.04)}
+  /* side windows */
+  for(const s of[-1,1])for(let i=0;i<Math.floor(W/4);i++){if(R()<.5)continue;const z=-W/2+(i+.5)*W/Math.floor(W/4);box(F,"shade",s*(L/2+.01),y+FH*.35,z,.02,wh,ww)}}
+ /* the street front wall above the shops */
+ box(F,wm,0,Y+G,zf,L,H-G,t);
+ /* balcony on brick corbels along the first upper floor */
+ if(o.balcony){const yb=Y+G-.1;box(F,"wood",0,yb,fr*(W/2+.6),L-1,.18,1.2);for(let x=-L/2+1;x<=L/2-1;x+=1.6)box(F,wm,x,yb-.5,fr*(W/2+.35),.35,.5,.7);
+  box(F,"wood",0,yb+.18,fr*(W/2+1.15),L-1,.9,.08);for(let x=-L/2+1;x<=L/2-1;x+=.8)box(F,"wood",x,yb+.18,fr*(W/2+1.15),.07,.9,.1)}
+ /* floors inside (one slab per storey so the stairs and rooms read from the shops), cornice, tiled roof */
+ for(let f=0;f<=N;f++){const y=Y+G+f*FH-.25;if(!o.court)box(F,"plaster",0,y,-fr*depth/2,L-2*t,.25,W-depth-2*t);}
+ box(F,"travertine",0,Y+H,0,L+.5,.3,W+.5);
+ if(o.court){const C=o.court;/* a court open to the sky with an arcade on piers, wings round it */
+  const cw=Math.min(C,W-2*depth-2),cl=Math.min(C*1.4,L-10);plane(F,"paveT",0,Y+.03,-fr*(W/2-depth-cw/2-1),cl,cw,2);
+  for(let x=-cl/2;x<=cl/2+.01;x+=cl/Math.round(cl/3.6))for(const s of[-1,1])box(F,wm,x,Y,-fr*(W/2-depth-cw/2-1)+s*cw/2,.9,G-.5,.9);
+  const Fr=mul(F,M(0,Y+H+.3,0));K.gable(Fr,"tile",0,0,fr*(W/2-depth/2-.6),L+.6,depth+2,(depth+2)*.25,wm);K.gable(Fr,"tile",0,0,-fr*(W/2-depth/2-.6),L+.6,depth+2,(depth+2)*.25,wm)}
+ else K.gable(mul(F,M(0,Y+H+.3,0)),"tile",0,0,0,L+.6,W+.6,W*.16,wm);
+ b._busy=true};
+NOTREE.insula=1;
+for(const e of[
+ {id:"insula_aracoeli",ko:"아라코엘리 인술라 (공동주택)",la:"Insula ad radices Capitolii (Insula dell'Ara Coeli)",cx:-114.5,cz:-254.3,ang:-73.9,L:40,W:15,
+  ins:{seed:11,front:-1,floors:4,ground:5.2,fh:3.2,shops:8,balcony:false,shutters:.25,mat:"brickO"},
+  cert:{pos:"rec",size:"rec",look:"rec"},note:"서기 2세기 전반에 지은 공동주택. 카피톨리노 기슭 아라코엘리 계단 옆에 지금도 다섯 층이 서 있음(고대 길은 지금보다 약 9 m 아래). 길 쪽 아치 상점과 다락(페르굴라), 위층 작은 방들, 벽돌 마감은 유적 그대로. 건물 뒤쪽 끝과 지붕 모양은 추정"},
+ {id:"insula_caelii",ko:"첼리오의 로마 집 (산티 조반니 에 파올로 아래)",la:"Insula et domus sub SS. Iohanne et Paulo",cx:688.5,cz:591.5,ang:8.7,L:44,W:20,
+  ins:{seed:23,front:1,floors:3,ground:5,fh:3.4,shops:9,balcony:true,shutters:.35,mat:"brickO",bay:3.4},
+  cert:{pos:"rec",size:"est",look:"rec"},note:"클리부스 스카우리 북쪽, 지금 성당 아래 발굴된 2세기 공동주택. 길 쪽으로 상점 줄이 열리고 그 벽면이 지금 성당 옆벽에 그대로 남음(아치 상점 정면). 위층과 발코니, 안쪽 깊이는 오스티아 디아나의 집을 본뜬 추정"}
+]){if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(Object.assign({type:"insula"},e))}
+
+/* =====================================================================================================
    Streets: the recorded Roman streets whose line survives in the modern plan (named in the data below), with
    the Roman section: a carriageway of basalt polygons (selce) between raised footways (crepidines) behind
    travertine kerbs. Centre lines from OSM, averaged over both carriageways of the modern street. Widths are
