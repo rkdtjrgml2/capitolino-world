@@ -68,6 +68,15 @@ function groundSplat(m){
 function scan(){let n=0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh)return;const m=o.material;
  if(m&&!Array.isArray(m)&&m.vertexColors&&m.map&&o.geometry&&o.geometry.attributes.position&&o.geometry.attributes.position.count>20000&&!m.userData.lookGround){m.userData.lookGround=1;groundSplat(m);n++}});return n}
 if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
+/* 3. depth precision for the view from above (user 2026-11-30: from the crow's height faces blink while turning or moving).
+   The near plane stayed at 30 cm, so at 300 m the depth buffer could not tell apart a roof from the wall top 2 cm
+   under it and they took turns. The near plane now follows the height above ground and the distance to the player,
+   so it never cuts the player or anything between, and the far city resolves 20 to 40 times finer. */
+{const cam=K.camera,P0=()=>window.__cap&&window.__cap.P;const orig=renderer.render.bind(renderer);let last=-1;
+ renderer.render=function(sc,c){if(c===cam&&sc===scene&&Q!=="near0"){const p=c.position;let agl=p.y;try{agl=p.y-K.heightAt(p.x,p.z)}catch(e){}
+   const pl=P0();const dp=pl?Math.hypot(p.x-pl.x,(p.y-(pl.y||0)),p.z-pl.z):5;
+   let n=Math.max(.3,Math.min(agl*.08,dp*.45,25));if(Math.abs(n-last)>last*.04){last=n;c.near=n;c.updateProjectionMatrix()}}
+  return orig(sc,c)}}
 window.__air={on:true};
 }
 })();

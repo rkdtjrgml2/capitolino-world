@@ -9,7 +9,8 @@
 "use strict";
 /* Embedded in the game (index.html): the game owns the renderer, camera, sun, player and loop and calls
    RomeMap.init({renderer,scene,camera,sun,P,terrain,zone}); it gets back the ground, collision and a tick. */
-if(window.ROME_EMBED){window.RomeMap={init:main};return}
+/* index.html sets ROME_EMBED: true embeds the map, false (/classic) must not start the stand alone page over the old map */
+if(window.ROME_EMBED!==undefined){if(window.ROME_EMBED)window.RomeMap={init:main};return}
 main(null);
 function main(EMB){
 const $=id=>document.getElementById(id);
