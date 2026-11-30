@@ -7,19 +7,19 @@
 :root{
  --paper:#eceeea;--panel:#f6f7f4;--ink:#1d2830;--muted:#5a6870;--line:#c8cfcc;
  --built:#a8432a;--built-edge:#5e1f10;--plan:#c4861a;--zone:#8b7a45;--nodata:#8d979c;
- --water:#78a3c0;--water-edge:#4d7d9c;--street:#2b2a28;--aqua:#1f7f8c;--wall:#9a5f1e;--err:#c8174f;--accent:#a8432a;
+ --water:#78a3c0;--water-edge:#4d7d9c;--street:#2b2a28;--regio:#962218;--aqua:#1f7f8c;--wall:#9a5f1e;--err:#c8174f;--accent:#a8432a;
  --t-lo:#dfe2d6;--t-hi:#b9b49a;--shade:#20303a;
  --f-disp:"Noto Serif KR","Nanum Myeongjo",serif;--f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--f-num:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  --paper:#151b20;--panel:#1b2228;--ink:#e4e8e8;--muted:#98a5ab;--line:#2f383f;
  --built:#df6f4c;--built-edge:#ffb59c;--plan:#e6b24a;--zone:#c2b27a;--nodata:#6b767c;
- --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--aqua:#5fd0dc;--wall:#d8c39a;--err:#ff5c8a;--accent:#df6f4c;
+ --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--regio:#ff8a76;--aqua:#5fd0dc;--wall:#d8c39a;--err:#ff5c8a;--accent:#df6f4c;
  --t-lo:#20282c;--t-hi:#3a3a2e;--shade:#000;color-scheme:dark}}
 :root[data-theme="dark"]{
  --paper:#151b20;--panel:#1b2228;--ink:#e4e8e8;--muted:#98a5ab;--line:#2f383f;
  --built:#df6f4c;--built-edge:#ffb59c;--plan:#e6b24a;--zone:#c2b27a;--nodata:#6b767c;
- --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--aqua:#5fd0dc;--wall:#d8c39a;--err:#ff5c8a;--accent:#df6f4c;
+ --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--regio:#ff8a76;--aqua:#5fd0dc;--wall:#d8c39a;--err:#ff5c8a;--accent:#df6f4c;
  --t-lo:#20282c;--t-hi:#3a3a2e;--shade:#000;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55}
@@ -49,6 +49,9 @@ h1 small{display:block;font-family:var(--f-body);font-weight:500;font-size:13px;
 .sw.s{height:4px;background:var(--street)}
 .sw.aq{height:0;border-top:4px dashed var(--aqua);background:none}
 .sw.wl{height:5px;background:var(--wall)}
+.rg{fill:none;stroke:var(--regio);stroke-opacity:.75;stroke-dasharray:9 6}
+svg .rl{fill:var(--regio);font-family:var(--f-disp);font-weight:700;letter-spacing:.06em;opacity:.6}
+.sw.rg{height:0;border-top:2px dashed var(--regio);background:none}
 .ln{fill:none;cursor:pointer;stroke-linecap:round}
 .ln.aqua{stroke:var(--aqua);stroke-dasharray:7 3}
 .ln.wall{stroke:var(--wall)}
@@ -124,6 +127,7 @@ body.print #card-built{display:none}
   <label><input type="checkbox" id="L-zones" checked> 용도만 아는 구역</label>
   <label><input type="checkbox" id="L-viae" checked> 길</label>
   <label><input type="checkbox" id="L-lines" checked> 수도교와 성벽</label>
+  <label><input type="checkbox" id="L-regio" checked> 14구역</label>
   <label><input type="checkbox" id="L-names" checked> 이름</label>
   <label><input type="checkbox" id="L-grid"> 100 m 격자</label>
  </div>
@@ -135,7 +139,7 @@ body.print #card-built{display:none}
     </defs>
     <g id="vp">
      <image id="terrain" preserveAspectRatio="none"/>
-     <g id="g-grid"></g><g id="g-zones"></g><g id="g-viae"></g><g id="g-planned"></g><g id="g-guess"></g><g id="g-built"></g><g id="g-lines"></g><g id="g-labels"></g><g id="g-names"></g><g id="g-deco"></g>
+     <g id="g-grid"></g><g id="g-zones"></g><g id="g-regio"></g><g id="g-viae"></g><g id="g-planned"></g><g id="g-guess"></g><g id="g-built"></g><g id="g-lines"></g><g id="g-labels"></g><g id="g-names"></g><g id="g-deco"></g>
     </g>
    </svg>
    <div class="ctrl"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button><button id="zhome" aria-label="처음 보기" style="font-size:13px">전체</button></div>
@@ -148,6 +152,7 @@ body.print #card-built{display:none}
     <div class="row"><span class="sw n"></span>기록 거의 없음</div>
     <div class="row"><span class="sw s"></span>지은 길 (점선은 선이 추정)</div>
     <div class="row"><span class="sw aq"></span>지은 수도교 (아치 위 물길)</div>
+    <div class="row"><span class="sw rg"></span>아우구스투스 14구역 경계 (추정)</div>
     <div class="row"><span class="sw wl"></span>지은 성벽 (세르비우스 성벽 남은 구간)</div>
     <div class="row"><span class="sw e"></span>지었는데 오류로 안 보임</div>
    </div>
@@ -246,6 +251,9 @@ function draw(){
  el("rect",{x:T.x0,y:T.z0,width:(T.nx-1)*T.step,height:(T.nz-1)*T.step,fill:"none",stroke:"var(--muted)","stroke-dasharray":"6 5","vector-effect":"non-scaling-stroke","stroke-width":1},$("g-deco"));
  /* zones */
  const gz=$("g-zones");D.zones.forEach((zn,k)=>{const p=el("polygon",{points:zn.pts.map(p=>p.join(",")).join(" "),class:"zone","vector-effect":"non-scaling-stroke","stroke-width":1},gz);p.dataset.zone=k});
+ /* the fourteen regions (estimated) */
+ const gr=$("g-regio");for(const l of D.regio||[])el("polyline",{points:l.map(p=>p.join(",")).join(" "),class:"rg","vector-effect":"non-scaling-stroke","stroke-width":1.6},gr);
+ for(const [n,nm,x,z] of D.regl||[]){const t=el("text",{x,y:z,"text-anchor":"middle",class:"rl"},gr);t.textContent="REGIO "+n;t.dataset.k="regio";const t2=el("text",{x,y:z,"text-anchor":"middle",class:"rl"},gr);t2.textContent=nm;t2.dataset.k="regio2"}
  /* streets */
  const gv=$("g-viae");const sac=el("polyline",{points:D.sacra.map(p=>p.join(",")).join(" "),class:"via","stroke-width":7},gv);sac.dataset.via="sacra";
  D.viae.forEach((v,k)=>{const e=el("polyline",{points:v.pts.map(p=>p.join(",")).join(" "),class:"via"+(v.cert==="est"?" est":""),"stroke-width":Math.max(4,v.w)},gv);e.dataset.via=k});
@@ -269,6 +277,7 @@ function place(){const r=svg.getBoundingClientRect();const asp=r.width/r.height;
  const mpp=w/r.width;/* metres per screen pixel */
  const fs=12*mpp,stroke=2.6*mpp;
  for(const t of $("g-names").children){const b=byId[t.dataset.id];const [L,W]=dims(b);const px=Math.max(L,W)/mpp;t.setAttribute("font-size",(px>160?13:11.5)*mpp);t.setAttribute("stroke-width",stroke);t.style.display=$("L-names").checked&&px>(b.status==="planned"?34:b.status==="guess"?90:28)&&(b.status!=="planned"||$("L-planned").checked)&&(b.status!=="guess"||$("L-guess").checked)&&(b.status==="planned"||b.status==="guess"||$("L-built").checked)?"":"none"}
+ for(const t of $("g-regio").querySelectorAll("text")){t.setAttribute("font-size",10.5*mpp);t.setAttribute("stroke-width",stroke);if(t.dataset.k==="regio2")t.setAttribute("dy",11.5*mpp)}
  for(const t of $("g-labels").children){const k=t.dataset.k;t.setAttribute("font-size",(k==="hill"?17:k==="river"?15:13)*mpp);t.setAttribute("stroke-width",stroke*1.2);t.style.display=$("L-names").checked?"":"none"}
  zoneLabels(mpp);deco(vb,mpp)}
 function zoneLabels(mpp){let g=$("g-zl");if(!g){g=el("g",{id:"g-zl"},$("vp"));$("vp").insertBefore(g,$("g-viae"))}g.innerHTML="";
@@ -342,7 +351,7 @@ function streetLen(){let s=0;for(const v of D.viae)for(let i=1;i<v.pts.length;i+
 
 /* layer toggles */
 const tog=(id,g)=>{$(id).onchange=()=>{$(g).style.display=$(id).checked?"":"none";place()}};
-tog("L-built","g-built");tog("L-guess","g-guess");tog("L-planned","g-planned");tog("L-zones","g-zones");tog("L-viae","g-viae");tog("L-lines","g-lines");tog("L-grid","g-grid");$("L-names").onchange=place;
+tog("L-built","g-built");tog("L-guess","g-guess");tog("L-planned","g-planned");tog("L-zones","g-zones");tog("L-viae","g-viae");tog("L-lines","g-lines");tog("L-regio","g-regio");tog("L-grid","g-grid");$("L-names").onchange=place;
 $("g-grid").style.display="none";
 
 let stats=null;

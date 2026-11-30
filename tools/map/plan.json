@@ -2,7 +2,7 @@
  "about": "2D progress map: what is recorded but not yet built, and what is known only by use. Game coordinates (x east, z south, metres, origin lat 41.8918 lon 12.4836). Grades from the sourcebook v2: A sure, B mostly, C guess. Once a building with the same id stands in the game it drops out of this list by itself.",
  "planned": [
   {"id":"moneta","ko":"유노 모네타 신전 (조폐소)","la":"Aedes Iunonis Monetae","cx":-32,"cz":-226,"ang":90,"L":30,"W":18,"grade":"C","note":"아르크스 위라는 것만 확실. 크기와 모양 추정. 예전에 빼 둔 모델이 zone1_later.json에 있음"},
-  {"id":"horrea_agr","ko":"호레아 아그리피아나 (공공창고)","la":"Horrea Agrippiana","cx":117.5,"cz":107.2,"ang":25,"L":53,"W":47,"grade":"C","note":"카스토르 신전 남쪽 팔라티노 기슭. 마당 둘레 3층 창고. zone1_later.json에 빼 둔 모델 있음"},
+  {"id":"horrea_agrippiana","ko":"호레아 아그리피아나 (공공창고)","la":"Horrea Agrippiana","cx":117.5,"cz":107.2,"ang":25,"L":53,"W":47,"grade":"C","note":"카스토르 신전 남쪽 팔라티노 기슭. 마당 둘레 3층 창고. zone1_later.json에 빼 둔 모델 있음"},
   {"id":"arcus_augusti","ko":"아우구스투스 개선문","la":"Arcus Augusti","cx":184,"cz":-6,"ang":115,"L":17.75,"W":7,"grade":"B","note":"폭 17.75 m 기록. 카스토르와 율리우스 신전 사이가 지금 게임에서 11.5 m라 두 신전 위치를 먼저 바로잡아야 함"},
   {"id":"lacus_curtius","ko":"쿠르티우스 연못","la":"Lacus Curtius","cx":118,"cz":-66,"ang":24,"L":10,"W":9,"grade":"A","note":"포룸 바닥의 작은 사다리꼴 연못 자리"},
   {"id":"lapis_niger","ko":"라피스 니게르 (검은 돌)","la":"Lapis Niger","cx":93,"cz":-78,"ang":24,"L":4,"W":3,"grade":"A","note":"코미티움의 검은 대리석 바닥"},

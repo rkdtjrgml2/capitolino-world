@@ -29,6 +29,8 @@ async function serveRepo(page,root){const path=require('path'),fs=require('fs');
  const src=fs.readFileSync(path.join(ROOT,'real/landmarks.js'),'utf8');
  const m=/const VIAE=\s*\n(\[.*\]);?\s*\n/.exec(src);S.viae=m?JSON.parse(m[1]).map(v=>({la:v.la,ko:v.ko,cert:v.cert,w:2*(v.cw+v.sw),pts:v.pts})):[];
  const rs=fs.readFileSync(path.join(ROOT,'real/real.js'),'utf8');const sm=/const SACRA=(\[\[.*?\]\]);/.exec(rs);S.sacra=sm?JSON.parse(sm[1]):[];
+ /* the fourteen Augustan regions, estimated lines from index.html (REGIO lines, REGL labels) */
+ const ix=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');const rg=/const REGIO=ROME\?([\s\S]*?):\[\];/.exec(ix),rl=/const REGL=ROME\?([\s\S]*?):\[\];/.exec(ix);S.regio=rg?JSON.parse(rg[1]):[];S.regl=rl?JSON.parse(rl[1]):[];
  for(const b of S.buildings)if(err[b.id])b.err=err[b.id];S.errors=err;
  S.made=new Date().toISOString();
  fs.writeFileSync(path.join(__dirname,'state.json'),JSON.stringify(S));

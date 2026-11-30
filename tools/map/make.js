@@ -15,7 +15,7 @@ const LINE={arcus:"aqua",murus:"wall"};
 const built=S.buildings.map(b=>Object.assign({},b,LINE[b.type]?{status:"line",kind:LINE[b.type]}:{status:b.err?"error":guess(b)?"guess":"built",later:LATER[b.id]||null}));
 const ids=new Set(built.map(b=>b.id));
 const planned=P.planned.filter(p=>!ids.has(p.id)).map(p=>Object.assign({status:"planned"},p));
-const out={made:S.made,era:"서기 117에서 138년 (하드리아누스)",terrain:S.terrain,viae:S.viae,sacra:S.sacra,buildings:built.concat(planned),zones:P.zones,labels:P.labels};
+const out={made:S.made,era:"서기 117에서 138년 (하드리아누스)",terrain:S.terrain,viae:S.viae,sacra:S.sacra,regio:S.regio||[],regl:S.regl||[],buildings:built.concat(planned),zones:P.zones,labels:P.labels};
 fs.writeFileSync(path.join(D,'rome_map_data.json'),JSON.stringify(out));
 console.log('built',built.filter(b=>b.status==='built').length,'guess',built.filter(b=>b.status==='guess').length,'error',built.filter(b=>b.status==='error').length,'line',built.filter(b=>b.status==='line').length,'planned',planned.length);
 const i=process.argv.indexOf('--png');
