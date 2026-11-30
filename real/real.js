@@ -1022,6 +1022,48 @@ B.circusFlam=function(b){const L=b.L,W=b.W;const [lo,hi]=groundUnder(b,L,W);cons
  /* small altars and a statue base on the axis, where the processions gathered */
  for(const u of[-40,20,80]){box(F,"marble",u,0,0,2.4,1.1,1.6);box(F,"marbleS",u,1.1,0,2.8,.25,2)}
 };
+/* The obelisk of Augustus in the Campus Martius (brought from Heliopolis, set up 10 BC as the gnomon of a sun line; today in
+   Piazza di Montecitorio). Records: the red granite shaft 21.79 m, the dedication to the Sun on the base (CIL VI 702), the bronze
+   globe on top (Pliny, NH 36.72), the find of the base under Piazza del Parlamento and the meridian line with bronze letters and
+   Greek zodiac names excavated at Via di Campo Marzio 48 (Buchner, Rakob; Haselberger 2014; Heslin 2007), relaid under Domitian.
+   Read here as a meridian (the noon shadow runs north along a bronze scale), not as the huge dial once proposed.
+   Height of the base, the paved square and the spacing of the marks are reconstructions from the latitude (41.9 N). */
+B.horolog=function(b){const y0=b.y0;const F=frame(b.cx,b.cz,b.ang,y0);
+ const u0=b.paveU||28;/* centre of the paving, north of the obelisk */
+ {const [px,pz]=rot(b,u0,0);levelRect({cx:px,cz:pz,ang:b.ang},b.L,b.W,y0-.05,4,12)}
+ box(F,"travertine",u0,-.6,0,b.L,.62,b.W);
+ /* the base: three steps, a moulded pedestal with the dedication on both broad faces */
+ const PB=6.2,PW=4.6;box(F,"travertine",0,0,0,PW+4.4,.4,PW+4.4);box(F,"travertine",0,.4,0,PW+3,.4,PW+3);box(F,"travertine",0,.8,0,PW+1.6,.4,PW+1.6);
+ const py=1.2;box(F,"marble",0,py,0,PW+.6,.6,PW+.6);box(F,"marble",0,py+.6,0,PW,PB-1.4,PW);box(F,"marble",0,py+PB-.8,0,PW+.5,.8,PW+.5);
+ if(!MAT.ded_aug)MAT.ded_aug=new THREE.MeshStandardMaterial({roughness:.5,map:canvasTex(512,384,(x,w,h)=>{x.fillStyle="#ebe5d8";x.fillRect(0,0,w,h);
+  x.fillStyle="#3e2f22";x.textAlign="center";const L=["IMP·CAESAR·DIVI·F","AVGVSTVS","PONTIFEX·MAXIMVS","IMP·XII·COS·XI·TRIB·POT·XIV","AEGVPTO·IN·POTESTATEM","POPVLI·ROMANI·REDACTA","SOLI·DONVM·DEDIT"];
+  L.forEach((t,i)=>{x.font=(i<2?"bold 40px":"bold 31px")+" serif";x.fillText(t,w/2,52+i*48)})})});
+ for(const s of[-1,1]){const g=new THREE.PlaneGeometry(PW-.8,(PB-1.4)*.8);put(g,"ded_aug",tMul(F,tT(0,py+.6+(PB-1.4)/2,s*(PW/2+.02)),tRY(s>0?0:Math.PI)),true)}
+ /* the shaft: red granite, tapering, with columns of hieroglyphs cut on each face, the pyramidion */
+ const sy=py+PB,H=21.79,b0=2.38,b1=1.62;
+ if(!MAT.granR)MAT.granR=new THREE.MeshStandardMaterial({roughness:.5,map:canvasTex(256,1024,(x,w,h)=>{const R=rnd(77);x.fillStyle="#8a4a3e";x.fillRect(0,0,w,h);
+  for(let i=0;i<9000;i++){const v=R();x.fillStyle=v<.4?"rgba(40,20,18,.5)":v<.75?"rgba(200,150,140,.35)":"rgba(20,10,10,.6)";x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}
+  x.fillStyle="rgba(45,20,15,.55)";for(let c=0;c<3;c++){const cx=w*(.22+c*.28);for(let y=24;y<h-24;y+=22){const k=Math.floor(R()*5);
+   if(k===0)x.fillRect(cx-8,y,16,4);else if(k===1){x.beginPath();x.arc(cx,y+6,6,0,6.3);x.fill()}else if(k===2)x.fillRect(cx-3,y-2,6,14);else if(k===3){x.beginPath();x.moveTo(cx-8,y+10);x.lineTo(cx,y-2);x.lineTo(cx+8,y+10);x.fill()}else{x.fillRect(cx-8,y,6,6);x.fillRect(cx+2,y+6,6,6)}}}})});
+ {const g=new THREE.CylinderGeometry(b1/Math.SQRT2,b0/Math.SQRT2,H,4,1,true);g.rotateY(Math.PI/4);
+  const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*4);put(g,"granR",tMul(F,tT(0,sy+H/2,0)),true);
+  const p=new THREE.ConeGeometry(b1/Math.SQRT2,1.5,4);p.rotateY(Math.PI/4);put(p,"granR",tMul(F,tT(0,sy+H+.75,0)))}
+ /* the gilt bronze globe on a short stem, and the spike whose point casts the shadow read on the line */
+ const top=sy+H+1.5;box(F,"gold",0,top-.2,0,.3,1.2,.3);{const g=new THREE.SphereGeometry(1.1,24,16);g.translate(0,top+1.9,0);put(g,"gold",F)}
+ box(F,"gold",0,top+2.9,0,.12,1.3,.12);
+ /* the meridian: a strip of travertine slabs with the bronze line, cross bars for each month and the zodiac names in Greek */
+ const tip=top+4.2,lat=41.9*Math.PI/180;const sh=d=>tip/Math.tan(Math.PI/2-lat+d*Math.PI/180);
+ const decl=[[23.44,"ΚΑΡΚΙΝΟΣ"],[20.2,"ΔΙΔΥΜΟΙ ΛΕΩΝ"],[11.5,"ΤΑΥΡΟΣ ΠΑΡΘΕΝΟΣ"],[0,"ΚΡΙΟΣ ΖΥΓΟΣ ΙΣΗΜΕΡΙΑ"],[-11.5,"ΙΧΘΥΕΣ ΣΚΟΡΠΙΟΣ"],[-20.2,"ΥΔΡΟΧΟΟΣ ΤΟΞΟΤΗΣ"],[-23.44,"ΑΙΓΟΚΕΡΩΣ"]];
+ const L0=sh(23.44)-2,L1=Math.min(b.L+u0-b.L/2-3,sh(-23.44)+3);
+ box(F,"marbleS",(L0+L1)/2,0,0,L1-L0,.06,6);box(F,"gold",(L0+L1)/2,.06,0,L1-L0,.03,.16);
+ for(let k=0;k<decl.length;k++){const [d,name]=decl[k];const u=sh(d);if(u>L1)continue;box(F,"gold",u,.06,0,.14,.03,4.6);
+  const key="zod"+k;if(!MAT[key])MAT[key]=new THREE.MeshStandardMaterial({transparent:true,roughness:.35,metalness:.6,color:0xd8b060,map:canvasTex(512,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle="#fff";x.font="bold 40px serif";x.textAlign="center";x.fillText(name,w/2,46)})});
+  const g=new THREE.PlaneGeometry(8,1);g.rotateX(-Math.PI/2);put(g,key,tMul(F,tT(u,.08,4.2),tRY(Math.PI/2)),true)}
+ /* small day ticks between the month marks */
+ for(let d=-23;d<=23;d+=2){const u=sh(d);if(u<L1)box(F,"gold",u,.06,0,.06,.03,1.2)}
+ /* stone benches along the paving for people waiting for noon */
+ for(const s of[-1,1])for(let k=0;k<4;k++)box(F,"travertine",u0-b.L/2+12+k*20,0,s*(b.W/2-3),4,.45,.8);
+};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
