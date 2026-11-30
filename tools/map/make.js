@@ -1,7 +1,7 @@
 /* Builds the 2D progress map data and picture from the game's data.
    Run from the repo root after tools/map/dump.js:
      node tools/map/make.js            writes tools/map/rome_map_data.json
-     node tools/map/make.js --png OUT  also renders the map page to a PNG (needs a static server on :8765)
+     node tools/map/make.js --png OUT  also renders the map page to a PNG 
    The page itself is tools/map/map.html; it reads rome_map_data.json from beside it. */
 const fs=require('fs'),path=require('path');
 const D=__dirname;
@@ -16,8 +16,14 @@ const out={made:S.made,era:"서기 117에서 138년 (하드리아누스)",terrai
 fs.writeFileSync(path.join(D,'rome_map_data.json'),JSON.stringify(out));
 console.log('built',built.filter(b=>b.status==='built').length,'error',built.filter(b=>b.status==='error').length,'planned',planned.length);
 const i=process.argv.indexOf('--png');
-if(i>0){const OUT=process.argv[i+1]||path.join(D,'rome_map.png');const PORT=process.env.PORT||8765;
+if(i>0){const OUT=process.argv[i+1]||path.join(D,'rome_map.png');
+/* serves the repo files to the headless page directly, so no local web server is needed */
+async function serveRepo(page,root){const path=require('path'),fs=require('fs');const T={html:'text/html',js:'text/javascript',json:'application/json',png:'image/png',jpg:'image/jpeg',glb:'model/gltf-binary',css:'text/css',bin:'application/octet-stream',ogg:'audio/ogg',mp3:'audio/mpeg',webp:'image/webp',svg:'image/svg+xml'};
+ await page.route('http://repo.local/**',async r=>{const u=new URL(r.request().url());const f=path.join(root,decodeURIComponent(u.pathname));
+  if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory())return r.fulfill({status:404,body:''});
+  r.fulfill({status:200,contentType:T[path.extname(f).slice(1)]||'application/octet-stream',body:fs.readFileSync(f)})})}
+
  (async()=>{const {chromium}=require('playwright');const br=await chromium.launch();
   const p=await br.newPage({viewport:{width:2000,height:1400},deviceScaleFactor:1.5});
-  await p.goto(`http://localhost:${PORT}/tools/map/map.html?print=1`);await p.waitForFunction(()=>window.__mapReady===true,null,{timeout:60000});await p.waitForTimeout(500);
+  await serveRepo(p,path.resolve(D,'../..'));await p.goto(`http://repo.local/tools/map/map.html?print=1`);await p.waitForFunction(()=>window.__mapReady===true,null,{timeout:60000});await p.waitForTimeout(500);
   await p.screenshot({path:OUT,fullPage:true});console.log('png',OUT);await br.close()})()}

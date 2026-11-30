@@ -1,15 +1,22 @@
 /* Reads the game's own Rome data and writes tools/map/state.json for the 2D progress map.
-   Run from the repo root:  node tools/map/dump.js   (needs playwright and a static server on :8765)
+   Run from the repo root:  node tools/map/dump.js   (needs playwright)
    It opens real.html in a headless browser, keeps the builder kit that real.js hands to landmarks.js,
    and saves every building that the game placed, the streets, the Sacra Via and the terrain heights. */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const ROOT=path.resolve(__dirname,'../..'),PORT=process.env.PORT||8765;
+const ROOT=path.resolve(__dirname,'../..');
+/* serves the repo files to the headless page directly, so no local web server is needed */
+async function serveRepo(page,root){const path=require('path'),fs=require('fs');const T={html:'text/html',js:'text/javascript',json:'application/json',png:'image/png',jpg:'image/jpeg',glb:'model/gltf-binary',css:'text/css',bin:'application/octet-stream',ogg:'audio/ogg',mp3:'audio/mpeg',webp:'image/webp',svg:'image/svg+xml'};
+ await page.route('http://repo.local/**',async r=>{const u=new URL(r.request().url());const f=path.join(root,decodeURIComponent(u.pathname));
+  if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory())return r.fulfill({status:404,body:''});
+  r.fulfill({status:200,contentType:T[path.extname(f).slice(1)]||'application/octet-stream',body:fs.readFileSync(f)})})}
+
 (async()=>{
  const br=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const p=await br.newPage({viewport:{width:640,height:480}});const err={};
  p.on('console',m=>{const t=m.text();const k=/^\[real\] (\S+) /.exec(t);if(k)err[k[1]]=t.split('\n')[0].slice(0,160)});
  await p.addInitScript(()=>{let f;Object.defineProperty(window,'RomeExtra',{configurable:true,get(){return f},set(v){f=function(K){window.__K=K;return v(K)}}})});
- await p.goto(`http://localhost:${PORT}/real.html`,{timeout:180000});
+ await serveRepo(p,ROOT);
+ await p.goto(`http://repo.local/real.html`,{timeout:180000});
  await p.waitForFunction(()=>window.__K&&window.__K.COLMESH&&window.__K.COLMESH.length>0,null,{timeout:300000});
  await p.waitForTimeout(3000);
  const S=await p.evaluate(()=>{const K=window.__K,T=K.T;
