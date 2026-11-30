@@ -91,7 +91,21 @@ function scan(){let n=0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isIn
 function bias(){if(Q==="bias0"||!K.MAT)return;const keys=Object.keys(K.MAT);
  keys.forEach((k,i)=>{const m=K.MAT[k];if(!m||!m.isMaterial||m.userData.lkBias)return;m.userData.lkBias=1;if(m.transparent||m.polygonOffset)return;
   m.polygonOffset=true;m.polygonOffsetFactor=0;m.polygonOffsetUnits=-(i%7);m.needsUpdate=true})}
-vivid();bias();{let k=0;const t=setInterval(()=>{vivid();bias();if(++k>40)clearInterval(t)},3000)}if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
+/* 5. the cover tiles (imbrex) are thin half round ridges; from far away each is narrower than a pixel, so they sparkled
+   as the camera moved (measured on a real GPU: 88 percent of the remaining shimmer came from roofs). They now fade out
+   between 60 and 170 m, where the tiled roof texture underneath carries the pattern. ?air=roof0 turns it off. */
+function roofFade(){if(Q==="roof0")return;for(const k of["imbrex","giltImbrex"]){const m=K.MAT&&K.MAT[k];if(!m||m.userData.lkFade)continue;m.userData.lkFade=1;
+ m.transparent=true;m.depthWrite=true;const prev=m.onBeforeCompile;m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);
+  sh.fragmentShader=sh.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\ngl_FragColor.a*=1.-smoothstep(60.,170.,length(vViewPosition));")};
+ const k0=m.customProgramCacheKey?m.customProgramCacheKey():"";m.customProgramCacheKey=()=>k0+"lkFade";m.needsUpdate=true}}
+vivid();bias();roofFade();{let k=0;const t=setInterval(()=>{/* 5. the cover tiles (imbrex) are thin half round ridges; from far away each is narrower than a pixel, so they sparkled
+   as the camera moved (measured on a real GPU: 88 percent of the remaining shimmer came from roofs). They now fade out
+   between 60 and 170 m, where the tiled roof texture underneath carries the pattern. ?air=roof0 turns it off. */
+function roofFade(){if(Q==="roof0")return;for(const k of["imbrex","giltImbrex"]){const m=K.MAT&&K.MAT[k];if(!m||m.userData.lkFade)continue;m.userData.lkFade=1;
+ m.transparent=true;m.depthWrite=true;const prev=m.onBeforeCompile;m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);
+  sh.fragmentShader=sh.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\ngl_FragColor.a*=1.-smoothstep(60.,170.,length(vViewPosition));")};
+ const k0=m.customProgramCacheKey?m.customProgramCacheKey():"";m.customProgramCacheKey=()=>k0+"lkFade";m.needsUpdate=true}}
+vivid();bias();roofFade();if(++k>40)clearInterval(t)},3000)}if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
 /* 3. depth precision for the view from above (user 2026-11-30: from the crow's height faces blink while turning or moving).
    The near plane stayed at 30 cm, so at 300 m the depth buffer could not tell apart a roof from the wall top 2 cm
    under it and they took turns. The near plane now follows the height above ground and the distance to the player,
