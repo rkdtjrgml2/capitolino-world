@@ -1,0 +1,71 @@
+/* Capitolino World · real/air.js
+ * Clear air and real ground for the real scale Rome map (user 2026-11-30: the far city sank in a pale pastel haze and
+ * the open ground was one flat green; the first hill map had a clear blue sky and good grass colour).
+ *  1. the haze starts about twice as far, takes the blue of the horizon instead of grey white, and the sky dome is a
+ *     deeper blue; the city squares hidden past the fog follow the new distance (software GPUs keep the short view)
+ *  2. open ground mixes photo grass, dry summer grass, worn earth and stony soil per pixel (ambientCG CC0),
+ *     by the colour real.js painted, by slope and in slow patches, so no two fields look alike
+ * Wraps window.RomeExtra at RomeMap.init, like the other Rome files. ?air=0 turns it off for comparison.
+ */
+(function(){
+"use strict";
+const Q=new URLSearchParams(location.search).get("air");
+if(Q==="0")return;
+function wrapExtra(){const prev=window.RomeExtra;
+ window.RomeExtra=function(K){let X={};if(prev)try{X=prev(K)||{}}catch(e){console.warn("[air] previous",e)}
+  try{install(K)}catch(e){console.warn("[air]",e)}return X}}
+function hook(v){if(v&&v.init&&!v.__air){const init=v.init;v.init=function(){wrapExtra();return init.apply(this,arguments)};v.__air=1}return v}
+if(window.RomeMap)hook(window.RomeMap);
+else{let rm;const d=Object.getOwnPropertyDescriptor(window,"RomeMap");
+ if(d&&d.set){const s0=d.set,g0=d.get;Object.defineProperty(window,"RomeMap",{configurable:true,enumerable:true,get:g0,set(v){s0(hook(v))}})}
+ else Object.defineProperty(window,"RomeMap",{configurable:true,enumerable:true,get(){return rm},set(v){rm=hook(v)}})}
+const BASE=(()=>{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/real\/air\.js.*$/,""):""})();
+function softGPU(){return !!(window.__gpu&&window.__gpu.soft)}
+
+function install(K){
+const THREE=K.THREE,scene=K.scene,renderer=K.renderer;
+const TL=new THREE.TextureLoader();const maxAniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+function tex(name,metres,srgb){const t=TL.load(BASE+"assets/look/"+name);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/metres,1/metres);
+ t.anisotropy=maxAniso;if(srgb)t.encoding=THREE.sRGBEncoding;return t}
+const NOISE=`
+varying vec3 lkWP;
+float lkH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float lkV(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lkH(i),lkH(i+vec2(1,0)),f.x),mix(lkH(i+vec2(0,1)),lkH(i+vec2(1,1)),f.x),f.y);}
+`;
+function clearAir(){const f=scene.fog;if(!f||f.userData||softGPU())return;f.userData={look:1};
+ const kN=2.4,kF=2.1;let n=f.near*kN,fa=Math.min(f.far*kF,3600);
+ Object.defineProperty(f,"near",{configurable:true,get(){return n},set(v){n=v*kN}});
+ Object.defineProperty(f,"far",{configurable:true,get(){return fa},set(v){fa=Math.min(v*kF,3600)}});
+ f.color.set(0xb3cfe6);if(scene.background&&scene.background.isColor)scene.background.copy(f.color);
+ const sky=scene.userData.romeSky;if(sky&&sky.material.uniforms){const u=sky.material.uniforms;u.top.value.set(0x2563bd);u.mid.value.set(0x86b6e3);u.bot.value=f.color}}
+clearAir();
+
+function groundSplat(m){
+ const U={tG:{value:tex("ground_grass.webp",5,true)},tY:{value:tex("ground_dry.webp",6,true)},tE:{value:tex("ground_dirt.webp",4,true)},tR:{value:tex("ground_rock.webp",7,true)}};
+ m.map=U.tG.value;m.normalMap=tex("ground_n.webp",5,false);m.normalScale.set(.8,.8);m.roughness=1;
+ const prevOBC=m.onBeforeCompile;
+ m.onBeforeCompile=function(sh,r){if(prevOBC)prevOBC.call(this,sh,r);Object.assign(sh.uniforms,U);
+  sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 lkWP;varying float lkUp;").replace("#include <worldpos_vertex>",
+   "#include <worldpos_vertex>\nlkWP=(modelMatrix*vec4(transformed,1.0)).xyz;lkUp=normalize(mat3(modelMatrix)*objectNormal).y;");
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tG,tY,tE,tR;varying float lkUp;"+NOISE)
+   .replace("#include <map_fragment>",`{vec2 q=lkWP.xz;
+    vec3 g=texture2D(tG,q/5.).rgb,y=texture2D(tY,q/6.).rgb,e=texture2D(tE,q/4.).rgb,rk=texture2D(tR,q/7.).rgb;
+    g=mapTexelToLinear(vec4(g,1.)).rgb;y=mapTexelToLinear(vec4(y,1.)).rgb;e=mapTexelToLinear(vec4(e,1.)).rgb;rk=mapTexelToLinear(vec4(rk,1.)).rgb;
+    vec3 vc=vColor;float rg=vc.r/max(vc.g,.001);
+    float wE=smoothstep(1.08,1.22,rg),wY=smoothstep(.72,.95,rg)*.5*(1.-wE);
+    float n1=lkV(q*.035),n2=lkV(q*.11+7.3),n3=lkV(q*.6);
+    wY=max(wY,smoothstep(.62,.78,n1)*.45*(1.-wE));
+    float lkPa=smoothstep(.64,.74,n2*.7+n3*.3);wE=max(wE,lkPa*.7);
+    float wR=smoothstep(.12,.32,1.-lkUp);
+    vec3 c=mix(g,y,wY);c=mix(c,e,wE);c=mix(c,rk,wR);
+    c*=.86+.28*lkV(q*.02+3.1);
+    diffuseColor.rgb*=c*1.75;}`)
+   .replace("#include <color_fragment>","");
+ };
+ m.customProgramCacheKey=()=>"lookGround";m.needsUpdate=true}
+function scan(){let n=0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh)return;const m=o.material;
+ if(m&&!Array.isArray(m)&&m.vertexColors&&m.map&&o.geometry&&o.geometry.attributes.position&&o.geometry.attributes.position.count>20000&&!m.userData.lookGround){m.userData.lookGround=1;groundSplat(m);n++}});return n}
+if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
+window.__air={on:true};
+}
+})();
