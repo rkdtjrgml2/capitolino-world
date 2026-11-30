@@ -413,7 +413,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 
   async function beat() {
     const s = opts.getState() || {};
-    try { await rpc('heartbeat', { p_session: session, p_server: opts.server, p_nickname: s.nickname || null, p_form: s.form || null, p_zone: s.zone || null, p_ver: opts.ver }); }
+    try { await rpc('heartbeat', { p_session: session, p_server: opts.server, p_nickname: s.nickname || null, p_form: s.form || null, p_zone: s.zone || null, p_ver: opts.ver + (navigator.webdriver ? '-auto' : '') });/* automated test browsers are tagged so the dashboard can tell them from visitors */ }
     catch (e) { /* offline is fine */ }
   }
   async function poll() {
