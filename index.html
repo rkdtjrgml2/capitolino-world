@@ -571,7 +571,7 @@ try{
 const $=id=>document.getElementById(id);
 /* real scale Rome: ground, buildings and collision come from real/real.js; data loaded before the world is built */
 const ROME_DATA=(()=>{if(!window.ROME_EMBED||!window.RomeMap)return null;try{const get=u=>{const x=new XMLHttpRequest();x.open("GET",u,false);x.send();if(x.status!==200&&x.status!==0)throw new Error(u+" "+x.status);return JSON.parse(x.responseText)};
- return {terrain:get("real/terrain.json?v=20261129b"),zone:get("real/zone1.json?v=20261130z")}}catch(e){console.warn("[rome] data",e);return null}})();
+ return {terrain:get("real/terrain.json?v=20261130a"),zone:get("real/zone1.json?v=20261130z")}}catch(e){console.warn("[rome] data",e);return null}})();
 const ROME=!!ROME_DATA;window.__romeOn=ROME;let RM=null;
 /* start: on the Capitoline platform above the Forum, the whole valley to the Colosseum ahead */
 const ROME_SPAWN=[128,-66],ROME_FORUM=[165,-50],ROME_START={x:118,z:-70,yaw:-1.94};
@@ -651,7 +651,7 @@ function zoneAtM(x,z,kinds){for(const zn of ZONES){if(kinds&&!kinds.includes(zn.
 const RIDGE=[-128,-50,-136,150,20,22];
 const RIVER=[[-20,-340],[-30,-260],[-48,-200],[-72,-150],[-100,-112],[-112,-82],[-102,-56],[-78,-36],[-56,-12],[-44,14],[-42,40],[-50,72],[-56,108],[-66,150],[-86,200],[-112,262],[-130,330]];
 const ISLE=[-43,27];
-const MSIZE=ROME?3300/2.2:660,MCX=ROME?300/2.2:-25,MCZ=ROME?100/2.2:-5;/* Rome: the seven hills and the Tiber, 3.3 km */
+const MSIZE=ROME?3700/2.2:660,MCX=ROME?150/2.2:-25,MCZ=ROME?100/2.2:-5;/* Rome: the seven hills, the Tiber and the Campus Martius up to the Mausoleum of Augustus, 3.7 km */
 const SIZE=MSIZE*G,CX=MCX*G,CZ=MCZ*G,SEG=SOFTGL?190:isTouch?220:270;
 const LABELS=ROME?[["cap",-80,-130],["pal",290,300],["for",150,-55],["amp",727,170],["cae",945,641],["esq",1235,-641],["qui",315,-874],["vim",945,-796],["ave",-340,951],["tib",-560,250],["ins",-497,133],["cmp",-560,-760]]:[["cap",0,0],["pal",42,42],["ave",8,102],["cae",105,72],["esq",125,-20],["vim",88,-52],["qui",48,-58],["pin",45,-165],["jan",-132,50],["vat",-172,-105],["tib",-80,-60],["cmp",-45,-90],["for",20,22]].map(([k,x,z])=>[k,x*G,z*G]);
 /* the fourteen regions of Augustus: boundaries estimated along the streets and valleys they are thought to have followed
