@@ -86,6 +86,14 @@ MAT.cBrick=std({map:tBrick,bumpMap:bBrick,bumpScale:.025,roughness:.92});
 MAT.cStucco=std({map:tStucco,roughness:.93});
 MAT.cMarb=std({map:tMarb,bumpMap:bMarb,bumpScale:.015,roughness:.42,envMapIntensity:.5});
 MAT.cWood=std({map:tWood,roughness:.9});
+/* the fronts of the seat rows a shade darker than the seats, so the rows read as steps from any side */
+MAT.cMarbR=std({map:tMarb,bumpMap:bMarb,bumpScale:.015,roughness:.5,color:0xc9c0b0});
+MAT.cWoodR=std({map:tWood,roughness:.95,color:0xa89580});
+/* the velarium: linen in long panels sewn edge to edge, unbleached with a dyed band at the seams (estimated) */
+MAT.cVel=new THREE.MeshStandardMaterial({side:DS,roughness:1,map:K.canvasTex(64,256,(x,w,h)=>{const R=rnd(71);x.fillStyle="#e9dfc6";x.fillRect(0,0,w,h);
+ for(let i=0;i<900;i++){x.fillStyle=`rgba(120,100,70,${R()*.07})`;x.fillRect(R()*w,R()*h,1,1+R()*6)}
+ x.fillStyle="rgba(168,72,48,.85)";x.fillRect(0,0,5,h);x.fillRect(w-5,0,5,h);x.fillStyle="rgba(120,96,64,.35)";for(let y=0;y<h;y+=32)x.fillRect(0,y,w,1)},[1,1])});
+MAT.cRope=new THREE.MeshStandardMaterial({side:DS,color:0x8a7550,roughness:1});
 MAT.cGrille=std({map:tGrille,alphaTest:.5,color:0xc49a62,metalness:.65,roughness:.45});
 MAT.cBronze=std({color:0x7a5a34,metalness:.7,roughness:.4});
 MAT.cGran=std({map:tGran,roughness:.5,envMapIntensity:.5});
@@ -110,10 +118,10 @@ function uOf(x,z){let lo=-26.99,hi=600;for(let i=0;i<40;i++){const m=(lo+hi)/2;(
 const G={};
 function q4(m,a,b,c,d){const A=G[m]||(G[m]=[]);A.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2])}
 /* a polyline profile [[u,y],...] swept round the ellipse from bay fa to fb */
-function strip(m,prof,fa,fb,n){if(fb-fa<1e-6)return;if(!n){let um=-20;for(const p of prof)um=Math.max(um,p[0]);n=nseg(um,fa,fb)}
+function strip(m,prof,fa,fb,n,mr){if(fb-fa<1e-6)return;if(!n){let um=-20;for(const p of prof)um=Math.max(um,p[0]);n=nseg(um,fa,fb)}
  const fs=[];for(let i=0;i<=n;i++)fs.push(fa+(fb-fa)*i/n);
  for(let j=0;j+1<prof.length;j++){const [u0,y0]=prof[j],[u1,y1]=prof[j+1];if(Math.abs(u0-u1)<1e-6&&Math.abs(y0-y1)<1e-6)continue;
-  for(let i=0;i<n;i++)q4(m,Q(u0,fs[i],y0),Q(u1,fs[i],y1),Q(u1,fs[i+1],y1),Q(u0,fs[i+1],y0))}}
+  const mm_=mr&&Math.abs(u0-u1)<1e-6?mr:m;for(let i=0;i<n;i++)q4(mm_,Q(u0,fs[i],y0),Q(u1,fs[i],y1),Q(u1,fs[i+1],y1),Q(u0,fs[i+1],y0))}}
 function capQ(m,f,u0,u1,y0,y1){q4(m,Q(u0,f,y0),Q(u1,f,y0),Q(u1,f,y1),Q(u0,f,y1))}
 /* a block between u0..u1, bays fa..fb, heights y0..y1 */
 function prism(m,u0,u1,fa,fb,y0,y1,o){o=o||{};if(fb-fa<1e-6||y1-y0<1e-4||u1-u0<1e-4)return;
@@ -190,7 +198,7 @@ K.B.amphi=function(b){
  const ZC=[[17.3,11.9],[17.3,13.5],...rows(rC.u0,rC.yb,rC.r,rC.t,rC.n),[26.05,17.55]];
  const ZD=[[26.05,17.55],[26.05,19.0],...rows(rD.u0,rD.yb,rD.r,rD.t,rD.n),[32.6,22.35]];
  const ZE=rows(rE.u0,rE.yb,rE.r,rE.t,rE.n);
- const SB=[[4.6,4.7],[4.6,6.3],...stairP(5.2,6.3,...end(rB),.28),[17.3,11.9]];
+ const SB=[...stairP(4.6,4.7,...end(rB),.28),[17.3,11.9]];
  const SC=[...stairP(17.3,11.9,...end(rC),.3),[26.05,17.55]];
  const SD=[...stairP(26.05,17.55,...end(rD),.3),[32.6,22.35]];
  const SE=stairP(33.4,27.35,...end(rE),.3);
@@ -206,25 +214,26 @@ K.B.amphi=function(b){
  const scW=(u,f,w)=>w/bayLen(u,f);
  function zone(mat,stdP,spans,scP,sideMat){/* spans: [{a,b,kind,v}] sorted; the rest is plain rows */
   spans.sort((p,q)=>p.a-q.a);let f=spans.length?spans[0].a:FULL[0];const stop=f+80;
-  for(const s of spans){if(s.a>f+1e-6)strip(mat,stdP,f,s.a);
-   if(s.kind==="sc"){strip(mat,scP,s.a,s.b);capBetween(sideMat||mat,s.a,stdP,scP);capBetween(sideMat||mat,s.b,stdP,scP)}
-   else if(s.kind==="vom"){strip(mat,s.v.floor,s.a,s.b);strip(mat,s.v.bank,s.a,s.b)}
+  const R_=mat+"R";
+  for(const s of spans){if(s.a>f+1e-6)strip(mat,stdP,f,s.a,0,R_);
+   if(s.kind==="sc"){strip(mat,scP,s.a,s.b,0,R_);capBetween(sideMat||mat,s.a,stdP,scP);capBetween(sideMat||mat,s.b,stdP,scP)}
+   else if(s.kind==="vom"){strip(mat,s.v.floor,s.a,s.b);strip(mat,s.v.bank,s.a,s.b,0,R_)}
    f=s.b}
-  if(stop>f+1e-6)strip(mat,stdP,f,stop)}
+  if(stop>f+1e-6)strip(mat,stdP,f,stop,0,R_)}
  const scSpans=(list,u,w)=>list.map(c=>{const h=scW(u,c,w)/2;return {a:c-h,b:c+h,kind:"sc"}});
  const vomSpans=(pred,v)=>{const o=[];for(let i=0;i<80;i++)if(pred(i))o.push({a:i-.5,b:i+.5,kind:"vom",v});return o};
  const every=(start,step)=>{const o=[];for(let c=start;c<start+80-1e-6;c+=step)o.push(c);return o};
  /* podium terrace: three low steps for the chairs of the senators; the boxes on the minor axis replace it */
  {const sp=[];for(const c of[20,60])sp.push({a:c-1.1,b:c+1.1,kind:"box"});zone("cMarb",ZA,sp)}
- zone("cMarb",ZB,vomSpans(VA,VBm).concat(scSpans(every(3.5,5),11,1.2)),SB);
- zone("cMarb",ZC,vomSpans(VB,VCm).concat(scSpans(every(4.5,5),21,1.2)),SC);
- zone("cMarb",ZD,vomSpans(VC,VDm).concat(scSpans(every(1.5,5),29,1.2)),SD);
- zone("cWood",ZE,scSpans(every(0,2.5),38,1.2),SE,"cWood");
+ zone("cMarb",ZB,vomSpans(VA,VBm).concat(scSpans(every(3.5,5),11,1.5)),SB);
+ zone("cMarb",ZC,vomSpans(VB,VCm).concat(scSpans(every(4.0,5),21,1.5)),SC);
+ zone("cMarb",ZD,vomSpans(VC,VDm).concat(scSpans(every(1.0,5),29,1.5)),SD);
+ zone("cWood",ZE,scSpans(every(0,2.5),38,1.5),SE,"cWood");
  /* parapet on the high wall in front of the wooden seats */
  prism("cMarb",32.6,32.9,FULL[0],FULL[1],27.35,28.25,{noCaps:true});
  /* cheek walls of the vomitoria: parapets beside the cut, then walls down the stairwell */
  const cheek=(i,r,v,uA,uB,bot)=>{for(const f of[i-.5,i+.5])radWall("cMarb",f,.5,range(uA,uB,.375),bot,u=>u<v.uK?profAt(u)+.9:profAt(u)-.02)};
- for(let i=0;i<80;i++){if(VA(i))cheek(i,rB,VBm,4.6,17.4,()=>0);if(VB(i))cheek(i,rC,VCm,17.3,21.6,()=>5.4);if(VC(i))cheek(i,rD,VDm,26.05,VDm.uK,u=>profAt(u)-.02)}
+ for(let i=0;i<80;i++){if(VA(i))cheek(i,rB,VBm,4.6,17.25,()=>0);if(VB(i))cheek(i,rC,VCm,17.3,21.6,()=>5.4);if(VC(i))cheek(i,rD,VDm,26.05,VDm.uK,u=>profAt(u)-.02)}
 
  /* ===== podium: marble face, foundation below the arena, balustrade ===== */
  {const ops=[];for(const c of[0,40])ops.push({f:c,w:3.6,yb:0,yt:3.6,arch:true});
@@ -358,10 +367,33 @@ K.B.amphi=function(b){
   lbox(Fl,"cWood",0,-6.2,0,1.0,.12,1.0);for(const sx of[-.45,.45])lbox(Fl,"cWood",sx,-6.08,0,.06,1.3,.9);lbox(Fl,"cWood",0,-4.8,0,1.0,.1,1.0);
   const Fs=mm(F,frameAt(-1.5,f));for(const [x,z,sx,sz] of[[0,-.65,1.3,.06],[0,.65,1.3,.06],[-.65,0,.06,1.3],[.65,0,.06,1.3]])lbox(Fs,"cSandD",x,.005,z,sx,.015,sz)}
 
+ /* ===== the velarium: linen awning over the cavea (Martial, Lucretius, Ammianus; the 240 masts on the attic) =====
+    Ropes run from each mast top inward and down to a rope ring above the podium; the cloth hangs between them in
+    panels that sag a little, and the arena stays open to the sky. How it was rigged is not recorded: the slope, the
+    sag, the size of the opening and the anchor ropes to the cippi of the platea are estimates. */
+ {const uO=51.45,yO=56.6,uI=3.0,yI=45.0,NR=12,NA=4,SAG=.9;
+  const fM=[];for(let i=0;i<80;i++)for(const sx of[-.3,0,.3])fM.push(i+sx);
+  const yAt=t=>yO+(yI-yO)*t-1.4*Math.sin(Math.PI*t);/* t 0 at the masts, 1 at the ring; the ropes hang a little */
+  const pos=[],uv=[];
+  for(let k=0;k<fM.length;k++){const fa=fM[k],fb=k+1<fM.length?fM[k+1]:fM[0]+80;
+   const P=(i,j)=>{const t=i/NR,w=j/NA,u=uO+(uI-uO)*t,f=fa+(fb-fa)*w;return Q(u,f,yAt(t)-SAG*Math.sin(Math.PI*w)*Math.sin(Math.PI*Math.min(1,t*1.15)))};
+   const UVp=(i,j)=>[j/NA,(uO-uI)*i/NR/8];
+   for(let i=0;i<NR;i++)for(let j=0;j<NA;j++){const A=P(i,j),B=P(i+1,j),C=P(i+1,j+1),D=P(i,j+1);const a2=UVp(i,j),b2=UVp(i+1,j),c2=UVp(i+1,j+1),d2=UVp(i,j+1);
+    pos.push(...A,...B,...C,...A,...C,...D);uv.push(...a2,...b2,...c2,...a2,...c2,...d2)}}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();K.put(g,"cVel",F,true);
+  /* ropes: two crossed ribbons along each mast line, the ring rope, and an anchor rope from every third mast to a cippus */
+  const rope=(pts,w)=>{for(let k=0;k+1<pts.length;k++){const p0=pts[k],p1=pts[k+1];
+    q4("cRope",[p0[0],p0[1]-w,p0[2]],[p1[0],p1[1]-w,p1[2]],[p1[0],p1[1]+w,p1[2]],[p0[0],p0[1]+w,p0[2]]);
+    const dx=p1[0]-p0[0],dz=p1[2]-p0[2],l=Math.hypot(dx,dz)||1,nx=-dz/l*w,nz=dx/l*w;
+    q4("cRope",[p0[0]-nx,p0[1],p0[2]-nz],[p1[0]-nx,p1[1],p1[2]-nz],[p1[0]+nx,p1[1],p1[2]+nz],[p0[0]+nx,p0[1],p0[2]+nz])}};
+  for(const f of fM){const L=[];for(let i=0;i<=NR;i++){const t=i/NR;L.push(Q(uO+(uI-uO)*t,f,yAt(t)+.04))}rope(L,.05)}
+  {const L=[];for(let k=0;k<=240;k++)L.push(Q(uI,k/3,yI+.05));rope(L,.16)}
+  for(let i=0;i<80;i++)rope([Q(51.45,i,56.6),Q(60,i,30),Q(67.6,i,1.7)],.04)}
+
  /* everything into the city's merged buckets */
  for(const m in G){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(G[m],3));g.computeVertexNormals();K.put(g,m,F);delete G[m]}
  K.INSIDE.push({id:b.id,x:b.cx,z:b.cz,y:y0,r:AI+UO,amphi:1});
- b.note="기록대로 지은 것은 외벽 188×156 m와 높이 48.5 m, 아치 80개와 번호 I부터 LXXVI까지(축 위 네 문은 번호 없음), 아레나 86×54 m, 높이 약 4 m의 포디움과 청동 난간, 관람석 구획(포디움, 1구역 14단, 2구역 아래와 위, 5 m 벽 뒤 꼭대기 목조석과 열주), 북쪽 황제석과 남쪽 수도장관석, 깊이 약 6 m의 지하 히포게움과 승강기 28대. 추정으로 채운 것은 단 높이와 계단 수, 보미토리아 자리, 지하 통로 배치, 황제석 차양, 꼭대기 지붕. 1번 아치 옆 통로 계단으로 지하에 내려갈 수 있음";
+ b.note="기록대로 지은 것은 외벽 188×156 m와 높이 48.5 m, 아치 80개와 번호 I부터 LXXVI까지(축 위 네 문은 번호 없음), 아레나 86×54 m, 높이 약 4 m의 포디움과 청동 난간, 관람석 구획(포디움, 1구역 14단, 2구역 아래와 위, 5 m 벽 뒤 꼭대기 목조석과 열주), 북쪽 황제석과 남쪽 수도장관석, 깊이 약 6 m의 지하 히포게움과 승강기 28대. 추정으로 채운 것은 단 높이와 계단 수, 보미토리아 자리, 지하 통로 배치, 황제석 차양, 꼭대기 지붕, 천 차양(벨라리움)의 기울기와 가운데 열린 크기, 밧줄 묶는 법. 1번 아치 옆 통로 계단으로 지하에 내려갈 수 있음. 포디움 통로에서 좌석 사이 계단(스칼라리아)으로 맨 위 목조석과 열주 회랑까지 걸어 오를 수 있음";
  b.cert=Object.assign({},b.cert||{},{look:"rec"})};
 }
 })();
