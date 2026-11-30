@@ -991,6 +991,37 @@ B.thermaeAgr=function(b){const L=b.L,W=b.W,y0=b.y0,BY=.4,a=b.ang*Math.PI/180,ca=
  /* the street in front, toward the Pantheon */
  box(F,"travertine",-hu-6,-.95,rv,12,1,24);
 };
+/* The Circus Flaminius (221 BC): in Hadrian's day not a stadium but a long open square with no permanent seats (Varro, Strabo),
+   used for markets, the assembly of triumphs and the Ludi Taurii, when wooden stands went up for the days of the games.
+   Records: the long open area on the Forma Urbis (fragment 31 and others, Gatti 1960), the Porticus Octaviae at its east end, and the
+   Tabula Siarensis on the arch for Germanicus (AD 19) 'in circo Flaminio' with his gilt statue on top. Outline rounded, the
+   stands, the curbs and the place of the arch are reconstructions. */
+B.circusFlam=function(b){const L=b.L,W=b.W;const [lo,hi]=groundUnder(b,L,W);const y0=b.y0||Math.round((lo+hi)*5)/10;
+ levelRect(b,L,W,y0-.05,3,12);const F=frame(b.cx,b.cz,b.ang,y0);const hu=L/2,hv=W/2;
+ /* the ground: beaten sand in the middle, a travertine walk round the edge, a low curb between */
+ box(F,"sand",0,-.4,0,L-12,.42,W-12);
+ for(const s of[-1,1]){box(F,"travertine",0,-.4,s*(hv-3),L,.42,6);box(F,"travertine",s*(hu-3),-.4,0,6,.42,W-12)}
+ const gaps=[-60,0,60];
+ for(const s of[-1,1]){let a=-hu+6;for(const g of gaps){box(F,"travertine",(a+g-3)/2,0,s*(hv-6),g-3-a,.28,.6);a=g+3}box(F,"travertine",(a+hu-6)/2,0,s*(hv-6),hu-6-a,.28,.6)}
+ for(const s of[-1,1]){box(F,"travertine",s*(hu-6),0,-hv/2-3,.6,.28,hv-6);box(F,"travertine",s*(hu-6),0,hv/2+3,.6,.28,hv-6)}
+ /* bollards along the curb */
+ for(let u=-hu+10;u<hu-6;u+=8)for(const s of[-1,1])if(!gaps.some(g=>Math.abs(u-g)<4))box(F,"travertine",u,0,s*(hv-6),.5,.9,.5);
+ /* wooden stands for the games along the north side: rows of plank seats on a timber frame, a back rail and awning masts */
+ {const u0=b.standU||10,len=b.standL||130,rows=7,dp=.9,rs=.4,v0=hv-7.5;
+  for(let k=0;k<rows;k++){const v=v0-k*dp;box(F,"wood",u0,0,v-dp/2+0*0,len,(rows-k)*rs,dp)}
+  box(F,"wood",u0,rows*rs,v0+.1,len,1.1,.15);
+  for(let u=u0-len/2;u<=u0+len/2+.1;u+=6){box(F,"wood",u,0,v0-rows*dp-.2,.25,rows*rs*.9,.25);box(F,"wood",u,rows*rs,v0,.3,7,.3)}
+  for(const s of[-1,1]){box(F,"wood",u0+s*(len/2+.1),0,v0-rows*dp/2+dp/2,.2,rows*rs+1,rows*dp)}
+  /* a striped awning over the upper rows */
+  {const g=new THREE.PlaneGeometry(len,4.4);g.rotateX(-Math.PI/2+.18);const p=new THREE.Vector3(u0,rows*rs+6.6,v0-2).applyMatrix4(F);
+   if(!MAT.awning)MAT.awning=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.9,map:canvasTex(256,32,(x,w,h)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?"#e9dcc0":"#a8402e";x.fillRect(i*16,0,16,h)}},[len/16,1])});
+   const m=new THREE.Mesh(g,MAT.awning);m.position.copy(p);m.rotation.y=-b.ang*Math.PI/180;scene.add(m)}}
+ /* the arch of Germanicus over the walk near the east end, with his gilt statue on top */
+ {const ua=-hu+28;B.arch({id:b.id+"_arcus",cx:0,cz:0,L:12,W:5,h:13,ang:0,_y0:y0,_frame:tMul(F,tT(ua,0,0),tRY(Math.PI/2))});
+  const p=new THREE.Vector3(ua,13.2,0).applyMatrix4(F);INSIDE.push({id:b.id+"_arcus",x:p.x,z:p.z,y:p.y,r:0,statue:{x:p.x,y:p.y,z:p.z,yaw:-(b.ang+90)*Math.PI/180,scale:2.6/1.8,look:"cit",gilt:1}})}
+ /* small altars and a statue base on the axis, where the processions gathered */
+ for(const u of[-40,20,80]){box(F,"marble",u,0,0,2.4,1.1,1.6);box(F,"marbleS",u,1.1,0,2.8,.25,2)}
+};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
