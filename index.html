@@ -571,7 +571,7 @@ try{
 const $=id=>document.getElementById(id);
 /* real scale Rome: ground, buildings and collision come from real/real.js; data loaded before the world is built */
 const ROME_DATA=(()=>{if(!window.ROME_EMBED||!window.RomeMap)return null;try{const get=u=>{const x=new XMLHttpRequest();x.open("GET",u,false);x.send();if(x.status!==200&&x.status!==0)throw new Error(u+" "+x.status);return JSON.parse(x.responseText)};
- return {terrain:get("real/terrain.json?v=20261130a"),zone:get("real/zone1.json?v=20261201b")}}catch(e){console.warn("[rome] data",e);return null}})();
+ return {terrain:get("real/terrain.json?v=20261130a"),zone:get("real/zone1.json?v=20261201c")}}catch(e){console.warn("[rome] data",e);return null}})();
 const ROME=!!ROME_DATA;window.__romeOn=ROME;let RM=null;
 /* start: on the Capitoline platform above the Forum, the whole valley to the Colosseum ahead */
 const ROME_SPAWN=[128,-66],ROME_FORUM=[165,-50],ROME_START={x:118,z:-70,yaw:-1.94};
