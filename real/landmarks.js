@@ -660,7 +660,9 @@ B.flavia=function(b){const L=b.L,W=b.W,y0=b.floor;levelRect(b.cx,b.cz,b.ang,L+8,
  box(F,"brick",0,lo-1,0,L,Y-lo+1,W);addSolid(F,0,0,L,W,Y);
  /* front portico on the area Palatina (-x end), with the steps */
  const fx=-L/2;for(let i=0;i<=16;i++)column(F,fx+3,Y,-W/2+3+i*(W-6)/16,11,"cor");box(F,"marbleS",fx+3,Y+11,0,1.6,1.6,W-4);
- for(let k=0;k<4;k++)box(F,"marble",fx-1.2-k*.4,Y-.3*(k+1),0,.4,.3,W);
+ /* the steps run down from the portico floor to the paving of the area Palatina, each step a solid block standing on the ground beside the next (no gap at the podium edge, no hidden tops) */
+ {let gF=Y;for(let i=0;i<=8;i++){const v=new THREE.Vector3(fx-1.5,0,-W/2+i*W/8).applyMatrix4(F);gF=Math.min(gF,heightAt(v.x,v.z))}
+  const n=Math.max(1,Math.min(24,Math.ceil((Y-gF)/.3)));for(let k=0;k<n;k++){const tk=Y-(Y-gF)*(k+1)/n+(Y-gF)/n;box(F,"marble",fx-.2-k*.4,gF-1,0,.4,tk-gF+1,W)}}
  plane(F,"sectile",fx+3.6,Y+.03,0,5.4,W-2,4);
  /* Aula Regia: 30.5 by 38.7 m inside (Platner), about 30 m high; statues in eight niches; apse for the throne */
  const aX=fx+6+20,aW=32.5;hall(F,aX,0,40,aW,Y,30,{t:2.2,mat:"plaster",statues:4,doors:[{s:"x-",o:0,w:7,h:12},{s:"x+",o:-10,w:4,h:7},{s:"x+",o:10,w:4,h:7}],ped:"marble"});
