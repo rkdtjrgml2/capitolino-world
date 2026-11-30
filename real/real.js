@@ -504,7 +504,7 @@ B.meta=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,0,y0),r=
 /* flatten the terrain under a rectangle (plus a margin) to height y, blending back to the hill over 'blend' metres */
 function levelRect(b,L,W,y,margin,blend){const a=b.ang*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);for(let j=0;j<T.nz;j++)for(let i=0;i<T.nx;i++){const x=T.x0+i*T.step,z=T.z0+j*T.step,dx=x-b.cx,dz=z-b.cz;
   const u=Math.abs(dx*c+dz*sn)-L/2-margin,v=Math.abs(-dx*sn+dz*c)-W/2-margin,d=Math.max(u,v);if(d>blend)continue;const k=Math.max(0,d)/blend,o=j*T.nx+i;T.h[o]=Math.round(y*10*(1-k)+T.h[o]*k)}}
-B.ludus=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const y0=Math.round((lo+hi)*5)/10;levelRect(b,b.L,b.W,y0,3,12);F=frame(b.cx,b.cz,b.ang,y0),L=b.L,W=b.W,h=b.h,d=b.d||6,gw=5,TAU=Math.PI*2;
+B.ludus=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const y0=Math.round((lo+hi)*5)/10;levelRect(b,b.L,b.W,y0,3,12);const F=frame(b.cx,b.cz,b.ang,y0),L=b.L,W=b.W,h=b.h,d=b.d||6,gw=5,TAU=Math.PI*2;
  box(F,"tufa",0,-(hi-lo)-1,0,L,hi-lo+1.05,W);
  for(const sz of[-1,1])box(F,"brick",0,0,sz*(W/2-d/2),L,h,d);
  const gl=(W-2*d-gw)/2;for(const sx of[-1,1])for(const t of[-1,1])box(F,"brick",sx*(L/2-d/2),0,t*(gw/2+gl/2),d,h,gl);
