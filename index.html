@@ -1642,12 +1642,14 @@ function updateNear(){let best=null,bd=1e9;for(const s of SIGNS){const d=Math.hy
  const it=P.kind==="human"&&!P.dead?nearestItem():null;$("pickBtn").hidden=!it;if(it)$("pickBtn").lastElementChild.innerHTML=`${T[lang].pick} · ${T[lang].weapons[it.kind]}${isTouch?"":" <kbd>R</kbd>"}`}
 let lastPlace="";
 function loop(){
- const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;frame++;
+ /* frames longer than 50 ms (busy phones, the big Rome map) used to be cut to 50 ms, so the walker went slower than 4.4 m/s
+    whenever the frame rate fell under 20; the player now moves in 50 ms steps that add up to the real time, up to 150 ms */
+ const raw=clock.getDelta(),dt=Math.min(raw,.05),pdt=Math.min(raw,.15),t=clock.elapsedTime;frame++;
  updateWater(t);updateSigns(t);updateFauna(dt,t);updateLandmarks(t);updateRiverFish(dt,t);updateRegrow();if(mode==="play")updateFishing(dt,t);
  for(const c of clouds){c.position.x+=dt*1.5;if(c.position.x>CX+600)c.position.x=CX-600}
  if(RM){RP.x=P.x;RP.y=P.y;RP.z=P.z;RP.fly=false;RM.tick(dt,performance.now());const rc=$("rcard");if(rc)rc.style.visibility=mode==="play"?"":"hidden"}
  if(mode==="play"&&P.c){
-  updatePlayer(dt);updateCamera(dt,P.c.g.position,P.c.eye);updateNear();
+  {const n=Math.max(1,Math.ceil(pdt/.05-1e-6));for(let i=0;i<n;i++)updatePlayer(pdt/n)}updateCamera(dt,P.c.g.position,P.c.eye);updateNear();
   if(frame%3===0){drawMinimap(P.x,P.z,cam.yaw,P.face+Math.PI);const pn=placeName(P.x,P.z);if(pn!==lastPlace){lastPlace=pn;$("place").textContent=pn}}
   sun.position.set(P.x+SUNDIR.x*110,P.y+SUNDIR.y*110,P.z+SUNDIR.z*110);sun.target.position.set(P.x,P.y,P.z);
  }else{
