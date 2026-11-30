@@ -1528,7 +1528,7 @@ function updatePlayer(dt){
   /* Space climbs, C or Ctrl dives; the crow never goes below the ground or a roof */
   let want;
   if(RM){/* real Rome: the crow keeps a fixed height above sea level so the view does not bob over hills and roofs; it only rises when something taller is below */
-   if(!isFinite(P.alt))P.alt=Math.max(floor+40,340);P.alt=Math.max(floor,Math.min(800,P.alt+v*dt*2.2));
+   if(!isFinite(P.alt))P.alt=Math.max(floor+40,230);P.alt=Math.max(floor,Math.min(400,P.alt+v*dt*2.2));
    if(mag>.05&&P.alt<floor+.6&&v>=0)P.alt=Math.min(P.alt+dt*6,floor+3);P.agl=P.alt-floor;want=P.alt}
   else{if(!isFinite(P.agl))P.agl=Math.max(0,P.y-floor);P.agl=Math.max(0,Math.min(120,P.agl+v*dt));
    if(mag>.05&&P.agl<.6&&v>=0)P.agl=Math.min(P.agl+dt*6,3);want=floor+P.agl}P.y+=(want-P.y)*Math.min(1,dt*(want>P.y?9:3));if(P.y<floor)P.y=floor;P.flying=P.agl>.05||v>0}
