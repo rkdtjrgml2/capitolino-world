@@ -20,6 +20,9 @@ else{let rm;const d=Object.getOwnPropertyDescriptor(window,"RomeMap");
  if(d&&d.set){const s0=d.set,g0=d.get;Object.defineProperty(window,"RomeMap",{configurable:true,enumerable:true,get:g0,set(v){s0(hook(v))}})}
  else Object.defineProperty(window,"RomeMap",{configurable:true,enumerable:true,get(){return rm},set(v){rm=hook(v)}})}
 const BASE=(()=>{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/real\/air\.js.*$/,""):""})();
+/* every colour comes from real/palette.js (one place); these defaults only cover a page that forgot to load it */
+const PAL=Object.assign({grass:"#6ccf2e",soil:"#c9a35c",groundGain:1,dry:.05,earth:.6,leaf:"#3fa83a",leafPull:.85,leafGain:1,
+ water:"#1e8fd6",waterGain:1,skyTop:"#1f6fdc",skyMid:"#4aa3f0",haze:"#9cccf2",toneMapping:false},window.ROME_PALETTE||{});
 function softGPU(){return !!(window.__gpu&&window.__gpu.soft)}
 
 function install(K){
@@ -36,45 +39,45 @@ function clearAir(){const f=scene.fog;if(!f||f.userData||softGPU())return;f.user
  const kN=2.4,kF=2.1;let n=f.near*kN,fa=Math.min(f.far*kF,3600);
  Object.defineProperty(f,"near",{configurable:true,get(){return n},set(v){n=v*kN}});
  Object.defineProperty(f,"far",{configurable:true,get(){return fa},set(v){fa=Math.min(v*kF,3600)}});
- f.color.set(0x86b8ec);if(scene.background&&scene.background.isColor)scene.background.copy(f.color);
- const sky=scene.userData.romeSky;if(sky&&sky.material.uniforms){const u=sky.material.uniforms;u.top.value.set(0x0c42b4);u.mid.value.set(0x3f8ee6);u.bot.value=f.color}}
+ f.color.set(PAL.haze);if(scene.background&&scene.background.isColor)scene.background.copy(f.color);
+ const sky=scene.userData.romeSky;if(sky&&sky.material.uniforms){const u=sky.material.uniforms;u.top.value.set(PAL.skyTop);u.mid.value.set(PAL.skyMid);u.bot.value=f.color}}
 clearAir();
 /* first version colours (user 2026-11-30, the 25 Nov map): no film tone mapping, so greens and blues stay saturated
    instead of washing toward white; leaves take a deep living green */
-const DONE=new WeakSet(),LEAF=new THREE.Color(.42,.85,.34);
-function vivid(){if(Q==="film")return;renderer.toneMapping=THREE.NoToneMapping;
+const DONE=new WeakSet(),LEAF=new THREE.Color(PAL.leaf).convertSRGBToLinear().multiplyScalar(PAL.leafGain||1),WATER=new THREE.Color(PAL.water).convertSRGBToLinear().multiplyScalar(PAL.waterGain||1);
+function vivid(){if(Q==="film")return;if(!PAL.toneMapping)renderer.toneMapping=THREE.NoToneMapping;
  scene.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];
   for(const m of ms){if(!m||DONE.has(m)||m.userData.lookGround)continue;DONE.add(m);const c=m.color;
    /* every crown: leaf cards, crown lumps and far trees (vertex coloured), and plain green foliage */
    const green=c&&c.g>c.r*1.12&&c.g>c.b*1.12;
    const crown=(m.alphaTest>0&&m.map)||(o.isInstancedMesh&&m.vertexColors)||(green&&!m.transparent);
-   if(crown&&c)c.multiply(LEAF);
+   if(crown&&c){const w=new THREE.Color(1,1,1);if(m.vertexColors)c.copy(w.lerp(LEAF.clone().multiplyScalar(2.2),PAL.leafPull));else c.lerp(LEAF.clone().multiplyScalar(1.6),PAL.leafPull)}
    /* the Tiber and pools: deep blue green water instead of a pale sky mirror */
-   else if(m.transparent&&m.opacity>.7&&c&&c.b>c.r&&c.g>c.r&&!m.map){c.set(0x0f4a66);m.metalness=0;m.roughness=.8;m.opacity=1;m.transparent=false;if("envMapIntensity" in m)m.envMapIntensity=.05}
+   else if(m.transparent&&m.opacity>.7&&c&&c.b>c.r&&c.g>c.r&&!m.map&&!Array.isArray(o.material)){const w=new THREE.MeshLambertMaterial({color:WATER});DONE.add(w);o.material=w;continue}
    m.needsUpdate=true}})}
 
 function groundSplat(m){
- const U={tG:{value:tex("ground_grass.webp",5,true)},tY:{value:tex("ground_dry.webp",6,true)},tE:{value:tex("ground_dirt.webp",4,true)},tR:{value:tex("ground_rock.webp",7,true)}};
+ const U={uGrass:{value:new THREE.Color(PAL.grass).convertSRGBToLinear()},uSoil:{value:new THREE.Color(PAL.soil).convertSRGBToLinear()},uGain:{value:PAL.groundGain},uDry:{value:PAL.dry},uEarth:{value:PAL.earth},tG:{value:tex("ground_grass.webp",5,true)},tY:{value:tex("ground_dry.webp",6,true)},tE:{value:tex("ground_dirt.webp",4,true)},tR:{value:tex("ground_rock.webp",7,true)}};
  m.map=U.tG.value;m.normalMap=tex("ground_n.webp",5,false);m.normalScale.set(.8,.8);m.roughness=1;
  const prevOBC=m.onBeforeCompile;
  m.onBeforeCompile=function(sh,r){if(prevOBC)prevOBC.call(this,sh,r);Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 lkWP;varying float lkUp;").replace("#include <worldpos_vertex>",
    "#include <worldpos_vertex>\nlkWP=(modelMatrix*vec4(transformed,1.0)).xyz;lkUp=normalize(mat3(modelMatrix)*objectNormal).y;");
-  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tG,tY,tE,tR;varying float lkUp;"+NOISE)
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tG,tY,tE,tR;uniform vec3 uGrass,uSoil;uniform float uGain,uDry,uEarth;varying float lkUp;"+NOISE)
    .replace("#include <map_fragment>",`{vec2 q=lkWP.xz;
     vec3 g=texture2D(tG,q/5.).rgb,y=texture2D(tY,q/6.).rgb,e=texture2D(tE,q/4.).rgb,rk=texture2D(tR,q/7.).rgb;
     g=mapTexelToLinear(vec4(g,1.)).rgb;y=mapTexelToLinear(vec4(y,1.)).rgb;e=mapTexelToLinear(vec4(e,1.)).rgb;rk=mapTexelToLinear(vec4(rk,1.)).rgb;
     vec3 vc=vColor;float rg=vc.r/max(vc.g,.001);
-    float wE=smoothstep(1.2,1.35,rg)*.8,wY=0.;
+    float wE=smoothstep(1.2,1.35,rg)*uEarth,wY=0.;
     float n1=lkV(q*.035),n2=lkV(q*.11+7.3),n3=lkV(q*.6);
-    wY=smoothstep(.8,.88,n1)*.08*(1.-wE);
-    float lkPa=smoothstep(.76,.82,n2*.7+n3*.3);wE=max(wE,lkPa*.3);
+    wY=smoothstep(.8,.88,n1)*uDry*(1.-wE);
+    float lkPa=smoothstep(.76,.82,n2*.7+n3*.3);wE=max(wE,lkPa*.3*uEarth);
     float wR=smoothstep(.3,.5,1.-lkUp)*.7;
     /* living green like the first hill map: the photo keeps only its blade detail, the hue is a fresh meadow green */
-    float lg=dot(g,vec3(.2126,.7152,.0722))/.144;g=vec3(.004,.095,.0012)*mix(1.,lg,.6);
+    float lg=dot(g,vec3(.2126,.7152,.0722))/.144;g=uGrass*mix(1.,lg,.6);float le=dot(e,vec3(.2126,.7152,.0722))/.18;e=uSoil*mix(1.,le,.5);
     vec3 c=mix(g,y,wY);c=mix(c,e,wE);c=mix(c,rk,wR);
     c*=.86+.28*lkV(q*.02+3.1);
-    diffuseColor.rgb*=c*1.75;}`)
+    diffuseColor.rgb*=c*uGain;}`)
    .replace("#include <color_fragment>","");
  };
  /* first version look (user 2026-11-30): that map drew without film tone mapping, so the grass stayed a deep living green */
