@@ -473,7 +473,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script src="vendor/GLTFLoader.js"></script><script src="vendor/SkeletonUtils.js"></script><script src="vendor/meshopt_decoder.js"></script>
 <script>/* the real scale Rome map replaces the old hand made map; /classic or ?classic=1 keeps the old one */
 window.ROME_EMBED=!/\/classic/.test(location.pathname)&&new URLSearchParams(location.search).get("classic")!=="1";</script>
-<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261130d"></script><script src="real/colosseum.js?v=20261130a"></script><script src="real/real.js?v=20261129f"></script><script src="real/solid.js?v=20261129b"></script>
+<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261130d"></script><script src="real/colosseum.js?v=20261130b"></script><script src="real/materials.js?v=20261130a"></script><script src="real/real.js?v=20261129f"></script><script src="real/solid.js?v=20261129b"></script>
 <script>
 (function(){
 "use strict";
@@ -1860,7 +1860,7 @@ function openMe(){const t=ST(),R=T[lang].res;closeSocial();let worth=RES.denariu
  $("me").hidden=false;wireClose("me")}
 /* system menu and settings */
 function applyQuality(){const q=SET.quality;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q==="high"?(isTouch?1.5:1.75):q==="mid"?1.25:window.__gpu&&window.__gpu.soft?.6:.85));renderer.setSize(innerWidth,innerHeight);
- sun.castShadow=q!=="low";{const ms=q==="high"&&!isTouch?3072:q==="high"?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}for(const n of NPCS)n.tag.visible=SET.tags}
+ sun.castShadow=q!=="low";{const ms=q==="high"&&!isTouch?3072:q==="high"?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}for(const n of NPCS)n.tag.visible=SET.tags;if(window.__matQuality)window.__matQuality(q)}
 applyQuality();
 /* auto quality: a browser drawing with the CPU (graphics acceleration off) starts on low and shows how to turn
    acceleration on; any device that stays under about 25 frames a second steps down one level at a time.
