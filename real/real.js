@@ -520,6 +520,12 @@ B.ludus=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const y0=Math.round((lo
   for(const th of[t0,t1]){const pos=[];for(let k=0;k<ROWS;k++){const top=POD+RISE*k,a=ringPt(E,k/ROWS,th),c=ringPt(E,(k+1)/ROWS,th);
     pos.push(a[0],0,a[1],c[0],0,c[1],c[0],top,c[1],a[0],0,a[1],c[0],top,c[1],a[0],top,a[1])}flush(F,"seat",pos)}}
  const iL=L-2*d-2,iW=W-2*d-2,nc=Math.floor(iL/4);for(let i=0;i<=nc;i++)for(const sz of[-1,1])column(F,-iL/2+i*iL/nc,0,sz*iW/2,4.5,"tus")};
+/* shared pieces for the bath buildings: matrices, curved walls as runs of short blocks, half discs */
+const tRY=a=>new THREE.Matrix4().makeRotationY(a),tT=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),tMul=(...m)=>m.reduce((a,c)=>new THREE.Matrix4().multiplyMatrices(a,c));
+/* points at (cx + R sin a, cz + R cos a), a from a0 to a1 in degrees */
+function arcRun(Fr,mat,cx,cz,R,a0,a1,y,h,t,n){const d=(a1-a0)/n*Math.PI/180;for(let i=0;i<n;i++){const a=(a0*Math.PI/180)+(i+.5)*d;
+ box(tMul(Fr,tT(cx+R*Math.sin(a),0,cz+R*Math.cos(a)),tRY(a)),mat,0,y,0,2*R*Math.sin(Math.abs(d)/2)+.25,h,t)}}
+function halfDisc(Fr,mat,cx,cz,R,a0,y){const g=new THREE.CircleGeometry(R,24,a0*Math.PI/180,Math.PI);g.rotateX(-Math.PI/2);put(g,mat,tMul(Fr,tT(cx,y,cz)))}
 /* the Baths of Trajan on the Oppian (dedicated AD 109, architect Apollodorus of Damascus), the first of the great imperial baths.
    Records: the plan in Platner and Ashby 1929 after the 16th century drawings (Palladio), the surviving exedrae and walls in the
    Colle Oppio park (OSM ruins), the Sette Sale cistern to the north east. Layout after the plan: a walled precinct with side exedrae,
@@ -528,11 +534,7 @@ B.ludus=function(b){const [lo,hi]=groundUnder(b,b.L,b.W);const y0=Math.round((lo
    Sizes are rounded from the plan, heights and roofs are reconstructions. */
 B.thermaeTr=function(b){const L=b.L,W=b.W,TAU=Math.PI*2;const [lo,hi]=groundUnder(b,L,W);const y0=Math.round((hi-(hi-lo)*.35)*10)/10;
  levelRect(b,L,W,y0,1,22);const F=frame(b.cx,b.cz,b.ang,y0);const hu=L/2,hv=W/2;
- const RY=a=>new THREE.Matrix4().makeRotationY(a),T=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),mul=(...m)=>m.reduce((a,c)=>new THREE.Matrix4().multiplyMatrices(a,c));
- /* curved wall as a run of short blocks: points at (cx + R sin a, cz + R cos a), a from a0 to a1 in degrees */
- const arc=(Fr,mat,cx,cz,R,a0,a1,y,h,t,n)=>{const d=(a1-a0)/n*Math.PI/180;for(let i=0;i<n;i++){const a=(a0*Math.PI/180)+(i+.5)*d;
-  box(mul(Fr,T(cx+R*Math.sin(a),0,cz+R*Math.cos(a)),RY(a)),mat,0,y,0,2*R*Math.sin(Math.abs(d)/2)+.25,h,t)}};
- const half=(Fr,mat,cx,cz,R,a0,y)=>{const g=new THREE.CircleGeometry(R,24,a0*Math.PI/180,Math.PI);g.rotateX(-Math.PI/2);put(g,mat,mul(Fr,T(cx,y,cz)))};
+ const RY=tRY,T=tT,mul=tMul,arc=arcRun,half=halfDisc;
  const dome=(Fr,cx,cz,R,y,door)=>{arc(Fr,"brick",cx,cz,R,door+20,door+340,.4,y-.4,1.2,20);
   const d=new THREE.SphereGeometry(R+.6,28,8,0,TAU,0,Math.PI/2);d.scale(1,.55,1);put(d,"tile",mul(Fr,T(cx,y,cz)));
   const di=new THREE.SphereGeometry(R-.5,28,8,0,TAU,0,Math.PI/2);di.scale(-1,.5,1);put(di,"plaster",mul(Fr,T(cx,y,cz)))};
@@ -591,6 +593,47 @@ B.thermaeTr=function(b){const L=b.L,W=b.W,TAU=Math.PI*2;const [lo,hi]=groundUnde
   box(FB,"sand",cx,BY,cz,l-1,.03,w-1)}
  /* the end wings: halls of small rooms toward the side gardens */
  for(const s of[-1,1]){hall(s*118,-36,12,50,14,[{s:s>0?"x-":"x+",o:0,w:4,h:6}]);hall(s*118,30,12,56,14,[{s:s>0?"x-":"x+",o:0,w:4,h:6}])}
+};
+/* the Baths of Titus (AD 80) on the Oppian slope above the Colosseum valley, built in haste for the opening of the amphitheatre.
+   Records: the plan in Platner and Ashby 1929 after Palladio's drawing, the front about 18 m above the Colosseum square with the great
+   stair down to it. Layout after the plan: a podium terrace, the colonnaded front to the south, the bath rooms on the middle axis
+   (natatio at the back, frigidarium, tepidarium, caldarium with its apse toward the sun), a palaestra on each side.
+   Size rounded from the records, heights and roofs are reconstructions. */
+B.thermaeTi=function(b){const L=b.L,W=b.W;const [lo]=groundUnder(b,L,W);const y0=Math.round((heightAt(...rot(b,0,W/2+30))+18)*10)/10;/* 18 m above the square in front */
+ levelRect(b,L,W,y0,0,6);const F=frame(b.cx,b.cz,b.ang,y0);const hu=L/2,hv=W/2,BY=.4;
+ /* the podium: brick faced concrete down to the slope, a cornice at the top */
+ box(F,"brick",0,lo-y0-1,0,L,y0-lo+1+BY,W);box(F,"marbleS",0,BY-.5,0,L+.8,.5,W+.8);
+ /* the stair down to the Colosseum square, between two brick cheeks */
+ {let yb=heightAt(...rot(b,0,hv+26));for(let k=0;k<3;k++)yb=heightAt(...rot(b,0,hv+Math.ceil((y0+BY-yb)/.3)*.4+.5));
+  const run=Math.ceil((y0+BY-yb)/.3)*.4;let gl=yb;for(let t=0;t<=run;t+=2)for(const u of[-13,0,13])gl=Math.min(gl,heightAt(...rot(b,u,hv+t)));
+  box(F,"brick",0,gl-y0-1,hv+run/2,22,yb-gl+1,run);stairs(F,b,"v",hv,1,0,22,yb,y0+BY,y0,"travertine");
+  for(const s of[-1,1])box(F,"brick",s*12,gl-y0-1,hv+run/2,2,y0+BY-gl+2,run)}
+ const hall=(cx,cz,l,w,h,doors,mat)=>{room(F,mat||"brick",cx,cz,l,w,BY,h,1.4,doors||[],y0);box(F,"tile",cx,BY+h,cz,l+.6,.5,w+.6)};
+ const win=(cx,cz,l,h,y,zs)=>{for(const z of zs)box(F,"dark",cx,BY+y,z,l,h,.15)};
+ /* outer wall with the doors behind the portico */
+ room(F,"brick",0,-6,L,W-12,BY,14,1.6,[{s:"z+",o:0,w:8,h:9},{s:"z+",o:-40,w:5,h:6},{s:"z+",o:40,w:5,h:6},{s:"z-",o:0,w:6,h:7}],y0);
+ box(F,"marbleS",0,BY+14,-6,L+.4,.5,W-11.4);
+ /* the front portico: a long colonnade facing the Colosseum */
+ {const n=22;for(let i=0;i<=n;i++)column(F,-hu+3+i*(L-6)/n,BY,hv-1.5,9,"cor");box(F,"marble",0,BY+9,hv-1.5,L-4,1,1.6);box(F,"tile",0,BY+10,hv-4,L-2,.45,8)}
+ /* the middle axis */
+ {const nz=-hv+18;/* natatio, open to the sky, at the back */
+  box(F,"marbleS",0,BY,nz,40,.5,.4);box(F,"marbleS",0,BY,nz+14,40,.5,.4);for(const s of[-1,1])box(F,"marbleS",s*20,BY,nz+7,.4,.5,14);
+  const wg=new THREE.PlaneGeometry(39,13.4);wg.rotateX(-Math.PI/2);const wp=new THREE.Vector3(0,BY+.35,nz+7).applyMatrix4(F);
+  const wm=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x4f7f8a,roughness:.08,metalness:.1,transparent:true,opacity:.78}));wm.position.copy(wp);wm.rotation.y=-b.ang*Math.PI/180;scene.add(wm);
+  for(let i=0;i<=8;i++)column(F,-16+i*4,BY,nz+16.5,7,"cor")}
+ {const fz=-14;hall(0,fz,36,18,22,[{s:"z-",o:0,w:8,h:10},{s:"z+",o:0,w:6,h:8},{s:"x-",o:0,w:5,h:7},{s:"x+",o:0,w:5,h:7}]);gable(F,"tile",0,BY+22.5,fz,37,19,4,"brick");
+  for(const x of[-9,9])win(x,fz,9,5,15,[fz-9.05,fz+9.05]);for(const x of[-9,9])for(const s of[-1,1])column(F,x,BY,fz+s*7,13,"cor");box(F,"sectile",0,BY,fz,33,.04,15)}
+ hall(0,4,16,14,16,[{s:"z-",o:0,w:6,h:8},{s:"z+",o:0,w:6,h:8}]);
+ {const cz=20;hall(0,cz,30,18,20,[{s:"z-",o:0,w:6,h:8}]);win(0,cz,20,7,9,[cz+9.1]);
+  arcRun(F,"brick",0,cz+9,10,-88,88,BY,20,1.4,14);halfDisc(F,"tile",0,cz+9,10.7,-90,BY+20);arcRun(F,"dark",0,cz+9,10.8,-65,65,BY+8,8,.2,10);
+  for(const x of[-5,5])box(F,"marbleS",x,BY,cz+13,4,.5,3)}
+ /* the two palaestrae with porticoes, and the heated rooms in front of them */
+ for(const s of[-1,1]){const cx=s*38,cz=-16,l=30,w=36,sp=4;
+  for(let i=0;i<=Math.round(l/sp);i++)for(const z of[-w/2,w/2])column(F,cx-l/2+i*l/Math.round(l/sp),BY,cz+z,7,"cor");
+  for(let i=1;i<Math.round(w/sp);i++)for(const x of[-l/2,l/2])column(F,cx+x,BY,cz-w/2+i*w/Math.round(w/sp),7,"cor");
+  for(const z of[-w/2-2.5,w/2+2.5])box(F,"tile",cx,BY+7.6,cz+z,l+10,.4,5.4);for(const x of[-l/2-2.5,l/2+2.5])box(F,"tile",cx+x,BY+7.6,cz,5.4,.4,w);
+  box(F,"sand",cx,BY,cz,l-1,.03,w-1);
+  hall(s*36,26,26,16,15,[{s:"z+",o:0,w:4,h:6},{s:s>0?"x-":"x+",o:0,w:4,h:6}]);win(s*36,26,16,6,6,[26+8.05])}
 };
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
