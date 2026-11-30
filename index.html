@@ -160,6 +160,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 #flyPad{position:fixed;right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);display:grid;gap:12px}
 #flyPad button{position:static;width:58px;height:58px}
 #flyPad svg{width:26px;height:26px}
+#flyPad.walk{bottom:calc(env(safe-area-inset-bottom,0px) + 124px);right:calc(env(safe-area-inset-right,0px) + 29px)}
 #atkBtn{right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:76px;height:76px;background:rgba(184,57,42,.82);border-color:#e7c987}
 #atkBtn svg{width:36px;height:36px}
 #joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(239,231,214,.5);background:rgba(22,19,15,.25);pointer-events:none}
@@ -1302,7 +1303,8 @@ function endPtr(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$("joy").h
 cvs.addEventListener("pointerup",endPtr);cvs.addEventListener("pointercancel",endPtr);
 cvs.addEventListener("wheel",e=>{if(mode!=="play")return;e.preventDefault();cam.dist=Math.max(3.5,Math.min(45,cam.dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
 function holdBtn(el,set){const on=e=>{e.preventDefault();set(1)},off=()=>set(0);el.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(t=>el.addEventListener(t,off))}
-holdBtn($("upBtn"),v=>flyUp=v);holdBtn($("downBtn"),v=>flyDown=v);
+/* on touch the up button is the jump for walkers, as Space is on a keyboard, so a kerb or a step can be cleared */
+holdBtn($("upBtn"),v=>{flyUp=v;if(v&&P.kind!=="crow"&&P.kind!=="fish"&&P.jy<=0.01&&!P.dead)P.vy=P.kind==="human"?7.5:8.5});holdBtn($("downBtn"),v=>flyDown=v);
 $("atkBtn").addEventListener("pointerdown",e=>{e.preventDefault();if(!openTrade()&&!useItem()&&!gather())attack()});
 $("pickBtn").onclick=()=>tryPick();
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
@@ -1473,7 +1475,7 @@ function setHint(){const t=T[lang];$("hint").textContent=isTouch?(P.kind==="crow
  setTimeout(()=>{if($("srvNote"))$("srvNote").textContent=T[lang].srvOpenNote},0)}
 document.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>{who=b.dataset.who;try{localStorage.setItem("cap3d.who",who)}catch(e){}applyWho()});
 let hintTimer=null;
-$("enterBtn").onclick=()=>{spawn(who);mode="play";renderHotbar();$("entry").hidden=true;$("hud").hidden=false;$("flyPad").hidden=!(isTouch&&who==="crow");
+$("enterBtn").onclick=()=>{spawn(who);mode="play";renderHotbar();$("entry").hidden=true;$("hud").hidden=false;$("flyPad").hidden=!(isTouch&&who!=="fish");$("downBtn").hidden=who!=="crow";$("flyPad").classList.toggle("walk",who!=="crow");
  $("atkBtn").hidden=!(isTouch&&["human","wolf","boar","bear","deer"].includes(who));setHint();
  $("hint").style.opacity=1;clearTimeout(hintTimer);hintTimer=setTimeout(()=>$("hint").style.opacity=0,10000)};
 function goHome(){mode="entry";closeCard();stopFishing();$("trade").hidden=true;$("hotbar").hidden=true;$("hud").hidden=true;$("entry").hidden=false;$("help").hidden=true;if(P.c){scene.remove(P.c.g);P.c=null}}
