@@ -60,7 +60,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 .srvmap canvas{display:block;width:100%;height:auto}
 .pin{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.25;white-space:nowrap;cursor:pointer;border:1px solid transparent;transition:transform .15s,background .15s}
 .pin.l{transform:translate(-100%,-50%)}.pin.r{transform:translate(0,-50%)}.pin.u{transform:translate(-50%,-92%)}.pin.d{transform:translate(-50%,-8%)}.pin .sh{display:none}
-@media (max-width:520px){.pin{font-size:10px;padding:2px 7px}.pin.locked{font-size:8.5px;padding:1px 5px}.pin .fl{display:none}.pin .sh{display:inline}.pin.open::before{width:5px;height:5px;margin-right:4px}}
+@media (max-width:520px),(pointer:coarse) and (max-width:760px) and (orientation:portrait){.pin{font-size:10px;padding:2px 7px}.pin.locked{font-size:8.5px;padding:1px 5px}.pin .fl{display:none}.pin .sh{display:inline}.pin.open::before{width:5px;height:5px;margin-right:4px}}
 .pin.open{background:rgba(231,201,135,.72);color:var(--ink)}.pin.open:hover{background:var(--gold-hi)}
 .pin.open.cur{background:var(--gold-hi);box-shadow:0 0 0 3px rgba(231,201,135,.3),0 2px 8px rgba(0,0,0,.5);animation:pinPulse 1.8s infinite}
 .pin.locked{background:rgba(22,19,15,.72);color:rgba(239,231,214,.5);border-color:rgba(239,231,214,.14);font-size:9.5px;font-weight:600;padding:2px 7px}.pin.locked:hover{color:var(--travertine)}
@@ -148,13 +148,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
   background:var(--ink-soft);border:1px solid rgba(201,162,90,.35);border-radius:999px;padding:6px 12px;backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600}
 #stats .it{display:flex;align-items:center;gap:4px}
 #resBar{display:flex;gap:9px;flex-wrap:wrap}#resBar .r{display:flex;align-items:center;gap:3px;font-size:12.5px;font-variant-numeric:tabular-nums}#resBar .r i{width:11px;height:11px;border-radius:3px;display:block;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}#resBar .r.z{opacity:.45}
-@media (max-width:520px){#resBar{gap:6px;max-width:210px}#resBar .r{font-size:11.5px}}
+@media (max-width:520px),(pointer:coarse) and (max-width:760px) and (orientation:portrait){#resBar{gap:6px;max-width:210px}#resBar .r{font-size:11.5px}}
 #stats svg{width:18px;height:18px}
 #hpBar{width:74px;height:8px;border-radius:4px;background:rgba(239,231,214,.2);overflow:hidden}
 #hpBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c94a35,#e0734f);transition:width .2s}
 #slot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;background:rgba(201,162,90,.12)}
 #slot svg{width:20px;height:20px}
-@media (max-width:520px){#stats{top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 60px);right:auto;transform:none;gap:6px;padding:5px 8px;max-width:calc(100vw - 196px);flex-wrap:wrap;border-radius:12px}#hpBar{width:48px}#resBar{max-width:none}#stats #slot{display:none}
+@media (max-width:520px),(pointer:coarse) and (max-width:760px) and (orientation:portrait){#stats{top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 60px);right:auto;transform:none;gap:6px;padding:5px 8px;max-width:calc(100vw - 196px);flex-wrap:wrap;border-radius:12px}#hpBar{width:48px}#resBar{max-width:none}#stats #slot{display:none}
  .hbtn{width:40px;height:40px}#homeBtn{top:calc(env(safe-area-inset-top,0px) + 10px)}#bagBtn{top:calc(env(safe-area-inset-top,0px) + 58px)}#helpBtn{top:calc(env(safe-area-inset-top,0px) + 106px)}#hud #fbBtn{top:calc(env(safe-area-inset-top,0px) + 154px)}
  #mapWrap{width:112px;height:112px}#place{top:calc(env(safe-area-inset-top,0px) + 128px);width:112px;font-size:10px;letter-spacing:.1em}
  #inv{left:50%;top:50%;transform:translate(-50%,-50%)}#inv .ibox{width:min(320px,calc(100vw - 24px))}
@@ -2424,7 +2424,7 @@ img.u2it{object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgb
 @media (max-width:640px){#u2build .cards{grid-template-columns:repeat(2,minmax(0,1fr))}#u2store{left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%)}}
 @media (pointer:coarse){#u2log{display:none}#u2menu{right:auto;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:auto;top:calc(env(safe-area-inset-top,0px) + 76px);flex-direction:column;align-items:flex-start}#u2menu .mb{width:42px;height:42px}#u2menu .mb .u2i{width:22px;height:22px}#u2menu .mb kbd{display:none}#u2menu .mini{display:none}
  #u2quest{top:calc(env(safe-area-inset-top,0px) + 160px);width:170px;font-size:11.5px}#hotbar button{width:40px!important;height:40px!important}#hotbar button svg{width:24px!important;height:24px!important}}
-@media (max-width:520px){#u2me{display:none}#u2quest{display:none}#stats{left:calc(env(safe-area-inset-left,0px) + 60px)!important;padding:5px 8px!important}#resBar{gap:7px!important}#resBar .r{font-size:12px!important;gap:3px!important}#resBar .r.money{font-size:13px!important;padding-right:7px}#resBar .r .u2i,#resBar .r.money .u2i{width:16px;height:16px}}
+@media (max-width:520px),(pointer:coarse) and (max-width:760px) and (orientation:portrait){#u2me{display:none}#u2quest{display:none}#stats{left:calc(env(safe-area-inset-left,0px) + 60px)!important;padding:5px 8px!important}#resBar{gap:7px!important}#resBar .r{font-size:12px!important;gap:3px!important}#resBar .r.money{font-size:13px!important;padding-right:7px}#resBar .r .u2i,#resBar .r.money .u2i{width:16px;height:16px}}
 `;document.head.appendChild(st)}
 
 /* ---- elements ---- */
@@ -2646,13 +2646,15 @@ window.__ui2={toggleBuild,renderStore,PLOTS,BLD:()=>BLD,ICON_OK:()=>ICON_OK};
 </script>
 <script src="collide.js?v=20261129b"></script><script>window.__romeWrapCol&&window.__romeWrapCol()</script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js?v=20261130a"></script><script>window.__romeOn&&document.write('<script src="real/people.js?v=20261130m"><\/script>')</script>
 <style id="portraitFit">/* phones held upright: nothing may cover anything else. The resource bar stays on one line and scrolls, the minimap is a little smaller,
- the hotbar becomes two short columns under the map, and the place card moves right of the menu buttons */
-@media (pointer:coarse) and (max-width:520px) and (orientation:portrait){
+ the hotbar becomes two short columns under the map, and the place card moves to the bottom left.
+ Up to 760 px wide, because phones with a small screen zoom report more than 520 px */
+@media (pointer:coarse) and (max-width:760px) and (orientation:portrait){
  #mapWrap{width:100px!important;height:100px!important}
  #stats{box-sizing:border-box!important;max-width:calc(100vw - 192px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important;overflow:hidden}
  #resBar{flex-wrap:nowrap!important;max-width:none!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#resBar::-webkit-scrollbar{display:none}
  #resBar .r{flex:none}
  #hotbar{display:grid!important;grid-template-columns:repeat(2,36px);gap:4px!important;padding:4px!important;top:calc(env(safe-area-inset-top,0px) + 132px)!important;bottom:auto!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;left:auto!important;transform:none!important}
  #hotbar button{width:36px!important;height:36px!important}#hotbar button img.u2it{width:28px!important;height:28px!important}
- #rcard{box-sizing:border-box!important;left:calc(env(safe-area-inset-left,0px) + 60px)!important;top:calc(env(safe-area-inset-top,0px) + 76px)!important;bottom:auto!important;max-width:calc(100vw - 166px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important}
+ /* the building card sits bottom left, above where the thumb steers, clear of the jump and attack buttons on the right */
+ #rcard{box-sizing:border-box!important;left:calc(env(safe-area-inset-left,0px) + 12px)!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 190px)!important;max-width:calc(100vw - 124px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important}
 }</style>
