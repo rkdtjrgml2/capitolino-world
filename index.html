@@ -1633,13 +1633,13 @@ const OPS_T={
    $("fbMine").innerHTML+=list.slice(0,20).map(f=>`<div class="row"><div class="st">${esc(t.kinds[f.kind]||f.kind)} · ${esc(t.st[f.status]||f.status||"")}${f.fixed_version?" · v"+esc(f.fixed_version):""}</div><div>${esc(f.message)}</div>${f.reply?`<div class="rp"><span class="st">${t.reply}</span><br>${esc(f.reply)}</div>`:""}</div>`).join("")}
   catch(e){$("fbMine").innerHTML+=`<div class="row st">${t.none}</div>`}}
  function openFb(){const t=ot();$("fbTitle").textContent=t.title;$("fbText").placeholder=t.ph;$("fbSend").textContent=t.send;renderKinds();$("fb").hidden=false;
-  $("fbBtn").querySelector(".bdg").hidden=true;CapOps.markRepliesSeen();renderMine();setTimeout(()=>$("fbText").focus(),30)}
+  {const fb=$("fbBtn");if(fb)fb.querySelector(".bdg").hidden=true}CapOps.markRepliesSeen();renderMine();setTimeout(()=>$("fbText").focus(),30)}
  $("fbBtn").onclick=openFb;$("fbClose").onclick=()=>{$("fb").hidden=true};
  $("fb").addEventListener("pointerdown",e=>{if(e.target.id==="fb")$("fb").hidden=true});
  ["keydown","keyup"].forEach(ev=>$("fb").addEventListener(ev,e=>{if(e.key==="Escape")$("fb").hidden=true;e.stopPropagation()}));
  $("fbSend").onclick=async()=>{const t=ot(),txt=$("fbText").value.trim();if(!txt){toast(t.empty);return}$("fbSend").disabled=true;
   try{await CapOps.sendFeedback(fbKind,txt);$("fbText").value="";toast(t.sent);renderMine()}catch(e){toast(t.fail)}$("fbSend").disabled=false};
- CapOps.on("replies",list=>{if(!list.length)return;$("fbBtn").querySelector(".bdg").hidden=false;if(mode==="play")toast(ot().newReply)});
+ CapOps.on("replies",list=>{if(!list.length)return;const fb=$("fbBtn");if(fb)fb.querySelector(".bdg").hidden=false;if(mode==="play")toast(ot().newReply)});
  let curAnn=null;
  CapOps.on("announcements",list=>{const now=Date.now();const act=(list||[]).filter(a=>!annDismissed.includes(a.id)&&(!a.starts_at||Date.parse(a.starts_at)<=now)&&(!a.ends_at||Date.parse(a.ends_at)>now));
   const rank={urgent:0,maintenance:1,event:2,info:3};act.sort((a,b)=>(rank[a.level]??9)-(rank[b.level]??9));curAnn=act[0]||null;
@@ -1649,7 +1649,7 @@ const OPS_T={
  const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
  function showMotd(){const m=opsSettings.motd;if(!m||motdShown||mode!=="play")return;motdShown=true;setTimeout(()=>toast(String(m)),900)}
  CapOps.on("settings",st=>{opsSettings=st||{};const t=ot();
-  $("fbBtn").hidden=opsSettings.feedback_enabled===false||opsSettings.feedback_enabled==="false";
+  {const fb=$("fbBtn");if(fb)fb.hidden=opsSettings.feedback_enabled===false||opsSettings.feedback_enabled==="false"}
   const mm=opsSettings.maintenance_mode===true||opsSettings.maintenance_mode==="true";$("maintT").textContent=t.maintT;$("maintS").textContent=t.maintS;$("maint").hidden=!mm;
   if(opsSettings.min_client_version&&newer(opsSettings.min_client_version,CLIENT_VER)){$("maintT").textContent=t.update;$("maintS").innerHTML=`<button onclick="location.reload()" style="padding:10px 18px;border-radius:6px;border:0;background:var(--gold);color:var(--ink);font:inherit;font-weight:700;cursor:pointer">↻</button>`;$("maint").hidden=false}
   showMotd()});
@@ -2383,7 +2383,7 @@ mk("u2store","",'<div class="ibox"></div>').hidden=true;
 mk("u2build","",'<div class="ibox"></div>').hidden=true;
 SOC_PANELS.push("u2store","u2build");
 const MB=[["bag","I",()=>toggleInv()],["build","B",()=>toggleBuild()],["map","M",()=>$("mapWrap").click()],["me","C",()=>{if(!$("me").hidden)$("me").hidden=true;else openMe()}],["menu","Esc",()=>{if($("sys").hidden)openSys();else $("sys").hidden=true}]];
-function drawMenu(){const t=UT();menu.innerHTML=`<div class="mini"></div>`+MB.map(([k,key])=>`<button class="mb u2wood" data-mb="${k}" aria-label="${t[k]}" title="${t[k]} (${key})"><span class="u2i">${ico(k)}</span><kbd>${key}</kbd></button>`).join("");
+function drawMenu(){const t=UT();/* keep help and feedback buttons alive across redraws */for(const id of ["helpBtn","fbBtn"]){const b=$(id);if(b&&menu.contains(b))$("hud").appendChild(b)}menu.innerHTML=`<div class="mini"></div>`+MB.map(([k,key])=>`<button class="mb u2wood" data-mb="${k}" aria-label="${t[k]}" title="${t[k]} (${key})"><span class="u2i">${ico(k)}</span><kbd>${key}</kbd></button>`).join("");
  const mini=menu.querySelector(".mini");for(const id of ["helpBtn","fbBtn"]){const b=$(id);if(b)mini.appendChild(b)}
  menu.querySelectorAll("[data-mb]").forEach(b=>{const m=MB.find(x=>x[0]===b.dataset.mb);b.onclick=e=>{e.stopPropagation();m[2]()}})}
 drawMenu();
