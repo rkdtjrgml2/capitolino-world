@@ -2397,6 +2397,37 @@ B.arcus=function(b){const [x0,z0,x1,z1]=b.pts,dx=x1-x0,dz=z1-z0,len=Math.hypot(d
  for(const a of AQ){const [x0,z0,x1,z1]=a.pts;const L=Math.hypot(x1-x0,z1-z0);
   K.Z.buildings.push({id:a.id,type:"arcus",ko:a.ko,la:a.id.startsWith("aq_palat")?"Arcus Neroniani, ramus Palatinus":"Arcus Neroniani",cx:(x0+x1)/2,cz:(z0+z1)/2,ang:Math.atan2(z1-z0,x1-x0)*180/Math.PI,L,W:4,noCut:true,floor:0,
    pts:a.pts,y0:a.y0,y1:a.y1,cert:{pos:a.c,size:"est",look:"est"},note:(a.c==="rec"?NOTE_R:NOTE_E)+". 벽돌로 겉을 싼 콘크리트 교각과 아치. 교각 간격과 수로 높이는 추정이며, 골짜기에서는 두 층 아치로 올라갑니다."})}}
+/* ---------- the Servian Wall (4th century BC, opus quadratum of Grotta Oscura tufa, about 4 m thick and 10 m high).
+   Under Hadrian the city had long outgrown it: houses and gardens were built against and over it, and only stretches and the gates stood clear.
+   So only the stretches that survive today are rebuilt, each at its surveyed place (OpenStreetMap outlines), plus the gates whose place is known. ---------- */
+B.murus=function(b){const L=b.L,W=b.W;const [lo,hi]=groundUnder(b,L,W);const F=frame(b.cx,b.cz,b.ang,0);const top=Math.max(lo+(b.h||10),hi+3);
+ if(b.embr){const ew=6,ow=2.6;for(const s of[-1,1])box(F,"tufa",s*(L/4+ew/4),lo-1,0,L/2-ew/2,top-lo+1,W);
+  put(bayGeo(ew,top-lo+1,ow,Math.max(1.5,top-lo-ow/2-2.6),W),"tufa",mul(F,M(0,lo-1,0)))}
+ else box(F,"tufa",0,lo-1,0,L,top-lo+1,W);
+ box(F,"tufa",0,top,0,L+.4,.45,W+.4)};
+B.porta=function(b){const F=frame(b.cx,b.cz,b.ang,0);const g=heightAt(b.cx,b.cz);const gw=b.gw,ow=b.ow,fh=b.fh,d=b.d,S=b.stub||14;
+ put(bayGeo(gw,fh+1,ow,b.spring+1,d),b.mat,mul(F,M(0,g-1,0)));box(F,b.mat,0,g+fh,0,gw+.4,.6,d+.4);
+ if(b.attic)box(F,b.mat,0,g+fh+.6,0,gw-.6,b.attic,d-.2);
+ for(const sd of[-1,1]){const xc=sd*(gw/2+S/2);const v=new THREE.Vector3(xc,0,0).applyMatrix4(F);const gs=heightAt(v.x,v.z);box(F,"tufa",xc,Math.min(g,gs)-1,0,S,Math.max(g,gs)+10-Math.min(g,gs)+1,4)}};
+{const roadAng=(x,z)=>{let m=1e9,ang=0;for(const r of VIAE){const P=r.pts;for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1];const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/l2));const d=Math.hypot(ax+dx*t-x,az+dz*t-z);if(d<m){m=d;ang=Math.atan2(dz,dx)*180/Math.PI}}}return m<40?ang:null};
+ const NW="세르비우스 성벽. 기원전 4세기에 그로타 오스쿠라 응회암 큰 돌로 쌓은 벽(두께 약 4 m). 하드리아누스 시대에는 도시가 벽을 훌쩍 넘어 커져서 집과 정원이 벽에 붙거나 덮었고, 남은 구간만 드러나 있었습니다. 이 구간은 지금도 남아 있는 자리(OpenStreetMap 실측 윤곽)에 세웠고, 높이와 윗부분은 추정입니다.";
+ const MW=[
+ ["serv_termini","세르비우스 성벽 (테르미니 역 앞, 가장 긴 구간)",1503.6,-1110.6,63.2,94.7,""],
+ ["serv_termini_2","세르비우스 성벽 (테르미니 역 안)",1450.2,-1205.5,60.5,32.9,""],
+ ["serv_termini_3","세르비우스 성벽 (마르살라 길)",1374.4,-1298.2,65.3,26.3,""],
+ ["serv_fanti","세르비우스 성벽 (만프레도 판티 광장)",1548.5,-681.6,-48.2,24,""],
+ ["serv_esq","세르비우스 성벽 (에스퀼리노, 마이케나스 정원 곁)",1404.1,-105.7,-65,8.5,""],
+ ["serv_magnanapoli","세르비우스 성벽 (마냐나폴리 광장, 퀴리날레 쪽)",264.4,-516.5,16.6,7,""],
+ ["serv_anselmo_1","세르비우스 성벽 (아벤티노, 산탄셀모 길)",-54.8,1284.7,1.2,41.2,""],
+ ["serv_anselmo_2","세르비우스 성벽 (아벤티노, 산탄셀모 길 서쪽)",-114.6,1266.9,15.5,28.9,""],
+ ["serv_albania","세르비우스 성벽 (알바니아 광장, 투석기 아치)",378.4,1253.2,-32.7,20.5," 벽 가운데의 아치 구멍은 공화정 말기에 투석기를 놓으려고 낸 것으로 기록되어 있습니다."]];
+ for(const [id,ko,cx,cz,ang,L,ex] of MW)K.Z.buildings.push({id,type:"murus",ko,la:"Murus Servii Tullii",cx,cz,ang,L,W:4,h:10,embr:id==="serv_albania",floor:0,cert:{pos:"rec",size:"rec",look:"est"},note:NW+ex});
+ const GATES=[
+ {id:"porta_esquilina",ko:"에스퀼리나 문 (지금의 갈리에누스 아치)",la:"Porta Esquilina",cx:1470.5,cz:-444.5,ang:68.2,gw:11.3,ow:7.2,fh:11.3,spring:5.2,d:3.5,mat:"travertine",attic:1.6,
+  note:"세르비우스 성벽의 에스퀼리노 문. 아우구스투스 때 트래버틴으로 다시 지은 아치가 지금도 서 있습니다(높이 8.8 m, 폭 7.3 m, 깊이 3.5 m, 뒷날 갈리에누스에게 다시 바쳐짐). 위치와 크기는 기록, 양옆 성벽 토막과 위쪽 마감은 추정."},
+ {id:"porta_capena",ko:"카페나 문 (아피아 가도의 시작)",la:"Porta Capena",cx:572,cz:874,ang:158.6,gw:10,ow:5.4,fh:10,spring:4.8,d:4.2,mat:"tufa",
+  note:"아피아 가도가 시작되던 세르비우스 성벽의 문. 1867년에 기초가 발굴된 자리(OpenStreetMap)에 세움. 위로 마르키아 수도의 갈래가 지나 늘 물이 떨어져 젖은 문이라 불렸다는 기록이 있습니다(유베날리스). 문의 모습은 추정."}];
+ for(const g of GATES){if(g.ang==null){const ra=roadAng(g.cx,g.cz);g.ang=ra==null?0:ra+90}K.Z.buildings.push(Object.assign({type:"porta",L:g.gw+28,W:5,noCut:true,floor:0,cert:{pos:"rec",size:g.id==="porta_esquilina"?"rec":"est",look:"est"}},g))}}
 if(!K.Z.buildings.some(b=>b.id==="viae"))K.Z.buildings.push({id:"viae",type:"viae",ko:"로마의 길",la:"Viae",cx:-99999,cz:-99999,ang:0,L:1,W:1,floor:0,cert:{pos:"rec",size:"est",look:"rec"},note:"기록된 고대 길"});
 
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
