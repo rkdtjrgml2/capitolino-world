@@ -689,6 +689,26 @@ B.claudium=function(b){const L=b.L,W=b.W;const [lo,hi]=groundUnder(b,L,W);const 
   const k=tr[i][2];m.compose(new THREE.Vector3(p.x,p.y+(k?2.5:1.5),p.z),q,new THREE.Vector3(1,k?5:3,1));tk.setMatrixAt(i,m);
   if(k)m.compose(new THREE.Vector3(p.x,p.y+6.5,p.z),q,new THREE.Vector3(3.6,2.8,3.6));else m.compose(new THREE.Vector3(p.x,p.y+6,p.z),q,new THREE.Vector3(1.2,5.5,1.2));cr.setMatrixAt(i,m)});
  tk.castShadow=cr.castShadow=true;scene.add(tk);scene.add(cr);COLMESH.push(tk)};
+/* Arch of Augustus (Parthian arch, 19 BC) between the temples of Divus Iulius and Castor: a round central bay with an attic,
+   lower side passages with flat lintels framed by columns and pediments, after the foundations and the coin images */
+B.archAug=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0),L=b.L,W=b.W;
+ const body=(x0,x1,H,hole)=>{const sh=new THREE.Shape();sh.moveTo(x0,0);sh.lineTo(x1,0);sh.lineTo(x1,H);sh.lineTo(x0,H);sh.lineTo(x0,0);
+  const p=new THREE.Path(),[cx,ow,sp,round]=hole;p.moveTo(cx-ow/2,0);p.lineTo(cx+ow/2,0);p.lineTo(cx+ow/2,sp);if(round)p.absarc(cx,sp,ow/2,0,Math.PI,false);else p.lineTo(cx-ow/2,sp);p.lineTo(cx-ow/2,0);sh.holes.push(p);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:W,bevelEnabled:false,curveSegments:16});g.translate(0,0,-W/2);put(g,"marble",F)};
+ const cw=8.4,ch=11.2,sw=(L-cw)/2,sh=8.2,cOw=4.6,cSp=6.6,sOw=2.9,sSp=6.2;
+ box(F,"travertine",0,-1.2,0,L+.8,1.4,W+.8);
+ body(-cw/2,cw/2,ch,[0,cOw,cSp,true]);
+ for(const s of[-1,1]){const xm=s*(cw/2+sw/2);body(Math.min(s*cw/2,s*L/2),Math.max(s*cw/2,s*L/2),sh,[xm,sOw,sSp,false]);
+  /* columns either side of the side passage, entablature, pediment */
+  for(const fz of[-1,1]){for(const x of[xm-sw/2+.55,xm+sw/2-.55])column(F,x,.2,fz*(W/2+.4),sh-1.4,"cor");
+   box(F,"marbleS",xm,sh-1.2,fz*(W/2+.4),sw+.4,1.2,.9)}
+  const Fp=tMul(F,tT(xm,0,0),tRY(Math.PI/2));gable(Fp,"marble",0,sh,0,W+1.6,sw+.4,1.5,"marble")}
+ /* archivolt and keystone of the central bay, the attic for the inscription, and a cornice */
+ for(const fz of[-1,1]){const t=new THREE.TorusGeometry(cOw/2+.25,.25,6,18,Math.PI);M4.compose(V.set(0,cSp,fz*(W/2+.08)),Q4.identity(),S3.set(1,1,1));put(t,"marbleS",new THREE.Matrix4().multiplyMatrices(F,M4));
+  box(F,"marbleS",0,cSp+cOw/2-.2,fz*(W/2+.15),.8,1.2,.3);
+  for(const x of[-cw/2+.5,cw/2-.5])column(F,x,.2,fz*(W/2+.4),ch-2.6,"cor");box(F,"marbleS",0,ch-2.4,fz*(W/2+.4),cw+.4,1.2,.9)}
+ box(F,"marbleS",0,ch,0,cw+1,.6,W+1.2);box(F,"marble",0,ch+.6,0,cw,2.8,W);box(F,"dark",0,ch+1.2,-(W/2+.02),cw-1.6,1.4,.06);box(F,"dark",0,ch+1.2,W/2+.02,cw-1.6,1.4,.06);
+ box(F,"marbleS",0,ch+3.4,0,cw+.6,.5,W+.6)};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
