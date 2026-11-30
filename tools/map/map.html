@@ -200,7 +200,7 @@ function lineEnds(b){const a=(b.ang||0)*RD,h=(b.L||0)/2;return [[b.cx-h*Math.cos
 function shape(b,g,cls){let e;if(b.status==="line"){const [p,q]=lineEnds(b);e=el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:"ln "+b.kind,"vector-effect":"non-scaling-stroke","stroke-width":b.kind==="wall"?6:4},g);e.dataset.id=b.id;return e}const [L,W]=dims(b);const bb=Object.assign({},b,{L,W});
  if(isCirc(b)){e=el("circle",{cx:b.cx,cy:b.cz,r:(b.D||L)/2},g)}
  else if(b.type==="amphi"){e=el("ellipse",{cx:b.cx,cy:b.cz,rx:L/2,ry:W/2,transform:`rotate(${b.ang||0} ${b.cx} ${b.cz})`},g)}
- else if(b.type==="marcelli"){const r=L/2;e=el("path",{d:`M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0 Z`,transform:`translate(${b.cx} ${b.cz}) rotate(${(b.ang||0)+180})`},g)}
+ else if(b.type==="marcelli"){const r=L/2;e=el("path",{d:`M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0 Z`,transform:`translate(${b.cx} ${b.cz}) rotate(${(b.ang||0)+90})`},g)}
  else if(b.type==="circus"||b.type==="stadium"){const r=W/2;e=el("rect",{x:b.cx-L/2,y:b.cz-W/2,width:L,height:W,rx:r*.9,ry:r*.9,transform:`rotate(${b.ang||0} ${b.cx} ${b.cz})`},g)}
  else e=el("polygon",{points:corners(bb).map(p=>p.join(",")).join(" ")},g);
  e.setAttribute("class","fp "+cls);e.setAttribute("vector-effect","non-scaling-stroke");e.setAttribute("stroke-width","1.2");e.dataset.id=b.id;return e}
