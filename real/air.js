@@ -47,7 +47,7 @@ clearAir();
 const DONE=new WeakSet(),LEAF=new THREE.Color(PAL.leaf).convertSRGBToLinear().multiplyScalar(PAL.leafGain||1),WATER=new THREE.Color(PAL.water).convertSRGBToLinear().multiplyScalar(PAL.waterGain||1);
 function vivid(){if(Q==="film")return;if(!PAL.toneMapping)renderer.toneMapping=THREE.NoToneMapping;
  scene.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];
-  for(const m of ms){if(!m||DONE.has(m)||m.userData.lookGround)continue;DONE.add(m);const c=m.color;
+  for(const m of ms){if(!m||DONE.has(m)||m.userData.lookGround||m.userData.flora)continue;DONE.add(m);const c=m.color;
    /* every crown: leaf cards, crown lumps and far trees (vertex coloured), and plain green foliage */
    const green=c&&c.g>c.r*1.12&&c.g>c.b*1.12;
    const crown=(m.alphaTest>0&&m.map)||(green&&!m.transparent&&!m.vertexColors);
