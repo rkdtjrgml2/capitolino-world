@@ -654,6 +654,16 @@ const ISLE=[-43,27];
 const MSIZE=ROME?3300/2.2:660,MCX=ROME?300/2.2:-25,MCZ=ROME?100/2.2:-5;/* Rome: the seven hills and the Tiber, 3.3 km */
 const SIZE=MSIZE*G,CX=MCX*G,CZ=MCZ*G,SEG=SOFTGL?190:isTouch?220:270;
 const LABELS=ROME?[["cap",-80,-130],["pal",290,300],["for",150,-55],["amp",727,170],["cae",945,641],["esq",1235,-641],["qui",315,-874],["vim",945,-796],["ave",-340,951],["tib",-560,250],["ins",-497,133],["cmp",-560,-760]]:[["cap",0,0],["pal",42,42],["ave",8,102],["cae",105,72],["esq",125,-20],["vim",88,-52],["qui",48,-58],["pin",45,-165],["jan",-132,50],["vat",-172,-105],["tib",-80,-60],["cmp",-45,-90],["for",20,22]].map(([k,x,z])=>[k,x*G,z*G]);
+/* the fourteen regions of Augustus: boundaries estimated along the streets and valleys they are thought to have followed
+   (Platner, Lanciani, the regionary catalogues); the Tiber is the edge of XIV. Labels at the middle of each region */
+const REGIO=ROME?[[[-83,-445],[100,-440]],[[100,-440],[75,-860],[-60,-1400]],[[100,-440],[450,-470],[900,-400]],[[450,-470],[750,-1000],[1000,-1400]],
+ [[100,-440],[250,-250],[240,-50],[400,130]],[[-83,-445],[-298,-1024],[-420,-1400]],[[-83,-445],[-230,-200],[-240,0],[-170,80]],[[-170,80],[-330,200],[-430,230]],
+ [[-170,80],[-20,250]],[[-20,250],[122,188],[245,43],[330,80],[400,130]],[[400,130],[586,192]],[[586,192],[600,0],[700,-200],[900,-400]],[[900,-400],[1150,0],[1300,200]],
+ [[586,192],[650,280],[800,255],[1100,180],[1300,200],[2000,330]],[[650,280],[560,450],[480,780],[572,874]],[[-20,250],[20,300],[80,430],[250,560],[480,780]],
+ [[480,780],[100,700],[-150,480],[-280,420]],[[480,780],[500,1200],[600,2000]],[[572,874],[950,1450],[1200,2000]],[[572,874],[900,800],[1300,760],[2000,700]]]:[];
+const REGL=ROME?[["I","PORTA CAPENA",1050,1100],["II","CAELIMONTIVM",950,520],["III","ISIS ET SERAPIS",900,-30],["IV","TEMPLVM PACIS",420,-180],["V","ESQVILIAE",1300,-450],
+ ["VI","ALTA SEMITA",350,-850],["VII","VIA LATA",-150,-850],["VIII","FORVM ROMANVM",60,-150],["IX","CIRCVS FLAMINIVS",-450,-400],["X","PALATIVM",250,350],
+ ["XI","CIRCVS MAXIMVS",130,600],["XII","PISCINA PVBLICA",720,1250],["XIII","AVENTINVS",100,1000],["XIV","TRANSTIBERIM",-900,300]]:[];
 
 function fract(x){return x-Math.floor(x)}
 function h2(x,z){return fract(Math.sin(x*127.1+z*311.7)*43758.5453)}
@@ -1232,6 +1242,8 @@ function buildMapBase(){
  x.putImageData(img,0,0);
  x.lineCap=x.lineJoin="round";for(const [w,c] of [[5,"rgba(60,40,20,.55)"],[2.6,"#e2c48a"]]){x.lineWidth=w;x.strokeStyle=c;
   for(const r of ROADS){x.beginPath();r.forEach(([mx,mz],i)=>{const [u,v]=w2m(mx*G,mz*G);i?x.lineTo(u,v):x.moveTo(u,v)});x.stroke()}}
+ /* region boundaries, dashed, under the buildings */
+ x.save();x.setLineDash([7,5]);x.lineWidth=1.8;x.strokeStyle="rgba(150,34,24,.7)";for(const l of REGIO){x.beginPath();l.forEach(([a,c],i)=>{const [u,v]=w2m(a,c);i?x.lineTo(u,v):x.moveTo(u,v)});x.stroke()}x.restore();
  if(RM){/* the real buildings as roofs seen from above */const k=N/SIZE;x.fillStyle="rgba(236,226,204,.92)";x.strokeStyle="rgba(70,52,34,.7)";x.lineWidth=1;
   for(const b of RM.Z.buildings){const L=b.L||b.D||20,W=b.W||b.D||20;const [u,v]=w2m(b.cx,b.cz);x.save();x.translate(u,v);x.rotate((b.ang||0)*Math.PI/180);
    if(b.type==="amphi"||b.type==="round"){x.beginPath();x.ellipse(0,0,L/2*k,W/2*k,0,0,7);x.fill();x.stroke()}else{x.fillRect(-L/2*k,-W/2*k,L*k,W*k);x.strokeRect(-L/2*k,-W/2*k,L*k,W*k)}x.restore()}}
@@ -1249,6 +1261,9 @@ function drawMinimap(px,pz,yaw,heading){
  for(const [key,lx,lz] of LABELS){const dx=(lx-px)*S,dz=(lz-pz)*S;if(dx*dx+dz*dz>(W/2-14*F)*(W/2-14*F))continue;
   const txt=T[lang].places[key],[sx,sy]=rot(dx,dz);if(!fits(sx,sy,mmx.measureText(txt).width+4*F,13*F))continue;
   mmx.save();mmx.translate(dx,dz);mmx.rotate(-yaw);mmx.lineWidth=3*F;mmx.strokeStyle="rgba(239,226,196,.7)";mmx.strokeText(txt,0,0);mmx.fillStyle="rgba(22,19,15,.9)";mmx.fillText(txt,0,0);mmx.restore()}
+ for(const [num,nm,lx,lz] of REGL){const dx=(lx-px)*S,dz=(lz-pz)*S;if(dx*dx+dz*dz>(W/2-14*F)*(W/2-14*F))continue;
+  const txt=mmBig?"REGIO "+num+" · "+nm:num,[sx,sy]=rot(dx,dz);if(!fits(sx,sy,mmx.measureText(txt).width+4*F,13*F))continue;
+  mmx.save();mmx.translate(dx,dz);mmx.rotate(-yaw);mmx.lineWidth=3*F;mmx.strokeStyle="rgba(239,226,196,.7)";mmx.strokeText(txt,0,0);mmx.fillStyle="rgba(140,30,20,.95)";mmx.fillText(txt,0,0);mmx.restore()}
  const ZC={mint:"#f4c430",market:"#e7c987",wood:"#2f7a2a",game:"#a4482f",fish:"#1f9bb8",stone:"#efe6cf",iron:"#b4532f",silver:"#dfe7ee",gold:"#f4c430"};
  mmx.font=`700 ${10.5*F}px "Noto Sans KR", sans-serif`;
  for(const zn of ZONES){const dx=(zn.x*G-px)*S,dz=(zn.z*G-pz)*S;if(dx*dx+dz*dz>(W/2-8)*(W/2-8))continue;
