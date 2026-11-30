@@ -76,5 +76,31 @@ function install(K){
   const yN=y3+slab+5.6;K.box(F,"plaster",0,yN,0,2*nA+1.2,.6,2*nC+1.2);K.gable(F,"tile",0,yN+.6,0,2*nA+1.6,2*nC+1.6,4.2,"plaster");
   b.note=(b.note?b.note+". ":"")+"기록대로 지은 것은 101 x 49 m 와 기단, 가운데 신랑(약 82 x 18 m)을 네 면에서 두 줄 기둥 회랑이 둘러싼 배치, 바깥 두 층 아치와 토스카나식 반기둥, 계단의 놀이판 자국. 층 높이, 2층 회랑으로 오르는 계단 자리, 지붕은 추정";
  };
+ /* Curia Iulia: inside, the three broad steps for the senators' chairs stay as drawn; added here the aediculae of the
+    long walls (three a side, small columns on consoles with pediments, as in the surviving hall), the gilded Victory
+    on her base at the far end (Augustus set her up; the statue is lost, her form an estimate) and a coffered ceiling */
+ const origCur=B.curia;
+ if(origCur)B.curia=function(b){const r=origCur.apply(this,arguments);try{
+  const [lo]=K.groundUnder(b,b.L,b.W);const L=b.L,W=b.W,h=b.h,fr=b.front||1;const F=K.frame(b.cx,b.cz,b.ang,lo);
+  const zi=W/2-1.6,yc=h*.82;
+  for(const sd of[-1,1])for(const x of[-L/4,0,L/4]){const z=sd*(zi-.05);
+   K.box(F,"marbleS",x,6.2,z-sd*.25,2.6,.35,.5);/* the console shelf */
+   for(const dx of[-1,1]){K.box(F,"marbleS",x+dx*1.05,6.55,z-sd*.25,.32,.25,.32);K.put(CYL,"marble",mm(F,T4(x+dx*1.05,6.8+1.4,z-sd*.25),new THREE.Matrix4().makeScale(.13,2.8,.13)));K.box(F,"marbleS",x+dx*1.05,9.6,z-sd*.25,.34,.3,.34)}
+   K.box(F,"dark",x,6.55,z-sd*.03,1.5,3.2,.06);/* the niche */
+   K.box(F,"marbleS",x,9.9,z-sd*.25,2.8,.35,.55);K.gable(F,"marbleS",x,10.25,z-sd*.25,2.9,.01+.55,.6)}
+  /* Victory on a globe, wings spread, holding a wreath; gilt bronze, about life size and a half */
+  {const xv=-fr*(L/2-3.2),y=2.6;K.put(new THREE.SphereGeometry(.45,14,10),"gold",mm(F,T4(xv,y+.45,0)));
+   {const pts=[[0,0],[.3,0],[.38,.45],[.33,1.0],[.22,1.28],[.27,1.55],[.13,1.76],[0,1.79]].map(([r,yy])=>new THREE.Vector2(r,yy*1.15));
+    K.put(new THREE.LatheGeometry(pts,14),"gold",mm(F,T4(xv,y+.85,0)));}
+   K.put(new THREE.SphereGeometry(.16,10,8),"gold",mm(F,T4(xv,y+.85+2.2,0)));
+   for(const sd of[-1,1]){K.put(new THREE.BoxGeometry(.05,1.5,.55),"gold",mm(F,T4(xv-fr*.22,y+.85+1.9,sd*.5),new THREE.Matrix4().makeRotationX(sd*.7)))}
+   K.put(new THREE.CylinderGeometry(.05,.05,.8,6),"gold",mm(F,T4(xv+fr*.15,y+.85+2.15,.22),new THREE.Matrix4().makeRotationX(-.5)));
+   K.put(new THREE.TorusGeometry(.18,.03,6,14),"gold",mm(F,T4(xv+fr*.15,y+.85+2.6,.42)))}
+  /* coffered ceiling: a grid of beams under a dark blue field */
+  K.box(F,"coffer",0,yc-.25,0,L-3.2,.2,W-3.2);
+  for(let i=0;i<=12;i++){const x=-(L-3.2)/2+i*(L-3.2)/12;K.box(F,"marbleS",x,yc-.55,0,.25,.3,W-3.2)}
+  for(let j=0;j<=8;j++){const z=-(W-3.2)/2+j*(W-3.2)/8;K.box(F,"marbleS",0,yc-.55,z,L-3.2,.3,.25)}
+  b.note=(b.note?b.note+". ":"")+"안쪽 양옆 벽감 세 개씩, 끝의 금빛 승리의 여신상, 격자 천장. 신상 모습과 천장 무늬는 추정";
+ }catch(e){console.warn("[forum] curia",e)}return r};
 }
 })();
