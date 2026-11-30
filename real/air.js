@@ -36,9 +36,17 @@ function clearAir(){const f=scene.fog;if(!f||f.userData||softGPU())return;f.user
  const kN=2.4,kF=2.1;let n=f.near*kN,fa=Math.min(f.far*kF,3600);
  Object.defineProperty(f,"near",{configurable:true,get(){return n},set(v){n=v*kN}});
  Object.defineProperty(f,"far",{configurable:true,get(){return fa},set(v){fa=Math.min(v*kF,3600)}});
- f.color.set(0xa4c6ec);if(scene.background&&scene.background.isColor)scene.background.copy(f.color);
- const sky=scene.userData.romeSky;if(sky&&sky.material.uniforms){const u=sky.material.uniforms;u.top.value.set(0x1a5cc6);u.mid.value.set(0x68a6e6);u.bot.value=f.color}}
+ f.color.set(0x98c2ee);if(scene.background&&scene.background.isColor)scene.background.copy(f.color);
+ const sky=scene.userData.romeSky;if(sky&&sky.material.uniforms){const u=sky.material.uniforms;u.top.value.set(0x1450c0);u.mid.value.set(0x5a9ee6);u.bot.value=f.color}}
 clearAir();
+/* first version colours (user 2026-11-30, the 25 Nov map): no film tone mapping, so greens and blues stay saturated
+   instead of washing toward white; leaves take a deep living green */
+function vivid(){if(softGPU()||Q==="film")return;renderer.toneMapping=THREE.NoToneMapping;
+ const seen=new Set();scene.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];
+  for(const m of ms){if(!m||seen.has(m))continue;seen.add(m);
+   const crown=(m.alphaTest>0&&m.map&&m.side===THREE.DoubleSide)||(o.isInstancedMesh&&m.vertexColors&&m.roughness>=.9);
+   if(crown&&!m.userData.airLeaf){m.userData.airLeaf=1;m.color.multiply(new THREE.Color(.5,.95,.4))}
+   m.needsUpdate=true}})}
 
 function groundSplat(m){
  const U={tG:{value:tex("ground_grass.webp",5,true)},tY:{value:tex("ground_dry.webp",6,true)},tE:{value:tex("ground_dirt.webp",4,true)},tR:{value:tex("ground_rock.webp",7,true)}};
@@ -54,20 +62,21 @@ function groundSplat(m){
     vec3 vc=vColor;float rg=vc.r/max(vc.g,.001);
     float wE=smoothstep(1.08,1.22,rg),wY=smoothstep(.8,1.,rg)*.3*(1.-wE);
     float n1=lkV(q*.035),n2=lkV(q*.11+7.3),n3=lkV(q*.6);
-    wY=max(wY,smoothstep(.7,.82,n1)*.22*(1.-wE));
-    float lkPa=smoothstep(.7,.78,n2*.7+n3*.3);wE=max(wE,lkPa*.5);
+    wY=max(wY,smoothstep(.78,.86,n1)*.12*(1.-wE));
+    float lkPa=smoothstep(.76,.82,n2*.7+n3*.3);wE=max(wE,lkPa*.3);
     float wR=smoothstep(.12,.32,1.-lkUp);
     /* living green like the first hill map: the photo keeps only its blade detail, the hue is a fresh meadow green */
-    float lg=dot(g,vec3(.2126,.7152,.0722))/.144;g=vec3(.072,.25,.03)*mix(1.,lg,.75);
+    float lg=dot(g,vec3(.2126,.7152,.0722))/.144;g=vec3(.02,.17,.005)*mix(1.,lg,.6);
     vec3 c=mix(g,y,wY);c=mix(c,e,wE);c=mix(c,rk,wR);
     c*=.86+.28*lkV(q*.02+3.1);
     diffuseColor.rgb*=c*1.75;}`)
    .replace("#include <color_fragment>","");
  };
- m.customProgramCacheKey=()=>"lookGround";m.needsUpdate=true}
+ /* first version look (user 2026-11-30): that map drew without film tone mapping, so the grass stayed a deep living green */
+ m.toneMapped=false;m.customProgramCacheKey=()=>"lookGround";m.needsUpdate=true}
 function scan(){let n=0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh)return;const m=o.material;
  if(m&&!Array.isArray(m)&&m.vertexColors&&m.map&&o.geometry&&o.geometry.attributes.position&&o.geometry.attributes.position.count>20000&&!m.userData.lookGround){m.userData.lookGround=1;groundSplat(m);n++}});return n}
-if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
+vivid();setTimeout(vivid,4000);if(!softGPU()){if(!scan()){let tries=0;const t=setInterval(()=>{if(scan()||++tries>20)clearInterval(t)},500)}}
 /* 3. depth precision for the view from above (user 2026-11-30: from the crow's height faces blink while turning or moving).
    The near plane stayed at 30 cm, so at 300 m the depth buffer could not tell apart a roof from the wall top 2 cm
    under it and they took turns. The near plane now follows the height above ground and the distance to the player,
