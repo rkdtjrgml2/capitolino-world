@@ -115,7 +115,7 @@ function trees(){const Z=K.Z,heightAt=K.heightAt,rectIn=K.rectIn;const R3=rnd(5)
  const busy=Z.buildings.map(b=>({cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180,L:(b.precinct?b.precinct.L:(b.L||b.D||b.cellaD+b.pronD||20))+8,W:(b.precinct?b.precinct.W:(b.W||b.D||b.cellaW||20))+8}));
  busy.push({cx:Z.forum.cx+Math.cos(fa)*90,cz:Z.forum.cz+Math.sin(fa)*90,a:fa,L:420,W:118});
  const pts=[];const near=(x,z,d)=>pts.some(p=>Math.abs(p.x-x)<d&&Math.abs(p.z-z)<d&&Math.hypot(p.x-x,p.z-z)<d);
- const free=(x,z,gap)=>{const h=heightAt(x,z);if(h<9)return false;if(busy.some(r=>rectIn(r,x,z))||K.SOLID.some(o=>rectIn(o,x,z)))return false;if(K.sacraDist(x,z)<9)return false;if(K.CUST.some(c=>Math.hypot(x-c.cx,z-c.cz)<c.R+6))return false;if(K.Z.buildings.some(b=>{if(!NOTREE[b.type])return false;const a=b.ang*Math.PI/180,dx=x-b.cx,dz=z-b.cz;return Math.abs(dx*Math.cos(a)+dz*Math.sin(a))<b.L/2+30&&Math.abs(-dx*Math.sin(a)+dz*Math.cos(a))<b.W/2+30}))return false;return !near(x,z,gap)};
+ const free=(x,z,gap)=>{const h=heightAt(x,z);if(h<9)return false;if(busy.some(r=>rectIn(r,x,z))||K.SOLID.some(o=>rectIn(o,x,z)))return false;if(K.sacraDist(x,z)<9)return false;if(K.roadDist&&K.roadDist(x,z)<3)return false;if(K.CUST.some(c=>Math.hypot(x-c.cx,z-c.cz)<c.R+6))return false;if(K.Z.buildings.some(b=>{if(!NOTREE[b.type])return false;const a=b.ang*Math.PI/180,dx=x-b.cx,dz=z-b.cz;return Math.abs(dx*Math.cos(a)+dz*Math.sin(a))<b.L/2+30&&Math.abs(-dx*Math.sin(a)+dz*Math.cos(a))<b.W/2+30}))return false;return !near(x,z,gap)};
  const slope=(x,z)=>Math.abs(heightAt(x+5,z)-heightAt(x-5,z))+Math.abs(heightAt(x,z+5)-heightAt(x,z-5));
  /* groves: a centre and a mix chosen by setting; trees keep a natural spacing of 5 to 9 m */
  for(let gi=0;gi<140;gi++){const x0=-320+R3()*820,z0=-330+R3()*720;const garden=Math.hypot(x0-230,z0-250)<190;const sl=slope(x0,z0);
@@ -660,7 +660,9 @@ B.flavia=function(b){const L=b.L,W=b.W,y0=b.floor;levelRect(b.cx,b.cz,b.ang,L+8,
  box(F,"brick",0,lo-1,0,L,Y-lo+1,W);addSolid(F,0,0,L,W,Y);
  /* front portico on the area Palatina (-x end), with the steps */
  const fx=-L/2;for(let i=0;i<=16;i++)column(F,fx+3,Y,-W/2+3+i*(W-6)/16,11,"cor");box(F,"marbleS",fx+3,Y+11,0,1.6,1.6,W-4);
- for(let k=0;k<4;k++)box(F,"marble",fx-1.2-k*.4,Y-.3*(k+1),0,.4,.3,W);
+ /* the steps run down from the portico floor to the paving of the area Palatina, each step a solid block standing on the ground beside the next (no gap at the podium edge, no hidden tops) */
+ {let gF=Y;for(let i=0;i<=8;i++){const v=new THREE.Vector3(fx-1.5,0,-W/2+i*W/8).applyMatrix4(F);gF=Math.min(gF,heightAt(v.x,v.z))}
+  const n=Math.max(1,Math.min(24,Math.ceil((Y-gF)/.3)));for(let k=0;k<n;k++){const tk=Y-(Y-gF)*(k+1)/n+(Y-gF)/n;box(F,"marble",fx-.2-k*.4,gF-1,0,.4,tk-gF+1,W)}}
  plane(F,"sectile",fx+3.6,Y+.03,0,5.4,W-2,4);
  /* Aula Regia: 30.5 by 38.7 m inside (Platner), about 30 m high; statues in eight niches; apse for the throne */
  const aX=fx+6+20,aW=32.5;hall(F,aX,0,40,aW,Y,30,{t:2.2,mat:"plaster",statues:4,doors:[{s:"x-",o:0,w:7,h:12},{s:"x+",o:-10,w:4,h:7},{s:"x+",o:10,w:4,h:7}],ped:"marble"});
@@ -2011,6 +2013,422 @@ B.saepta=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,DL=b.L/2,HW=b.W/
 NOTREE.saepta=1;
 if(!K.Z.buildings.some(b=>b.id==="saepta_iulia"))K.Z.buildings.push({id:"saepta_iulia",type:"saepta",ko:"사이프타 율리아 (투표장 회랑)",la:"Saepta Iulia",cx:-459,cz:-655,ang:86.1,L:310,W:120,floor:14,
  cert:{pos:"rec",size:"rec",look:"est"},note:"카이사르가 계획하고 아그리파가 서기전 26년 봉헌한 민회 투표장. 서기 80년 화재 뒤 도미티아누스와 하드리아누스가 다시 지음. 판테온 바로 동쪽, 남북 약 310×120 m 트래버틴 울타리, 가운데 열린 마당, 서쪽 아르고나우타이 회랑(뒷벽이 판테온 옆에 남음)과 동쪽 멜레아그로스 회랑, 북쪽 끝 여덟 칸 아케이드, 남쪽 디리비토리움과의 막힌 벽은 기록(포르마 우르비스 조각, 발굴). 이 시대엔 투표보다 사치품 시장과 구경거리 장소. 높이, 기둥 간격, 2층 여부, 조각 배치는 추정"});
+
+/* =====================================================================================================
+   Iseum et Serapeum Campense (sanctuary of Isis and Serapis, rebuilt by Domitian after AD 80, Hadrianic
+   work). Records: Forma Urbis (beside the Saepta: a southern part with a semicircular apse and exedrae, a
+   court with porticoes, an entrance on the east), finds (the Serapeum under Santo Stefano del Cacco, the
+   Isis temple east of Santa Maria sopra Minerva, the Piè di Marmo foot, pairs of small red granite
+   obelisks from Syene now at the Pantheon, the Minerva and elsewhere, sphinxes). About 220 by 70 m, north
+   to south on the grid of the Saepta. Guesses: the elevations, the shape of the Isis temple, heights.
+   ===================================================================================================== */
+MAT.granR=mkS(surface(256,[1/2,1/2],(xc,xh,S,R)=>{xc.fillStyle="#9c5a4c";xc.fillRect(0,0,S,S);speck(xc,S,R,14000,.55,"214,150,130","40,26,24",2.2);speck(xc,S,R,3000,.6,"236,200,190","20,14,14",1);
+ speck(xh,S,R,5000,.1,"180,180,180","90,90,90",1.5)},.15,37),{roughness:.34});
+function obelisk(F,x,y,z,h){const b=h*.1;box(F,"marble",x,y,z,b*2.4,h*.16,b*2.4);box(F,"marbleS",x,y+h*.16,z,b*2.1,h*.04,b*2.1);
+ const g=new THREE.CylinderGeometry(b*.7*Math.SQRT2/2*1.0,b*Math.SQRT2/2,h*.9,4,1);g.rotateY(Math.PI/4);g.translate(0,h*.2+h*.45,0);put(g,"granR",mul(F,M(x,y,z)));
+ const c=new THREE.ConeGeometry(b*.7*Math.SQRT2/2,h*.07,4);c.rotateY(Math.PI/4);c.translate(0,h*1.1+h*.035,0);put(c,"bronze",mul(F,M(x,y,z)))}
+function sphinx(F,x,y,z,rot){const S=mul(F,M(x,y,z),RY(rot));box(S,"marble",0,y*0,0,2.6,.5,1.1);box(S,"granG",.1,.5,0,2.2,.55,.9);box(S,"granG",-.95,.5,0,.7,1.25,.8);box(S,"granG",-1.05,1.75,0,.55,.45,.55)}
+B.iseum=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,DL=b.L/2,HW=b.W/2;
+ levelRect(b.cx,b.cz,b.ang,b.L+4,b.W+4,Y-.05,8,false);
+ /* the enclosure wall, brick faced with stucco */
+ box(F,"plaster",-DL+.5,Y,0,1,11,b.W);
+ /* north court: porticoes on the long sides, entrance arch on the east side */
+ const xN0=-DL+1,xN1=-30;
+ for(const s of[-1,1])portico(F,xN0,xN1,s,HW-8,7,Y,"granG",7.5,{floor:"paveT"});
+ plane(F,"paveT",(xN0+xN1)/2,Y+.03,0,xN1-xN0,b.W-16,3);
+ const xg=(xN0+xN1)/2;box(F,"plaster",0,Y,HW-.5,b.L,11,1);box(F,"plaster",(-DL+xg-7)/2,Y,-HW+.5,xg-7+DL,11,1);box(F,"plaster",(xg+7+DL)/2,Y,-HW+.5,DL-xg-7,11,1);
+ B.arch({_frame:mul(F,M(xg,Y,-HW+.5)),_y0:Y,L:14,W:4,h:13,cx:0,cz:0,ang:0,front:1});
+ /* the gate wall between the north court and the obelisk court */
+ for(const s of[-1,1])box(F,"plaster",xN1,Y,s*(HW/2+5),1,9,HW-10);
+ /* middle court: obelisks in pairs and sphinxes along the axis, the temple of Isis in the centre */
+ plane(F,"paveT",(xN1+DL)/2,Y+.03,0,DL-xN1,b.W-2,3);
+ for(const x of[-22,-8,22,36])for(const s of[-1,1])obelisk(F,x,Y,s*12,6.3);
+ for(let x=-26;x<40;x+=6)for(const s of[-1,1])sphinx(F,x,Y,s*6,s>0?-Math.PI/2:Math.PI/2);
+ {const Ft=mul(F,M(7,0,0));temple(Ft,Y,{L:18,W:11,pod:2,cH:8,nF:4,plan:"pro",colMat:"granG",gods:[[STATUE,"marbleS",2.4]],id:"isidis"})}
+ /* south end: the Serapeum, a hemicycle with a half dome, flanked by exedrae */
+ const RS=26,xs=DL-RS-1;
+ {const Fs=mul(F,M(xs,0,0));band(Fs,"plaster",RS,Y,13,0,Math.PI,false,40);band(Fs,"marble",RS-.8,Y,13,0,Math.PI,true,40);
+  /* a columned hemicycle inside the wall (the roofing of the Serapeum is not known) */
+  for(let i=1;i<14;i++){const t=i/14*Math.PI;gcol(Fs,Math.sin(t)*(RS-7),Y,Math.cos(t)*(RS-7),9,"granG")}
+  {const g=new THREE.RingGeometry(RS-7.6,RS-.6,40,1,-Math.PI/2,Math.PI);g.rotateX(Math.PI/2);put(g,"coffers",mul(Fs,M(0,Y+9.6,0)));const r=new THREE.RingGeometry(RS-7.6,RS,40,1,-Math.PI/2,Math.PI);r.rotateX(-Math.PI/2);put(r,"tile",mul(Fs,M(0,Y+10.4,0)))}
+  band(Fs,"marbleS",RS-7,Y+9,1.4,0,Math.PI,false,40);band(Fs,"marbleS",RS-7.1,Y+9,1.4,0,Math.PI,true,40);
+  {const g=new THREE.CircleGeometry(RS,32,-Math.PI/2,Math.PI);g.rotateX(-Math.PI/2);put(g,"sectile",mul(Fs,M(0,Y+.04,0)))}
+  box(Fs,"marble",RS*.55,Y,0,4,1.6,6);put(STATUE,"marbleS",mul(Fs,M(RS*.55,Y+1.6,0),RY(-Math.PI/2),SC(3.4,3.4,3.4)));
+  for(const s of[-1,1]){const Fe=mul(Fs,M(-6,0,s*(RS+5)));band(Fe,"plaster",6,Y,11,s>0?Math.PI/2:-Math.PI/2,s>0?Math.PI*1.5:Math.PI/2,false,20)}}
+ b._busy=true};
+NOTREE.iseum=1;
+if(!K.Z.buildings.some(b=>b.id==="iseum_campense"))K.Z.buildings.push({id:"iseum_campense",type:"iseum",ko:"이시스와 세라피스 성역 (이세움 캄펜세)",la:"Iseum et Serapeum Campense",cx:-364,cz:-688,ang:86.1,L:220,W:70,floor:14,
+ cert:{pos:"rec",size:"rec",look:"est"},note:"서기 80년 화재 뒤 도미티아누스가 다시 지은 이집트 신 이시스와 세라피스의 성역. 사이프타 율리아 바로 동쪽, 남북 약 220×70 m. 남쪽 반원 후진과 작은 엑세드라(세라페움, 지붕 모양은 알 수 없어 열주 반원으로 둠, 지금 산토 스테파노 델 카코 아래), 회랑 둘린 마당과 동쪽 입구, 가운데 이시스 신전(산타 마리아 소프라 미네르바 동쪽), 시에네산 붉은 화강암 작은 오벨리스크 쌍과 스핑크스는 기록(포르마 우르비스, 발굴, 지금 판테온과 미네르바 광장의 오벨리스크). 건물 입면, 이시스 신전 모양, 높이는 추정"});
+
+/* =====================================================================================================
+   Houses. Each one is built from its own record: a surviving Roman house in the city, or a measured plan from
+   Ostia, Pompeii or Herculaneum chosen for the lot. B.insula builds a Hadrianic apartment block: a row of
+   tabernae with mezzanines (pergulae) on the street, wide travertine lintels, upper floors with windows in
+   brick, an optional balcony on corbels (as at the Casa di Diana, Ostia) and an optional inner court with an
+   arcade (Casa dei Dipinti, Ostia). Window rhythm, finish and storeys come from each entry, not a template.
+   ===================================================================================================== */
+MAT.brickO=mkS(surface(512,[1/2,1/2],(xc,xh,S,R)=>{xc.fillStyle="#8f5a44";xc.fillRect(0,0,S,S);xh.fillStyle="#6a6a6a";xh.fillRect(0,0,S,S);const rows=44,rh=S/rows;
+ for(let r=0;r<rows;r++){let u=-(r%2)*S/16;while(u<S){const w=S/9+R()*S/30;const v=R();xc.fillStyle=`rgb(${128+v*40|0},${76+v*30|0},${56+v*20|0})`;xc.fillRect(u+1,r*rh+1.5,w-2,rh-3);xh.fillStyle=`rgb(${150+R()*30|0},${150},${150})`;xh.fillRect(u+1,r*rh+1.5,w-2,rh-3);u+=w}}
+ xc.fillStyle="rgba(210,200,180,.08)";for(let r=0;r<rows;r++)xc.fillRect(0,r*rh,S,1.5)},.5,41),{roughness:.85});
+MAT.shade=new THREE.MeshStandardMaterial({color:0x17120e,roughness:1});
+MAT.shutter=new THREE.MeshStandardMaterial({color:0x5a3d26,roughness:.8});
+B.insula=function(b){const F=frame(b.cx,b.cz,b.ang,0),L=b.L,W=b.W,o=b.ins,R=rnd(o.seed||7);const fr=o.front||1;
+ /* stand the house on the lowest ground under its street front: the uphill part is set into the slope */
+ let Y=1e9;for(let k=-2;k<=2;k++){const a=b.ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a),u=k*L/4,v=fr*W/2;Y=Math.min(Y,K.heightAt(b.cx+u*c-v*s,b.cz+u*s+v*c))}
+  if(b.floor!=null)Y=b.floor;b._Y=Y;
+ const wm=o.mat||"brickO",G=o.ground||5,FH=o.fh||3.3,N=o.floors||4,H=G+N*FH,t=.6;
+ {const a=b.ang*Math.PI/180,sh=fr*4;levelRect(b.cx-Math.sin(a)*sh,b.cz+Math.cos(a)*sh,b.ang,L+4,W+8,Y-.05,5,true)}
+ /* a paved strip joins the footway of the street to the shop thresholds */
+ if(o.strip)plane(F,"paveT",0,Y+.3,fr*(W/2+o.strip/2),L,o.strip+.1,2);
+ /* side walls and back wall, full height */
+ for(const s of[-1,1])box(F,wm,s*(L/2-t/2),Y,0,t,H,W);
+ box(F,wm,0,Y,-fr*(W/2-t/2),L,H,t);
+ /* street front: tabernae */
+ const ns=o.shops||Math.max(2,Math.round(L/4.6)),sw=L/ns,zf=fr*(W/2-t/2),depth=o.shopD||5.5;
+ for(let i=0;i<ns;i++){const x0=-L/2+i*sw,xc=x0+sw/2,ow=Math.min(3.4,sw-1.2);
+  box(F,wm,x0+(sw-ow)/4,Y,zf,(sw-ow)/2,G,t);box(F,wm,x0+sw-(sw-ow)/4,Y,zf,(sw-ow)/2,G,t);
+  box(F,"travertine",xc,Y+3.4,zf,ow+.6,.45,t+.05);box(F,wm,xc,Y+3.85,zf,ow,G-3.85,t);
+  /* the mezzanine window over the door, the shop room behind */
+  box(F,"shade",xc,Y+4.05,zf+fr*.31,1.1,.7,.02);
+  box(F,wm,x0+.15,Y,zf-fr*depth/2,.3,G,depth);box(F,"plaster",xc,Y,zf-fr*(depth+.15),sw,G,.3);
+  box(F,"wood",xc,Y+2.6,zf-fr*depth/2,sw-.3,.12,depth-.4);
+  plane(F,"paveT",xc,Y+.03,zf-fr*depth/2,sw-.3,depth,2)}
+ /* upper floors: each floor its own window rhythm */
+ for(let f=0;f<N;f++){const y=Y+G+f*FH;const top=f===N-1;const nw=Math.max(2,Math.round(L/(top?2.6:(o.bay||3.1))));const wh=top?.9:(f===0?1.7:1.4),ww=top?.7:(f===0?1.2:1.0);
+  box(F,"travertine",0,y-.08,fr*W/2+fr*.04,L,.16,.08);
+  for(let i=0;i<nw;i++){if(o.skip&&R()<o.skip)continue;const x=-L/2+(i+.5)*L/nw;const yw=y+FH*.35;
+   box(F,"shade",x,yw,fr*(W/2+.01),ww,wh,.02);box(F,"travertine",x,yw-.1,fr*(W/2+.06),ww+.2,.1,.14);
+   box(F,"brickO",x,yw+wh,fr*(W/2+.02),ww+.4,.18,.04);
+   if(R()<(o.shutters||.3))for(const s of[-1,1])box(F,"shutter",x+s*(ww/2+.25),yw,fr*(W/2+.04),.48,wh,.04)}
+  /* side windows */
+  for(const s of[-1,1])for(let i=0;i<Math.floor(W/4);i++){if(R()<.5)continue;const z=-W/2+(i+.5)*W/Math.floor(W/4);box(F,"shade",s*(L/2+.01),y+FH*.35,z,.02,wh,ww)}}
+ /* the street front wall above the shops */
+ box(F,wm,0,Y+G,zf,L,H-G,t);
+ /* balcony on brick corbels along the first upper floor */
+ if(o.balcony){const yb=Y+G-.1;box(F,"wood",0,yb,fr*(W/2+.6),L-1,.18,1.2);for(let x=-L/2+1;x<=L/2-1;x+=1.6)box(F,wm,x,yb-.5,fr*(W/2+.35),.35,.5,.7);
+  box(F,"wood",0,yb+.18,fr*(W/2+1.15),L-1,.9,.08);for(let x=-L/2+1;x<=L/2-1;x+=.8)box(F,"wood",x,yb+.18,fr*(W/2+1.15),.07,.9,.1)}
+ /* floors inside (one slab per storey so the stairs and rooms read from the shops), cornice, tiled roof */
+ for(let f=0;f<=N;f++){const y=Y+G+f*FH-.25;if(!o.court)box(F,"plaster",0,y,-fr*depth/2,L-2*t,.25,W-depth-2*t);}
+ box(F,"travertine",0,Y+H,0,L+.5,.3,W+.5);
+ if(o.court){const C=o.court;/* a court open to the sky with an arcade on piers, wings round it */
+  const cw=Math.min(C,W-2*depth-2),cl=Math.min(C*1.4,L-10);plane(F,"paveT",0,Y+.03,-fr*(W/2-depth-cw/2-1),cl,cw,2);
+  for(let x=-cl/2;x<=cl/2+.01;x+=cl/Math.round(cl/3.6))for(const s of[-1,1])box(F,wm,x,Y,-fr*(W/2-depth-cw/2-1)+s*cw/2,.9,G-.5,.9);
+  const Fr=mul(F,M(0,Y+H+.3,0));K.gable(Fr,"tile",0,0,fr*(W/2-depth/2-.6),L+.6,depth+2,(depth+2)*.25,wm);K.gable(Fr,"tile",0,0,-fr*(W/2-depth/2-.6),L+.6,depth+2,(depth+2)*.25,wm)}
+ else K.gable(mul(F,M(0,Y+H+.3,0)),"tile",0,0,0,L+.6,W+.6,W*.16,wm);
+ b._busy=true};
+NOTREE.insula=1;
+for(const e of[
+ {id:"insula_aracoeli",ko:"아라코엘리 인술라 (공동주택)",la:"Insula ad radices Capitolii (Insula dell'Ara Coeli)",cx:-114.5,cz:-254.3,ang:-73.9,L:40,W:15,
+  ins:{seed:11,front:-1,floors:4,ground:5.2,fh:3.2,shops:8,balcony:false,shutters:.25,mat:"brickO"},
+  cert:{pos:"rec",size:"rec",look:"rec"},note:"서기 2세기 전반에 지은 공동주택. 카피톨리노 기슭 아라코엘리 계단 옆에 지금도 다섯 층이 서 있음(고대 길은 지금보다 약 9 m 아래). 길 쪽 아치 상점과 다락(페르굴라), 위층 작은 방들, 벽돌 마감은 유적 그대로. 건물 뒤쪽 끝과 지붕 모양은 추정"},
+ {id:"insula_caelii",ko:"첼리오의 로마 집 (산티 조반니 에 파올로 아래)",la:"Insula et domus sub SS. Iohanne et Paulo",cx:688.5,cz:591.5,ang:8.7,L:44,W:20,
+  ins:{seed:23,front:1,floors:3,ground:5,fh:3.4,shops:9,balcony:true,shutters:.35,mat:"brickO",bay:3.4},
+  cert:{pos:"rec",size:"est",look:"rec"},note:"클리부스 스카우리 북쪽, 지금 성당 아래 발굴된 2세기 공동주택. 길 쪽으로 상점 줄이 열리고 그 벽면이 지금 성당 옆벽에 그대로 남음(아치 상점 정면). 위층과 발코니, 안쪽 깊이는 오스티아 디아나의 집을 본뜬 추정"}
+]){if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(Object.assign({type:"insula"},e))}
+
+/* =====================================================================================================
+   Houses drawn on the Severan marble plan (Forma Urbis, slab VII-7). Fragment 11e shows the vicus Patricius
+   between the Viminal and the Cispian: on one side three near identical atrium houses, each with a shop on
+   either side of the entrance passage (fauces), then atrium, tablinum, a peristyle and at the back an oecus
+   flanked by two small rooms; on the other side a covered arcade in front of back to back tabernae with a
+   stair to the floors above. The plan gives the layout, not the heights or finishes: those follow the
+   measured Pompeian houses of the same plan (Casa del Poeta Tragico, Casa del Menandro) and are marked as
+   estimates. Fragment 11a gives the Porticus Liviae on the clivus Suburanus: about 120 by 70 m, double
+   colonnades on all four sides, exedrae in the back wall, entered from the clivus by a central stair.
+   ===================================================================================================== */
+/* a straight wall in the frame, along x or along z, with openings [{c,w,h}] measured along the wall */
+function wallX(F,mat,x0,x1,z,y,h,t,ops){ops=(ops||[]).slice().sort((p,q)=>p.c-q.c);let a=x0;
+ for(const p of ops){const b=p.c-p.w/2;if(b>a+.01)box(F,mat,(a+b)/2,y,z,b-a,h,t);if(h-p.h>.01)box(F,mat,p.c,y+p.h,z,p.w,h-p.h,t);a=p.c+p.w/2}
+ if(x1>a+.01)box(F,mat,(a+x1)/2,y,z,x1-a,h,t)}
+function wallZ(F,mat,z0,z1,x,y,h,t,ops){ops=(ops||[]).slice().sort((p,q)=>p.c-q.c);let a=z0;
+ for(const p of ops){const b=p.c-p.w/2;if(b>a+.01)box(F,mat,x,y,(a+b)/2,t,h,b-a);if(h-p.h>.01)box(F,mat,x,y+p.h,p.c,t,h-p.h,p.w);a=p.c+p.w/2}
+ if(z1>a+.01)box(F,mat,x,y,(a+z1)/2,t,h,z1-a)}
+B.domus=function(b){const F=frame(b.cx,b.cz,b.ang,0),L=b.L,W=b.W,o=b.dom,fr=o.front||1,t=.5,R=rnd(o.seed||5);
+ const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ let Y=1e9;for(let k=-1;k<=1;k++){const u=k*L/3,v=fr*W/2;Y=Math.min(Y,K.heightAt(b.cx+u*ca-v*sa,b.cz+u*sa+v*ca))}
+ if(b.floor!=null)Y=b.floor;
+ {const sh=fr*2;levelRect(b.cx-sa*sh,b.cz+ca*sh,b.ang,L+2,W+4,Y-.05,4,true)}
+ /* depth d from the street front to local z */
+ const Z=d=>fr*(W/2-d);const zc=(d0,d1)=>(Z(d0)+Z(d1))/2;
+ const H1=o.h||6.4,H2=o.h2||9.6,G=4.2,fa=o.fauces||3,sd=o.shopD||6,a1=sd+(o.atrium||12),t1=a1+(o.tab||5);let p1=W-(o.back||6.5);
+ const pw0=Math.min(2.8,(L-1)/4),hasP=p1-t1>=2*pw0+3;if(!hasP)p1=t1;
+ const xi=L/2-t;/* inner face of the side walls */
+ /* the house stands on a brick footing where the ground falls away behind */
+ box(F,"brickO",0,Y-6,0,L,6,W);
+ if(o.strip)plane(F,"paveT",0,Y+.3,fr*(W/2+o.strip/2),L,o.strip+.1,2);
+ /* outer walls: stuccoed, painted inside */
+ for(const s of[-1,1])box(F,"stucco",s*(L/2-t/2),Y,zc(sd,W),t,H1,W-sd);
+ for(const s of[-1,1])box(F,"stucco",s*(L/2-t/2),Y,zc(0,sd),t,H2,sd);
+ box(F,"stucco",0,Y,Z(W-t/2),L,H1,t);
+ /* street front: two shops and the fauces between them */
+ /* a red painted dado along the street and the sides, as on the Pompeian facades */
+ {const xs0=(L/2+fa/2)/2,sw0=Math.min(3.2,L/2-fa/2-1.2);wallX(F,"red",-L/2,L/2,Z(-.02),Y,1.1,.04,[{c:-xs0,w:sw0,h:1.1},{c:0,w:1.7,h:1.1},{c:xs0,w:sw0,h:1.1}])}for(const sx of[-1,1])box(F,"red",sx*(L/2+.02),Y,0,.04,1.1,W);
+ const xs=(L/2+fa/2)/2;
+ wallX(F,"stucco",-L/2,L/2,Z(t/2),Y,H2,t,[{c:-xs,w:Math.min(3.2,L/2-fa/2-1.2),h:3.3},{c:0,w:1.7,h:3},{c:xs,w:Math.min(3.2,L/2-fa/2-1.2),h:3.3}]);
+ for(const s of[-1,1])box(F,"travertine",s*xs,Y+3.3,Z(-.04),Math.min(3.2,L/2-fa/2-1.2)+.5,.4,.12);
+ /* windows of the rooms over the shops (cenacula), small and high as in Pompeii */
+ for(let i=0;i<4;i++){const x=-L/2+(i+.5)*L/4;if(Math.abs(x)<1)continue;box(F,"shade",x,Y+G+1.8,Z(-.01),.9,1,.02);box(F,"travertine",x,Y+G+1.7,Z(-.06),1.1,.1,.12)}
+ for(const s of[-1,1])box(F,"fresco",s*fa/2,Y,zc(t,sd),.3,H2,sd-t);
+ for(const s of[-1,1])wallX(F,"fresco",s<0?-xi:fa/2+.15,s<0?-fa/2-.15:xi,Z(sd),Y,H2,.3,[]);
+ /* the fauces opens to the atrium; the upper floor over the front rooms */
+ box(F,"plaster",0,Y+G,zc(t,sd),L-2*t,.25,sd-t);
+ plane(F,"paveT",0,Y+.03,zc(t,sd),L-2*t,sd-t,2);
+ /* roof over the front block, ridge along the street */
+ K.gable(mul(F,M(0,Y+H2,zc(0,sd))),"tile",0,0,0,L+.5,sd+.6,1.6,"stucco");
+ /* atrium: cubicula on both sides, alae at the far end, the impluvium under the compluvium */
+ const cw=Math.min(3.2,(L-2*t-6)/2),xr=xi-cw,da=sd+(a1-sd)*.62;
+ plane(F,"sectile",0,Y+.03,zc(sd,a1),L-2*t,a1-sd,2.4);
+ for(const s of[-1,1]){const mid=(sd+da)/2;wallZ(F,"fresco",Math.min(Z(sd),Z(da)),Math.max(Z(sd),Z(da)),s*xr,Y,H1-.5,.3,[{c:Z((sd+mid)/2),w:1,h:2.4},{c:Z((mid+da)/2),w:1,h:2.4}]);
+  wallX(F,"fresco",s<0?-xi:xr,s<0?-xr:xi,Z(mid),Y,H1-.5,.3,[]);wallX(F,"fresco",s<0?-xi:xr,s<0?-xr:xi,Z(da),Y,H1-.5,.3,[]);
+  box(F,"plaster",s*(xr+cw/2),Y+H1-.6,zc(sd,da),cw,.2,da-sd)}
+ const iw=Math.min(3.4,L-2*cw-4),il=Math.min(4.4,(a1-sd)*.4),di=(sd+a1)/2;
+ for(const s of[-1,1]){box(F,"travertine",s*(iw/2-.15),Y,Z(di),.3,.3,il);box(F,"travertine",0,Y,Z(di)+s*(il/2-.15),iw,.3,.3)}
+ plane(F,"water",0,Y+.18,Z(di),iw-.6,il-.6);
+ /* roof of the atrium sloping in to the opening (compluviate), with the opening left free */
+ {const yr=Y+H1,ow=iw+.4,ol=il+.4;const Lr=L-2*t,Dr=a1-sd;
+  for(const s of[-1,1]){box(F,"tile",s*(ow/2+(Lr-ow)/4),yr,Z(di),(Lr-ow)/2,.3,Dr);box(F,"tile",0,yr,Z(di)+s*(ol/2+(Dr-ol)/4),ow,.3,(Dr-ol)/2)}}
+ /* tablinum between atrium and peristyle, a passage (andron) beside it */
+ const tw=Math.min(4.6,L-2*t-5.2),ax=-(xi-1.1);
+ wallX(F,"fresco",-xi,xi,Z(a1),Y,H1,.3,[{c:0,w:tw,h:5},{c:ax,w:1.2,h:2.8}]);
+ if(hasP)wallX(F,"fresco",-xi,xi,Z(t1),Y,H1,.3,[{c:0,w:tw,h:4.4},{c:ax,w:1.2,h:2.8}]);
+ for(const s of[-1,1])wallZ(F,"fresco",Math.min(Z(a1),Z(t1)),Math.max(Z(a1),Z(t1)),s*(tw/2+.15),Y,H1,.3,s>0?[{c:zc(a1,t1),w:1,h:2.4}]:[]);
+ plane(F,"sectile",0,Y+.03,zc(a1,t1),L-2*t,t1-a1,2.4);
+ box(F,"tile",0,Y+H1,zc(a1,t1),L-2*t,.3,t1-a1);
+ /* peristyle: a garden with a colonnade on three sides, the walks roofed */
+ if(hasP){ const pw=Math.min(2.8,(L-2*t)/4),gx=xi-pw,g0=t1+pw,g1=p1-pw;
+ plane(F,"paveT",0,Y+.03,zc(t1,p1),L-2*t,p1-t1,2);
+ plane(F,"lawn",0,Y+.06,zc(g0,g1),2*gx,g1-g0,3);
+ {const nc=Math.max(2,Math.round((g1-g0)/2.6));for(let i=0;i<=nc;i++){const d=g0+i*(g1-g0)/nc;for(const s of[-1,1])column(F,s*gx,Y,Z(d),3.8,"ion")}
+  const nx=Math.max(1,Math.round(2*gx/2.6));for(let i=1;i<nx;i++)column(F,-gx+i*2*gx/nx,Y,Z(g1),3.8,"ion");
+  for(const s of[-1,1])box(F,"stucco",s*gx,Y+3.8,zc(g0,g1),.5,.45,g1-g0+.5);box(F,"stucco",0,Y+3.8,Z(g1),2*gx+.5,.45,.5);box(F,"stucco",0,Y+3.8,Z(g0),2*gx+.5,.45,.5);
+  for(const s of[-1,1])box(F,"tile",s*(gx+pw/2),Y+4.25,zc(t1,p1),pw+.4,.25,p1-t1);box(F,"tile",0,Y+4.25,zc(g1,p1),2*gx,.25,p1-g1);
+  /* a small basin in the garden */
+  box(F,"travertine",0,Y,Z((g0+g1)/2),1.6,.4,1.6);plane(F,"water",0,Y+.38,Z((g0+g1)/2),1.3,1.3)}}
+ /* back rooms: the oecus open to the garden between two small rooms */
+ const ow=Math.min(5.4,L-2*t-5);
+ wallX(F,"fresco",-xi,xi,Z(p1),Y,H1,.3,[{c:0,w:ow-1.4,h:4.2},{c:-(ow/2+(xi-ow/2)/2),w:1,h:2.4},{c:ow/2+(xi-ow/2)/2,w:1,h:2.4}]);
+ for(const s of[-1,1])box(F,"fresco",s*ow/2,Y,zc(p1,W-t),.3,H1,W-t-p1);
+ plane(F,"sectile",0,Y+.03,zc(p1,W),L-2*t,W-p1-t,2.4);
+ K.gable(mul(F,M(0,Y+H1,zc(p1,W))),"tile",0,0,0,L+.5,W-p1+.6,1.2,"stucco");
+ b._busy=true};
+NOTREE.domus=1;
+/* arcade in front of an insula: piers on the street line carrying a terrace, the shops set back behind it */
+const _insula=B.insula;
+B.insula=function(b){const o=b.ins;if(!o.arc)return _insula(b);
+ const fr=o.front||1,d=o.arc,a=b.ang*Math.PI/180,sh=-fr*d/2;
+ const nb=Object.assign({},b,{cx:b.cx-Math.sin(a)*sh,cz:b.cz+Math.cos(a)*sh,W:b.W-d,ins:Object.assign({},o,{arc:0,strip:0})});
+ _insula(nb);const Y=nb._Y!=null?nb._Y:K.heightAt(b.cx,b.cz);
+ const F=frame(b.cx,b.cz,b.ang,0),L=b.L,zf=fr*(b.W/2-.4),zb=fr*(b.W/2-d/2),G=o.ground||5,n=Math.round(L/3.6);
+ for(let i=0;i<=n;i++){const x=-L/2+.45+i*(L-.9)/n;box(F,o.mat||"brickO",x,Y,zf,.9,G-.2,.8)}
+ box(F,"travertine",0,Y+G-.9,zf,L,.5,.85);box(F,o.mat||"brickO",0,Y+G-.4,zf,L,.6,.8);
+ box(F,"plaster",0,Y+G-.25,zb,L,.3,d);box(F,"travertine",0,Y+G+.05,zf,L,.9,.3);
+ plane(F,"paveT",0,Y+.04,zb,L,d,2);
+ if(o.strip)plane(F,"paveT",0,Y+.3,fr*(b.W/2+o.strip/2),L,o.strip+.1,2);
+ b._busy=true};
+B.liviae=function(b){const F=frame(b.cx,b.cz,b.ang,0),DL=b.L/2,a=b.ang*Math.PI/180;
+ /* the court sits back from the street by the depth of the stair */
+ const SD=4,Fi=mul(F,M(0,0,SD/2)),HW=(b.W-SD)/2,dep=8.5,h=7.4;
+ const Y=b.floor!=null?b.floor:K.heightAt(b.cx,b.cz);
+ levelRect(b.cx-Math.sin(a)*SD/2,b.cz+Math.cos(a)*SD/2,b.ang,b.L,b.W-SD,Y-.05,4,false);
+ plane(Fi,"lawn",0,Y+.03,0,b.L-2*dep-2,2*HW-2*dep-2,3);
+ /* gravel walks crossing the garden, and the beds where Pliny saw one vine shade the walks (NH 14.11) */
+ plane(Fi,"paveT",0,Y+.05,0,b.L-2*dep-2,3.2,2);plane(Fi,"paveT",0,Y+.05,0,3.2,2*HW-2*dep-2,2);
+ for(let x=-DL+dep+6;x<DL-dep-4;x+=5)for(const s of[-1,1]){box(Fi,"wood",x,Y,s*(HW-dep-3),.18,3.2,.18)}
+ for(const s of[-1,1])box(Fi,"wood",0,Y+3.2,s*(HW-dep-3),b.L-2*dep-12,.12,.6);
+ /* long sides: the front (on the clivus) is split by the entrance */
+ portico(Fi,-DL,-9,-1,HW-dep-1,dep,Y,"marble",h,{double:true,floor:"paveT",wallMat:"travertine"});
+ portico(Fi,9,DL,-1,HW-dep-1,dep,Y,"marble",h,{double:true,floor:"paveT",wallMat:"travertine"});
+ const r=portico(Fi,-DL,DL,1,HW-dep-1,dep,Y,"marble",h,{double:true,floor:"paveT",wall:false});
+ /* back wall with two semicircular exedrae */
+ const zb=HW-.5,ex=[-DL/2,DL/2],er=6.5,wh=r.top-Y;
+ wallX(Fi,"travertine",-DL,DL,zb,Y,wh,1,ex.map(c=>({c,w:2*er,h:wh})));
+ for(const c of ex){const Fe=mul(Fi,M(c,0,zb));band(Fe,"travertine",er+.8,Y,wh,-Math.PI/2,Math.PI/2,false);band(Fe,"plaster",er,Y,wh,-Math.PI/2,Math.PI/2,true);
+  {const g=new THREE.CircleGeometry(er+.8,24,-Math.PI/2,Math.PI);g.rotateX(-Math.PI/2);put(g,"tile",mul(Fe,M(0,Y+wh,0)),false)}
+  {const g=new THREE.CircleGeometry(er,24,-Math.PI/2,Math.PI);g.rotateX(-Math.PI/2);put(g,"paveT",mul(Fe,M(0,Y+.02,0)),false)}
+  box(Fe,"marble",0,Y,er-1.2,3,1.1,1.2)}
+ /* short sides */
+ for(const s of[-1,1]){const Fe=mul(Fi,M(s*(DL-dep-1),0,0),RY(Math.PI/2));portico(Fe,-(HW-dep-1),HW-dep-1,s,0,dep,Y,"marble",h,{double:true,floor:"paveT",wallMat:"travertine"})}
+ /* the entrance: four columns on the street front, a pediment, the stair down to the clivus */
+ {const Fp=mul(Fi,M(0,0,-HW+dep/2)),PW=18,PD=dep+1;
+  plane(Fp,"paveT",0,Y+.03,0,PW,PD,2);
+  for(const x of[-6.6,-2.2,2.2,6.6])for(const z of[-PD/2+.6,PD/2-.6])gcol(Fp,x,Y,z,h+1,"marble");
+  const eY=Y+h+1;box(Fp,"marbleS",0,eY,0,PW+.4,.8,PD+.4);box(Fp,"marble",0,eY+.8,0,PW+.4,.6,PD+.4);
+  K.gable(mul(Fp,M(0,eY+1.4,0),RY(Math.PI/2)),"tile",0,0,0,PD+1,PW+1,3.2,"marble")}
+ {const ys=K.heightAt(b.cx-Math.sin(a)*(-b.W/2-3),b.cz+Math.cos(a)*(-b.W/2-3));const n=Math.max(0,Math.min(12,Math.round((Y-ys)/.3)));
+  if(n>0){const td=SD/n;for(let k=0;k<n;k++){const z=-b.W/2+(k+.5)*td;box(F,"travertine",0,Y-(n-k)*.3-.3,z,16,.6,td+.02)}
+   wallX(F,"travertine",-DL,DL,-b.W/2+SD-.3,Y-n*.3-1.5,n*.3+1.5,.6,[{c:0,w:16,h:n*.3+1.5}])}}
+ /* in the court the shrine of Concordia dedicated by Livia (Ovid, Fasti 6.637), drawn as a small prostyle aedes */
+ {const Fc=mul(Fi,M(0,0,4));box(Fc,"marble",0,Y,0,10,1.6,15);for(let k=0;k<5;k++)box(Fc,"marble",0,Y,-7.5-(5-k)*.34+.17,6,1.6*(k+1)/6,.34);
+  box(Fc,"marble",0,Y+1.6,2.2,9,6.4,9.6);for(const x of[-3.6,-1.2,1.2,3.6])column(Fc,x,Y+1.6,-6.4,6.2,"cor");
+  box(Fc,"marbleS",0,Y+7.8,-1.2,9.6,.9,14.4);K.gable(mul(Fc,M(0,Y+8.7,-1.2),RY(Math.PI/2)),"tile",0,0,0,14.6,9.8,2.2,"marble")}
+ b._busy=true};
+NOTREE.liviae=1;
+for(const e of[
+ {id:"porticus_liviae",type:"liviae",ko:"리비아 회랑 (포르티쿠스 리비아이)",la:"Porticus Liviae",cx:1077.5,cz:-287.1,ang:-19.9,L:120,W:74,
+  cert:{pos:"est",size:"rec",look:"est"},note:"아우구스투스가 아내 리비아의 이름으로 지은 회랑(서기전 7년 봉헌). 대리석 지도 조각 10, 11a에 이름과 함께 그려짐: 약 120×70 m, 네 면 이중 열주, 뒷벽의 반원 엑세드라, 클리부스 수부라누스에서 가운데 계단으로 들어감. 위치는 비아 인 셀치와 세테 살레 거리 사이(유적 거의 없음)로 기록, 정확한 자리와 높이, 가운데 콘코르디아 사당 모양은 추정"},
+ {id:"domus_patricii_1",type:"domus",ko:"파트리키우스 거리의 아트리움 집 1",la:"Domus in vico Patricio (Forma Urbis fr. 11e)",cx:873.8,cz:-456.7,ang:-56.3,L:14.4,W:40,dom:{front:-1,seed:3,atrium:10,tab:4,back:5.5},
+  cert:{pos:"est",size:"est",look:"rec"},note:"대리석 지도 조각 11e에 거의 같은 아트리움 집 세 채가 나란히 그려짐: 입구 통로 양옆 상점, 아트리움, 타블리눔, 열주 정원, 맨 뒤 큰 방과 작은 방 둘. 평면 배치는 지도 그대로, 높이와 마감은 같은 평면의 폼페이 비극 시인의 집을 본뜬 추정"},
+ {id:"domus_patricii_2",type:"domus",ko:"파트리키우스 거리의 아트리움 집 2",la:"Domus in vico Patricio (Forma Urbis fr. 11e)",cx:882.1,cz:-469.2,ang:-56.3,L:14.4,W:40,dom:{front:-1,seed:4,atrium:11,tab:4.4,back:5.5,h:6.8},
+  cert:{pos:"est",size:"est",look:"rec"},note:"조각 11e의 가운데 집. 평면은 지도 그대로, 아트리움 깊이와 높이는 메난드로스의 집을 본뜬 추정"},
+ {id:"domus_patricii_3",type:"domus",ko:"파트리키우스 거리의 아트리움 집 3",la:"Domus in vico Patricio (Forma Urbis fr. 11e)",cx:890.5,cz:-481.7,ang:-56.3,L:14.4,W:40,dom:{front:-1,seed:6,atrium:10,tab:4,back:6.5,h2:10.4},
+  cert:{pos:"est",size:"est",look:"rec"},note:"조각 11e의 세 번째 집. 길가 상점 위 다락방(케나쿨룸)이 한 층 더 높음. 높이와 마감은 추정"},
+ {id:"insula_patricii_arcus",type:"insula",ko:"파트리키우스 거리의 아케이드 상점 집",la:"Insula cum porticu in vico Patricio (Forma Urbis fr. 11e)",cx:850.1,cz:-493.0,ang:-56.3,L:46,W:19,
+  ins:{seed:31,front:1,floors:3,ground:5,fh:3.3,shops:10,arc:3.6,shutters:.3,mat:"brickO",bay:3.2},
+  cert:{pos:"est",size:"est",look:"rec"},note:"조각 11e 길 건너편: 길가 아케이드 뒤에 등을 맞댄 상점 줄과 위층으로 가는 계단. 배치는 지도 그대로, 층수와 높이는 오스티아 공동주택을 본뜬 추정"}
+]){if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(e)}
+
+/* =====================================================================================================
+   Streets: the recorded Roman streets whose line survives in the modern plan (named in the data below), with
+   the Roman section: a carriageway of basalt polygons (selce) between raised footways (crepidines) behind
+   travertine kerbs. Centre lines from OSM, averaged over both carriageways of the modern street. Widths are
+   typical of excavated Roman streets (4.5 to 7 m between kerbs). Streets stop where a building stands.
+   ===================================================================================================== */
+const VIAE=
+[{"la":"Clivus Capitolinus","ko":"클리부스 카피톨리누스","cw":2.4,"sw":1.2,"cert":"est","note":"포룸의 사투르누스 신전 옆에서 카피톨리노 유피테르 신전으로 오르던 개선 행렬의 마지막 오르막. 아래 구간은 발굴로 기록, 위쪽 굽이는 추정","pts":[[22,-58],[5,-50],[-20,-42],[-45,-38],[-70,-36],[-95,-34],[-115,-38]]},{"la":"Via Recta","ko":"비아 렉타","cw":3.0,"sw":2.0,"cert":"rec","note":"캄푸스 마르티우스를 동서로 곧게 가로지르던 길, 지금의 코로나리 거리가 그 선","pts":[[-1322.4,-972.2],[-1322.4,-972.2],[-1313.8,-971.7],[-1302.9,-971.4],[-1291.9,-971.1],[-1280.9,-970.9],[-1267.5,-971.0],[-1255.4,-971.1],[-1244.0,-970.8],[-1231.3,-970.4],[-1220.1,-970.1],[-1209.1,-969.7],[-1195.7,-969.0],[-1183.1,-968.2],[-1170.3,-967.3],[-1158.6,-966.5],[-1147.8,-965.7],[-1137.1,-965.2],[-1125.0,-964.8],[-1112.9,-964.5],[-1100.1,-964.5],[-1087.2,-964.6],[-1074.6,-964.7],[-1063.9,-964.5],[-1052.6,-964.2],[-1039.7,-964.1],[-1028.1,-964.0],[-1016.6,-964.0],[-1004.4,-964.2],[-991.4,-964.4],[-979.4,-964.1],[-967.1,-963.4],[-954.1,-962.2],[-944.7,-960.9],[-933.0,-960.6],[-919.9,-960.5],[-907.5,-961.5],[-904.1,-961.8]]},{"la":"Via Labicana (in urbe)","ko":"라비카나 길 (도심 구간)","cw":3.0,"sw":2.0,"cert":"est","note":"콜로세움에서 동쪽으로 나가던 길, 지금 길이 대체로 같은 선으로 추정","pts":[[891.7,163.0],[894.4,156.8],[904.8,149.9],[917.0,146.6],[928.8,148.5],[940.6,151.5],[952.4,154.5],[964.2,157.5],[976.1,160.5],[987.5,162.9],[998.7,166.2],[1010.5,169.2],[1021.7,172.6],[1033.2,174.9],[1045.0,177.8],[1056.8,180.8],[1068.7,183.7],[1080.0,187.1],[1091.5,189.4],[1103.7,192.4],[1115.8,196.3],[1127.5,199.0],[1138.7,200.1],[1149.5,203.6],[1161.3,207.1],[1174.1,209.4],[1185.3,213.5],[1197.3,215.9],[1209.2,219.7],[1222.2,221.0],[1229.8,226.3],[1243.5,230.1],[1255.7,233.3],[1267.1,237.1],[1277.8,238.5],[1288.5,242.1],[1300.3,245.1],[1312.1,248.1],[1324.1,251.2],[1335.6,253.4],[1346.8,256.8],[1358.7,259.9],[1370.6,262.8],[1382.4,265.7],[1394.2,268.5],[1406.0,271.4],[1417.6,273.5],[1428.5,277.4],[1440.9,279.8],[1452.6,282.9],[1464.3,285.5],[1476.6,288.5],[1487.9,292.0],[1499.7,293.6],[1510.7,296.4],[1523.4,297.9],[1535.8,299.1],[1545.3,299.1],[1560.8,293.0],[1574.6,289.2],[1586.0,287.0],[1600.5,281.9],[1613.8,277.9],[1627.3,272.1],[1639.4,269.5],[1643.6,271.6]]},{"la":"Vicus Tuscus","ko":"비쿠스 투스쿠스","cw":2.6,"sw":1.6,"cert":"rec","note":"포룸의 카스토르 신전 옆에서 벨라브룸과 가축 시장으로 내려가던 상점 거리","pts":[[-28.1,401.7],[-26.7,398.5],[-21.3,388.3],[-14.2,378.1],[-8.4,369.1],[-4.6,358.3],[-2.7,347.5],[-0.8,334.4],[1.0,322.3],[2.7,310.1],[4.6,297.7],[6.5,285.2],[8.3,272.8],[10.4,260.2],[12.9,247.9],[16.0,237.1],[20.0,226.1],[24.6,215.4],[29.9,203.3],[35.4,191.6],[40.4,181.8],[45.5,172.1],[51.3,160.8],[57.1,149.8],[63.2,138.8],[69.1,128.0],[75.1,117.3],[81.1,106.5],[87.1,95.7],[93.1,85.0],[99.0,74.2],[105.0,63.7],[109.4,55.8],[110.2,54.5]]},{"la":"Via Caelimontana","ko":"비아 카일리몬타나","cw":2.6,"sw":1.6,"cert":"rec","note":"첼리오 언덕 등성이를 따라 동쪽으로 가던 길","pts":[[996.0,720.4],[997.4,720.8],[1005.6,722.7],[1018.8,723.9],[1033.3,723.9],[1044.1,723.2],[1056.4,722.1],[1069.7,719.6],[1082.7,715.4],[1092.7,712.0],[1103.9,708.2],[1115.6,703.5],[1127.2,698.8],[1138.7,694.1],[1148.8,690.0],[1158.3,686.1],[1170.9,680.6],[1182.8,674.9],[1193.0,669.9],[1205.0,663.9],[1213.8,659.2],[1224.6,652.6],[1234.8,645.3],[1243.2,639.0],[1253.2,631.7],[1262.9,624.8],[1274.1,617.2],[1283.3,611.3],[1295.2,604.4],[1305.9,598.9],[1316.3,593.9],[1327.5,588.9],[1339.4,583.8],[1349.8,579.3],[1360.0,575.0],[1371.5,570.1],[1383.1,565.2],[1393.4,560.8],[1404.3,556.0],[1417.4,550.6],[1428.8,546.3],[1437.9,543.2],[1448.6,539.6],[1461.0,535.4],[1472.7,531.5],[1483.5,528.2],[1495.5,524.6],[1507.2,521.1],[1519.7,517.5],[1529.3,514.7],[1541.6,510.0],[1552.8,505.8],[1564.8,503.9],[1577.1,502.8],[1590.5,502.6],[1603.2,502.8],[1615.9,502.9],[1629.1,502.8],[1634.0,502.8]]},{"la":"Alta Semita","ko":"알타 세미타","cw":3.0,"sw":2.0,"cert":"rec","note":"퀴리날레 등성이를 따라가던 길","pts":[[291.0,-842.9],[292.1,-844.2],[297.7,-850.5],[303.9,-857.2],[312.7,-865.7],[322.3,-875.0],[331.1,-883.6],[340.0,-892.3],[348.9,-900.9],[357.4,-909.3],[365.4,-917.1],[374.0,-925.5],[382.6,-933.9],[391.2,-942.3],[399.9,-950.7],[408.1,-958.7],[418.2,-968.3],[427.0,-976.8],[435.8,-985.2],[443.6,-992.5],[451.3,-1000.0],[460.4,-1008.5],[469.3,-1016.9],[478.2,-1025.2],[487.1,-1033.6],[496.0,-1041.9],[504.9,-1050.3],[513.8,-1058.6],[522.7,-1066.9],[531.6,-1075.2],[540.4,-1083.5],[549.2,-1091.7],[557.7,-1099.5],[567.0,-1107.7],[576.3,-1116.0],[584.4,-1123.2],[590.7,-1128.9],[592.0,-1130.1]]},{"la":"Via inter Palatium et Caelium","ko":"팔라티노와 첼리오 사이 길 (개선 행렬 길)","cw":3.2,"sw":2.2,"cert":"rec","note":"개선 행렬이 콜로세움 쪽으로 지나던 골짜기 길","pts":[[479.5,726.4],[484.0,722.6],[486.6,710.8],[489.1,698.9],[491.7,687.1],[494.3,675.3],[496.8,663.4],[499.4,651.6],[501.9,639.8],[504.5,627.9],[507.0,616.1],[509.9,605.1],[511.8,593.9],[514.4,582.1],[516.9,570.3],[519.5,558.5],[522.0,546.7],[524.6,534.9],[527.1,523.0],[529.7,511.2],[532.2,499.4],[534.8,487.6],[537.3,475.8],[539.9,464.0],[542.4,452.1],[544.6,440.2],[547.5,428.5],[550.1,416.5],[552.4,405.9],[554.7,395.4],[557.3,383.3],[560.0,371.5],[565.5,359.1],[567.8,351.2],[566.7,347.9]]},{"la":"Via Lata (Via Flaminia)","ko":"비아 라타 (플라미니아 길)","cw":3.6,"sw":2.6,"cert":"rec","note":"지금의 코르소 거리 아래 고대 포장이 발견됨. 카피톨리노 기슭에서 북쪽 플라미니우스 문으로 곧게 뻗은 길","pts":[[-378.6,-1389.6],[-378.6,-1389.6],[-376.1,-1382.1],[-372.2,-1370.0],[-368.6,-1357.8],[-365.5,-1347.2],[-362.3,-1336.5],[-358.5,-1324.2],[-354.8,-1312.1],[-351.1,-1300.1],[-347.9,-1289.6],[-344.7,-1279.0],[-341.1,-1267.0],[-337.3,-1254.4],[-334.1,-1243.7],[-331.0,-1233.3],[-327.5,-1221.3],[-323.9,-1209.4],[-320.3,-1197.5],[-316.0,-1186.5],[-311.1,-1175.3],[-307.4,-1163.5],[-303.8,-1151.7],[-300.1,-1139.8],[-296.9,-1129.5],[-293.6,-1118.8],[-289.6,-1106.2],[-286.0,-1094.9],[-283.1,-1085.7],[-278.9,-1072.6],[-274.8,-1061.1],[-271.4,-1051.7],[-267.5,-1039.2],[-263.6,-1026.8],[-260.2,-1015.8],[-256.8,-1004.8],[-252.8,-992.5],[-249.0,-981.4],[-245.4,-971.1],[-241.3,-958.8],[-237.2,-946.8],[-233.2,-934.8],[-229.4,-923.7],[-225.7,-911.8],[-222.6,-901.1],[-219.1,-889.0],[-216.0,-876.8],[-213.1,-865.1],[-210.6,-854.8],[-208.0,-844.1],[-205.0,-832.1],[-201.6,-820.3],[-197.9,-807.9],[-194.6,-796.8],[-191.4,-785.9],[-187.9,-774.4],[-184.3,-762.2],[-180.6,-749.9],[-177.3,-739.1],[-174.0,-728.0],[-170.3,-715.4],[-167.1,-705.0],[-164.0,-694.8],[-160.4,-683.1],[-156.8,-671.5],[-153.3,-659.8],[-149.7,-648.2],[-146.1,-636.5],[-142.6,-624.9],[-139.3,-614.2],[-135.8,-602.8],[-132.3,-591.3],[-128.7,-579.7],[-124.9,-567.2],[-120.8,-554.7],[-117.7,-545.0],[-116.7,-542.0]]},{"la":"Via Latina","ko":"라티나 길","cw":3.0,"sw":2.0,"cert":"rec","note":"아피아 길에서 갈라져 남동쪽으로 가던 길. 라티나 문은 이 시대보다 늦어 없음","pts":[[1063.5,1387.1],[1063.5,1387.1],[1070.3,1390.6],[1081.2,1396.1],[1092.1,1401.7],[1103.0,1407.3],[1113.9,1412.9],[1125.0,1418.5],[1136.1,1424.4],[1146.1,1429.6],[1157.3,1435.4],[1167.2,1440.5],[1175.9,1445.1],[1187.9,1452.4],[1198.4,1459.9],[1208.4,1466.9],[1218.6,1473.8],[1227.5,1479.9],[1236.4,1486.0],[1246.6,1493.1],[1256.9,1500.3],[1267.2,1507.5],[1277.4,1514.7],[1286.5,1520.9],[1295.7,1526.8],[1306.3,1533.5],[1316.9,1540.2],[1327.5,1546.9],[1337.1,1552.9],[1346.9,1558.9],[1357.4,1565.4],[1368.3,1572.0],[1378.8,1578.4],[1389.3,1584.7],[1399.9,1591.1],[1409.1,1596.7],[1418.3,1602.3],[1428.7,1609.2],[1439.1,1616.5],[1449.5,1623.7],[1459.8,1631.0],[1468.6,1637.6],[1477.3,1644.2],[1487.3,1651.8],[1497.7,1659.1],[1508.4,1666.2],[1518.8,1672.3],[1528.7,1677.4],[1539.0,1682.4],[1550.3,1688.5],[1560.4,1695.1],[1569.4,1700.0],[1577.4,1703.8],[1577.4,1703.8]]},{"la":"Clivus Suburanus","ko":"클리부스 수부라누스","cw":2.6,"sw":1.6,"cert":"rec","note":"수부라에서 에스퀼리노로 오르던 길, 지금 거리 이름 셀치는 고대 현무암 포장석에서 옴","pts":[[862.9,-339.2],[866.7,-329.9],[876.0,-319.8],[889.3,-316.8],[902.6,-315.0],[913.3,-314.3],[926.2,-313.8],[937.4,-313.4],[949.9,-313.4],[962.5,-313.4],[975.0,-313.5],[986.0,-313.6],[997.0,-313.6],[1009.9,-314.1],[1022.9,-316.2],[1034.6,-319.4],[1046.6,-323.5],[1057.5,-327.5],[1068.8,-331.9],[1080.6,-336.8],[1091.3,-341.4],[1102.2,-346.1],[1114.5,-351.9],[1126.0,-358.1],[1130.4,-360.7]]},{"la":"Clivus Publicius","ko":"클리부스 푸블리키우스","cw":2.4,"sw":1.4,"cert":"rec","note":"서기전 3세기 푸블리키우스 형제가 낸 아벤티노 오르막, 이름이 지금 거리에 남음","pts":[[-111.9,511.9],[-112.4,513.3],[-113.7,520.7],[-112.1,533.6],[-107.8,547.0],[-102.5,558.2],[-92.9,569.8],[-85.0,580.1],[-78.8,591.3],[-71.5,602.5],[-65.7,614.4],[-58.5,625.9],[-53.3,636.2],[-52.8,649.4],[-55.7,662.1],[-59.7,674.8],[-64.5,688.1],[-73.7,700.1],[-86.1,712.7],[-97.1,724.9],[-93.3,736.9],[-88.3,747.6],[-83.1,759.4],[-78.7,771.1],[-74.4,783.4],[-71.1,795.0],[-68.5,806.9],[-65.9,819.8],[-63.3,831.4],[-59.9,842.2],[-55.1,854.1],[-50.7,863.7],[-49.9,865.4]]},{"la":"Vicus Armilustri","ko":"비쿠스 아르밀루스트리","cw":2.4,"sw":1.4,"cert":"est","note":"아벤티노 꼭대기를 따라가던 길, 지금 길이 같은 선으로 추정","pts":[[-403.0,962.5],[-399.4,959.1],[-391.2,951.3],[-383.0,943.4],[-347.9,908.2],[-339.5,899.3],[-332.1,891.4],[-324.8,883.6],[-316.4,874.7],[-308.0,865.8],[-299.3,856.5],[-273.2,829.0],[-265.6,821.1],[-257.0,812.2],[-248.4,803.5],[-239.2,794.2],[-231.4,786.3],[-224.0,778.5],[-216.3,770.6],[-207.6,761.9],[-198.1,752.6],[-188.1,744.7],[-177.6,739.7],[-164.2,736.0],[-151.5,733.4],[-138.1,730.8],[-124.7,728.2],[-111.3,725.6],[-100.3,723.6],[-98.6,723.3]]},{"la":"Via Appia","ko":"아피아 길","cw":3.2,"sw":2.2,"cert":"rec","note":"카페나 문에서 남쪽으로 나가던 아피아 길. 카페나 문에서 누마 폼필리우스 광장까지 첫 구간 선은 추정. 성문(아우렐리아누스 성벽)은 이 시대보다 늦어 없음","pts":[[489.0,867.0],[640,1005],[800,1150],[950,1287],[1047.7,1374.8],[1047.7,1374.8],[1052.1,1378.2],[1062.4,1386.3],[1070.9,1394.8],[1079.4,1403.5],[1087.8,1412.3],[1096.0,1420.4],[1104.5,1428.8],[1113.8,1438.1],[1122.2,1446.3],[1130.2,1454.2],[1139.2,1463.1],[1147.9,1471.8],[1156.6,1480.4],[1165.4,1489.1],[1174.1,1497.8],[1182.9,1506.5],[1191.6,1515.1],[1200.3,1523.8],[1209.2,1532.6],[1217.8,1541.0],[1226.7,1549.8],[1235.3,1558.8],[1243.4,1567.9],[1251.1,1576.5],[1258.7,1585.1],[1267.2,1595.0],[1274.1,1603.7],[1281.3,1612.4],[1289.6,1622.4],[1297.5,1632.6],[1304.2,1641.5],[1310.8,1650.5],[1316.9,1659.8],[1323.8,1671.1],[1330.3,1681.5],[1336.3,1690.7],[1343.2,1701.2],[1350.1,1711.7],[1356.9,1722.4],[1362.7,1731.8],[1368.2,1741.6],[1374.4,1752.7],[1380.6,1763.8],[1386.9,1774.9],[1392.3,1784.7],[1398.0,1795.4],[1404.2,1807.4],[1409.3,1816.9],[1414.4,1826.3],[1420.1,1837.2],[1425.5,1848.2],[1430.9,1860.2],[1436.0,1871.9],[1440.5,1882.7],[1445.6,1894.9],[1450.0,1905.6],[1454.0,1916.6],[1458.4,1929.2],[1462.2,1941.7],[1465.5,1954.1],[1468.8,1966.8],[1472.1,1979.4],[1476.3,1990.4],[1479.2,1997.2],[1479.2,1997.2]]},{"la":"Vicus Iugarius","ko":"비쿠스 유가리우스","cw":2.6,"sw":1.6,"cert":"rec","note":"포룸에서 카피톨리노 기슭을 따라 강가 시장으로 가는 길, 이름이 지금 거리에 남음","pts":[[-253.3,100.4],[-250.3,99.7],[-239.8,97.4],[-227.5,94.7],[-215.7,92.5],[-202.7,90.0],[-191.5,87.6],[-180.3,85.7],[-167.4,83.9],[-155.8,82.5],[-145.0,81.5],[-140.4,81.0]]},{"la":"Vicus Patricius","ko":"비쿠스 파트리키우스","cw":2.6,"sw":1.6,"cert":"rec","note":"수부라 골짜기를 따라 비미날레와 에스퀼리노 사이로 난 길","pts":[[780.8,-353.9],[783.1,-358.0],[789.4,-368.9],[795.6,-379.9],[801.1,-389.5],[806.6,-399.1],[813.3,-410.6],[819.8,-421.1],[826.1,-431.2],[833.3,-442.0],[840.1,-452.1],[846.0,-460.9],[851.9,-469.7],[858.6,-479.8],[865.3,-489.9],[872.1,-499.9],[878.8,-510.0],[885.6,-520.1],[892.3,-530.1],[899.1,-540.2],[905.5,-549.9],[912.4,-560.2],[919.4,-570.8],[926.3,-581.4],[932.6,-590.8],[938.6,-600.2],[946.0,-611.7],[952.7,-621.8],[959.4,-631.9],[966.1,-641.9],[972.8,-651.8],[979.5,-661.8],[986.1,-671.8],[992.8,-681.9],[998.6,-690.8],[1004.3,-699.8],[1011.0,-710.0],[1017.7,-720.5],[1024.9,-732.2],[1029.3,-742.0],[1036.0,-752.8],[1043.3,-763.0],[1051.0,-771.3],[1057.5,-780.7],[1064.3,-790.7],[1071.4,-801.1],[1078.5,-811.4],[1085.5,-821.8],[1091.7,-830.8],[1097.8,-839.9],[1100.5,-843.8]]},{"la":"Clivus Scauri","ko":"클리부스 스카우리","cw":2.2,"sw":1.2,"cert":"rec","note":"첼리오 언덕을 오르는 고대 비탈길, 이름과 선이 그대로 남음","pts":[[585.9,593.1],[590.6,593.8],[602.9,595.6],[615.3,597.5],[627.6,599.3],[638.9,600.9],[650.4,602.5],[662.0,604.2],[673.8,606.4],[685.3,608.5],[697.0,610.5],[708.2,612.1],[721.4,614.0],[729.3,615.1],[729.3,615.1]]}];
+K.roadDist=function(x,z){let m=1e9;for(const r of VIAE){const P=r.pts;for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1];const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/l2;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+dx*t-x,az+dz*t-z)-r.cw-r.sw;if(d<m)m=d}}return m};
+B.viae=function(){const blk=K.Z.buildings.filter(b=>b.type!=="viae"&&!b.noCut&&b.L&&b.W).map(b=>{const a=(b.ang||0)*Math.PI/180;return {cx:b.cx,cz:b.cz,c:Math.cos(a),s:Math.sin(a),hl:b.L/2+1,hw:b.W/2+1}});
+ const inside=(x,z)=>blk.some(r=>{const dx=x-r.cx,dz=z-r.cz;return Math.abs(dx*r.c+dz*r.s)<r.hl&&Math.abs(-dx*r.s+dz*r.c)<r.hw});
+ const G={selceT:[[],[]],paveT:[[],[]],travertine:[[],[]]};
+ const quad=(k,a,b,c,d)=>{const [P,I]=G[k];const n=P.length/3;P.push(...a,...b,...c,...d);I.push(n,n+2,n+1,n+1,n+2,n+3);if(k==="travertine")I.push(n,n+1,n+2,n+1,n+3,n+2)};
+ const hA=K.heightAt;
+ for(const r of VIAE){const P=r.pts;const S=[];
+  for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1];const L=Math.hypot(bx-ax,bz-az);if(L<.5)continue;const n=Math.ceil(L/2.5);for(let k=0;k<n;k++){const t=k/n;S.push([ax+(bx-ax)*t,az+(bz-az)*t])}}
+  S.push(P[P.length-1]);
+  const W=r.cw+r.sw;let prev=null;
+  for(let i=0;i<S.length;i++){const [x,z]=S[i];const a=S[Math.max(0,i-2)],b=S[Math.min(S.length-1,i+2)];let tx=b[0]-a[0],tz=b[1]-a[1];const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;const nx=-tz,nz=tx;
+   const ok=x>-1395&&x<2005&&z>-1395&&z<2005&&!inside(x,z)&&!inside(x+nx*W,z+nz*W)&&!inside(x-nx*W,z-nz*W)&&hA(x,z)>8.5&&K.sacraDist(x,z)>W+3;
+   if(!ok){prev=null;continue}
+   /* cross section: outer footway edge, kerb top, kerb foot, centre... both sides */
+   const at=(o,dy)=>{const px=x+nx*o,pz=z+nz*o;return [px,hA(px,pz)+dy,pz]};
+   const c=r.cw,e=r.cw+r.sw;
+   const row={L:[at(-e,-.25),at(-e,.4),at(-c-.3,.4),at(-c,.4),at(-c,.14)],C:at(0,.15),R:[at(c,.14),at(c,.4),at(c+.3,.4),at(e,.4),at(e,-.25)]};
+   if(prev){const p=prev;
+    quad("selceT",p.L[4],row.L[4],p.R[0],row.R[0]);
+    for(const s of["L","R"]){     if(s==="L"){quad("travertine",p.L[3],row.L[3],p.L[4],row.L[4]);quad("travertine",p.L[2],row.L[2],p.L[3],row.L[3]);quad("paveT",p.L[1],row.L[1],p.L[2],row.L[2]);quad("travertine",p.L[0],row.L[0],p.L[1],row.L[1])}
+     else{quad("travertine",p.R[0],row.R[0],p.R[1],row.R[1]);quad("travertine",p.R[1],row.R[1],p.R[2],row.R[2]);quad("paveT",p.R[2],row.R[2],p.R[3],row.R[3]);quad("travertine",p.R[3],row.R[3],p.R[4],row.R[4])}}}
+   prev=row}}
+ for(const k in G){const [Pp,I]=G[k];if(!I.length)continue;const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(Pp,3));g.setIndex(I);g.computeVertexNormals();
+  /* make every face look up or outward: flip when the normal points down */
+  const ng=g.toNonIndexed(),pa=ng.attributes.position;for(let i=0;i<pa.count;i+=3){const ax=pa.getX(i),ay=pa.getY(i),az=pa.getZ(i),bx=pa.getX(i+1)-ax,by=pa.getY(i+1)-ay,bz=pa.getZ(i+1)-az,cx=pa.getX(i+2)-ax,cy=pa.getY(i+2)-ay,cz=pa.getZ(i+2)-az;const ny=bz*cx-bx*cz;
+   if(ny<-1e-6&&k!=="travertine"){const tx=pa.getX(i+1),ty=pa.getY(i+1),tz=pa.getZ(i+1);pa.setXYZ(i+1,pa.getX(i+2),pa.getY(i+2),pa.getZ(i+2));pa.setXYZ(i+2,tx,ty,tz)}}
+  ng.computeVertexNormals();put(ng,k,M(0,0,0))}};
+NOTREE.viae=0;
+/* =====================================================================================================
+   The Subura: the crowded valley of houses between the Viminal, the Cispian and the Oppian (Juvenal 3,
+   Martial 12.18). No single house here is recorded apart from those on the marble plan, so each lot along
+   the clivus Suburanus and the vicus Patricius takes one measured plan of the same date and is sized from it:
+   Ostia, Casa di Diana (four storeys round a court, balcony on corbels); Ostia, Casa dei Dipinti (three
+   storeys, no court); Ostia, Case a Giardino (tall narrow apartment blocks); Pompeii, Casa del Poeta Tragico
+   and Casa del Menandro (atrium and peristyle); Herculaneum, Casa Sannitica (atrium house without peristyle).
+   Insulae after the fire of AD 64 had porticoes on the street by Nero's rule (Tacitus, Annals 15.43), so
+   many of them do here. Lot width, depth, storeys, shops and finish change from lot to lot within the range
+   of the model. Every card names its model and marks position, size and look as estimates.
+   ===================================================================================================== */
+{const MODELS=[
+  {k:"diana",w:30,type:"insula",ko:"오스티아 디아나의 집",L:[22,30],W:[18,22],ins:R=>({floors:4+(R()<.3?1:0),ground:5,fh:3.2,court:7,balcony:R()<.7,shutters:.35,bay:3.1}),
+   note:"4층 이상, 안마당과 우물, 길 쪽 상점과 벽돌 받침 위 발코니(오스티아 디아나의 집 실측)"},
+  {k:"dipinti",w:25,type:"insula",ko:"오스티아 그림의 집",L:[24,34],W:[14,18],ins:R=>({floors:3,ground:5.2,fh:3.4,shutters:.5,bay:3.4,skip:.08}),
+   note:"3층, 안마당 없이 큰 방들, 길 쪽 상점(오스티아 그림의 집 실측)"},
+  {k:"giardino",w:20,type:"insula",ko:"오스티아 정원 주택",L:[28,40],W:[12,15],ins:R=>({floors:4,ground:4.6,fh:3.1,shutters:.3,bay:2.8}),
+   note:"좁고 긴 4층 공동주택, 층마다 창이 촘촘함(오스티아 정원 주택 실측)"},
+  {k:"poeta",w:12,type:"domus",ko:"폼페이 비극 시인의 집",L:[13,16],W:[34,40],dom:R=>({atrium:10+R()*2,tab:4,back:5.5}),
+   note:"입구 양옆 상점, 아트리움, 타블리눔, 열주 정원(폼페이 비극 시인의 집 실측)"},
+  {k:"menandro",w:5,type:"domus",ko:"폼페이 메난드로스의 집",L:[19,23],W:[40,46],dom:R=>({atrium:13,tab:5,back:7,h:7.2,h2:10}),
+   note:"큰 아트리움과 넓은 열주 정원, 뒤쪽 큰 방(폼페이 메난드로스의 집 실측)"},
+  {k:"sannitica",w:8,type:"domus",ko:"헤르쿨라네움 삼니움 사람의 집",L:[10,12],W:[20,24],dom:R=>({atrium:9,tab:4,back:4,shopD:5}),
+   note:"열주 정원 없이 아트리움과 뒤쪽 방만 있는 작은 집(헤르쿨라네움 삼니움 사람의 집 실측)"}];
+ const tot=MODELS.reduce((a,m)=>a+m.w,0);
+ const pick=R=>{let r=R()*tot;for(const m of MODELS){r-=m.w;if(r<=0)return m}return MODELS[0]};
+ const rects=K.Z.buildings.filter(b=>b.L&&b.W&&b.cx>-99000).map(b=>({cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180,hl:b.L/2+2,hw:b.W/2+2}));
+ const corners=r=>{const c=Math.cos(r.a),s=Math.sin(r.a);return [[-1,-1],[1,-1],[1,1],[-1,1],[0,0]].map(([u,v])=>[r.cx+u*r.hl*c-v*r.hw*s,r.cz+u*r.hl*s+v*r.hw*c])};
+ const inR=(r,x,z)=>{const c=Math.cos(r.a),s=Math.sin(r.a),dx=x-r.cx,dz=z-r.cz;return Math.abs(dx*c+dz*s)<r.hl&&Math.abs(-dx*s+dz*c)<r.hw};
+ const hit=(q)=>rects.some(r=>corners(q).some(([x,z])=>inR(r,x,z))||corners(r).some(([x,z])=>inR(q,x,z)));
+ const STREETS=[["Clivus Suburanus","클리부스 수부라누스"],["Vicus Patricius","비쿠스 파트리키우스"]];
+ let nLot=0;
+ STREETS.forEach(([la,ko],si)=>{const v=VIAE.find(r=>r.la===la);if(!v)return;const P=v.pts;
+  /* arc length table */
+  const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const TL=S[S.length-1];
+  const at=s=>{s=Math.max(0,Math.min(TL,s));let i=1;while(i<S.length-1&&S[i]<s)i++;const t=(s-S[i-1])/((S[i]-S[i-1])||1);return [P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t]};
+  for(const side of[1,-1]){const R=rnd(9001+si*77+(side>0?0:13));let s=4+R()*4;
+   while(s<TL-6){const m=pick(R);const L=m.L[0]+R()*(m.L[1]-m.L[0]),W=m.W[0]+R()*(m.W[1]-m.W[0]);
+    const sc=s+L/2;if(sc+L/2>TL-2)break;
+    const A=at(sc-L/2),B2=at(sc+L/2),C=at(sc);let tx=B2[0]-A[0],tz=B2[1]-A[1];const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;const nx=-tz,nz=tx;
+    const arc=m.type==="insula"&&R()<.5?3.2:0,off=v.cw+v.sw+1.4+W/2;
+    const cx=C[0]+nx*off*side,cz=C[1]+nz*off*side,ang=Math.atan2(tz,tx)*180/Math.PI;
+    const q={cx,cz,a:ang*Math.PI/180,hl:L/2+.4,hw:W/2+.4};
+    let ok=!hit(q);
+    if(ok){const hs=corners(q).map(([x,z])=>K.heightAt(x,z));const lo=Math.min(...hs),hi=Math.max(...hs);if(lo<8.5||hi-lo>8)ok=false}
+    if(ok)ok=corners({cx,cz,a:q.a,hl:L/2-.5,hw:W/2-.5}).every(([x,z])=>K.roadDist(x,z)>.6);
+    if(ok){rects.push(q);nLot++;const id="subura_"+si+(side>0?"a":"b")+"_"+nLot;const seed=Math.floor(R()*1e6)+1;
+     const e={id,type:m.type,ko:ko+" 길가의 "+(m.type==="insula"?"공동주택":"아트리움 집")+" ("+m.ko+" 평면)",la:(m.type==="insula"?"Insula":"Domus")+" in Subura ("+m.k+")",cx:+cx.toFixed(1),cz:+cz.toFixed(1),ang:+ang.toFixed(1),L:+L.toFixed(1),W:+W.toFixed(1),
+      cert:{pos:"est",size:"est",look:"est"},note:"수부라 동네의 집. 이 자리의 집 하나하나는 기록이 없어, 같은 시대 실측 평면 하나를 골라 그 범위 안에서 크기와 층수를 바꿔 지음: "+m.note+(arc?". 길 쪽 아케이드는 64년 대화재 뒤 네로의 건축 규정(타키투스 연대기 15.43)":"")};
+     if(m.type==="insula")e.ins=Object.assign({seed,front:-side,strip:1.4,mat:R()<.8?"brickO":"stucco"},m.ins(R),arc?{arc}:{});else e.dom=Object.assign({seed,front:-side,strip:1.4},m.dom(R));
+     K.Z.buildings.push(e)}
+    s+=L+.8+R()*2.2}}});
+ console.log("[real] subura lots",nLot)}
+/* ---------- aqueducts on arches. Each entry is one straight run (x0,z0 to x1,z1) with the channel floor falling from y0 to y1.
+   Bays stand on the ground under each pier, so the arches grow taller across the valleys, as the real ones do; over about 18 m
+   the Romans doubled the arcade, and so does this. Entries carry noCut so the street under the arches is kept. ---------- */
+B.arcus=function(b){const [x0,z0,x1,z1]=b.pts,dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<2)return;const ux=dx/len,uz=dz/len,angD=Math.atan2(dz,dx)*180/Math.PI;
+ const bayW=b.bay||7.4,ow=b.ow||4.9,d=b.d||2.4,mat=b.mat||"brick",n=Math.max(1,Math.round(len/bayW)),bay=len/n;
+ for(let i=0;i<n;i++){const t=(i+.5)/n,cx=x0+dx*t,cz=z0+dz*t;const yc=b.y0+(b.y1-b.y0)*t;
+  const g=Math.min(heightAt(cx-ux*bay/2,cz-uz*bay/2),heightAt(cx,cz),heightAt(cx+ux*bay/2,cz+uz*bay/2));const base=g-.8;const fh=+(yc-base).toFixed(1);
+  const F=frame(cx,cz,angD,0);if(fh<3.2){box(F,mat,0,base,0,bay,fh,d);continue}
+  if(fh<=18){put(bayGeo(bay,fh,ow,Math.max(1.2,fh-ow/2-1.3),d),mat,mul(F,M(0,base,0)))}
+  else{const h1=+(fh*.56).toFixed(1),h2=+(fh-h1).toFixed(1);put(bayGeo(bay,h1,ow,Math.max(1.2,h1-ow/2-1.5),d),mat,mul(F,M(0,base,0)));
+   put(bayGeo(bay,h2,ow,Math.max(1.2,h2-ow/2-1.2),d),mat,mul(F,M(0,base+h1,0)));box(F,"travertine",0,base+h1-.25,0,bay,.3,d+.3)}
+  /* the channel (specus) on top: walls, a lining of opus signinum, a slab cover */
+  box(F,mat,0,yc,0,bay,1.7,d+.2);box(F,"travertine",0,yc+1.7,0,bay,.25,d+.35)}};
+{const NOTE_R="실측 유적 위치(OpenStreetMap)를 지나는 구간",NOTE_E="남은 유적 사이를 이은 추정 구간";
+ const AQ=[
+ /* Arcus Neroniani: Nero's branch of the Aqua Claudia from the Spes Vetus (Porta Maggiore) to the Caelian, AD 60s. Piers of brick faced
+    concrete. Recorded piers: Via Statilia and Piazza di Porta Maggiore, the Lateran, Via di Santo Stefano Rotondo, over the Arch of Dolabella. */
+ {id:"aq_neron_1",ko:"네로 수도교 (포르타 마조레 쪽)",pts:[2000.6,435.8,1911.5,466.6],y0:60.2,y1:59.9,c:"rec"},
+ {id:"aq_neron_2",ko:"네로 수도교 (라테라노 쪽으로)",pts:[1911.5,466.6,1709,493.5],y0:59.9,y1:59.2,c:"est"},
+ {id:"aq_neron_3",ko:"네로 수도교 (라테라노)",pts:[1709,493.5,1500,565],y0:59.2,y1:58.5,c:"est"},
+ {id:"aq_neron_4",ko:"네로 수도교 (산토 스테파노 로톤도 길)",pts:[1500,565,1013,739],y0:58.5,y1:57.1,c:"est"},
+ {id:"aq_neron_5",ko:"네로 수도교 (돌라벨라 아치 위로)",pts:[1013,739,960,688],y0:57.1,y1:56.9,c:"rec"},
+ {id:"aq_neron_6",ko:"네로 수도교 (클라우디우스 신전 끝)",pts:[960,688,840,598],y0:56.9,y1:56.6,c:"est"},
+ /* Domitian carried the water on to the Palatine across the valley of the Via di San Gregorio: arches up to about 40 m in two tiers.
+    Recorded piers on the Palatine slope (Via di San Bonaventura); the line across the valley is estimated. */
+ {id:"aq_palat_1",ko:"도미티아누스 팔라티노 수도교 (골짜기 건너기)",pts:[840,598,509,526],y0:56.6,y1:55.4,c:"est"},
+ {id:"aq_palat_2",ko:"도미티아누스 팔라티노 수도교 (남은 교각)",pts:[509,526,462,516.5],y0:55.4,y1:55.2,c:"rec"},
+ {id:"aq_palat_3",ko:"도미티아누스 팔라티노 수도교 (황궁 물탱크로)",pts:[462,516.5,392,478],y0:55.2,y1:54.9,c:"est"}];
+ for(const a of AQ){const [x0,z0,x1,z1]=a.pts;const L=Math.hypot(x1-x0,z1-z0);
+  K.Z.buildings.push({id:a.id,type:"arcus",ko:a.ko,la:a.id.startsWith("aq_palat")?"Arcus Neroniani, ramus Palatinus":"Arcus Neroniani",cx:(x0+x1)/2,cz:(z0+z1)/2,ang:Math.atan2(z1-z0,x1-x0)*180/Math.PI,L,W:4,noCut:true,floor:0,
+   pts:a.pts,y0:a.y0,y1:a.y1,cert:{pos:a.c,size:"est",look:"est"},note:(a.c==="rec"?NOTE_R:NOTE_E)+". 벽돌로 겉을 싼 콘크리트 교각과 아치. 교각 간격과 수로 높이는 추정이며, 골짜기에서는 두 층 아치로 올라갑니다."})}}
+/* ---------- the Servian Wall (4th century BC, opus quadratum of Grotta Oscura tufa, about 4 m thick and 10 m high).
+   Under Hadrian the city had long outgrown it: houses and gardens were built against and over it, and only stretches and the gates stood clear.
+   So only the stretches that survive today are rebuilt, each at its surveyed place (OpenStreetMap outlines), plus the gates whose place is known. ---------- */
+B.murus=function(b){const L=b.L,W=b.W;const [lo,hi]=groundUnder(b,L,W);const F=frame(b.cx,b.cz,b.ang,0);const top=Math.max(lo+(b.h||10),hi+3);
+ if(b.embr){const ew=6,ow=2.6;for(const s of[-1,1])box(F,"tufa",s*(L/4+ew/4),lo-1,0,L/2-ew/2,top-lo+1,W);
+  put(bayGeo(ew,top-lo+1,ow,Math.max(1.5,top-lo-ow/2-2.6),W),"tufa",mul(F,M(0,lo-1,0)))}
+ else box(F,"tufa",0,lo-1,0,L,top-lo+1,W);
+ box(F,"tufa",0,top,0,L+.4,.45,W+.4)};
+B.porta=function(b){const F=frame(b.cx,b.cz,b.ang,0);const g=heightAt(b.cx,b.cz);const gw=b.gw,ow=b.ow,fh=b.fh,d=b.d,S=b.stub||14;
+ put(bayGeo(gw,fh+1,ow,b.spring+1,d),b.mat,mul(F,M(0,g-1,0)));box(F,b.mat,0,g+fh,0,gw+.4,.6,d+.4);
+ if(b.attic)box(F,b.mat,0,g+fh+.6,0,gw-.6,b.attic,d-.2);
+ for(const sd of[-1,1]){const xc=sd*(gw/2+S/2);const v=new THREE.Vector3(xc,0,0).applyMatrix4(F);const gs=heightAt(v.x,v.z);box(F,"tufa",xc,Math.min(g,gs)-1,0,S,Math.max(g,gs)+10-Math.min(g,gs)+1,4)}};
+{const roadAng=(x,z)=>{let m=1e9,ang=0;for(const r of VIAE){const P=r.pts;for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1];const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/l2));const d=Math.hypot(ax+dx*t-x,az+dz*t-z);if(d<m){m=d;ang=Math.atan2(dz,dx)*180/Math.PI}}}return m<40?ang:null};
+ const NW="세르비우스 성벽. 기원전 4세기에 그로타 오스쿠라 응회암 큰 돌로 쌓은 벽(두께 약 4 m). 하드리아누스 시대에는 도시가 벽을 훌쩍 넘어 커져서 집과 정원이 벽에 붙거나 덮었고, 남은 구간만 드러나 있었습니다. 이 구간은 지금도 남아 있는 자리(OpenStreetMap 실측 윤곽)에 세웠고, 높이와 윗부분은 추정입니다.";
+ const MW=[
+ ["serv_termini","세르비우스 성벽 (테르미니 역 앞, 가장 긴 구간)",1503.6,-1110.6,63.2,94.7,""],
+ ["serv_termini_2","세르비우스 성벽 (테르미니 역 안)",1450.2,-1205.5,60.5,32.9,""],
+ ["serv_termini_3","세르비우스 성벽 (마르살라 길)",1374.4,-1298.2,65.3,26.3,""],
+ ["serv_fanti","세르비우스 성벽 (만프레도 판티 광장)",1548.5,-681.6,-48.2,24,""],
+ ["serv_esq","세르비우스 성벽 (에스퀼리노, 마이케나스 정원 곁)",1404.1,-105.7,-65,8.5,""],
+ ["serv_magnanapoli","세르비우스 성벽 (마냐나폴리 광장, 퀴리날레 쪽)",264.4,-516.5,16.6,7,""],
+ ["serv_anselmo_1","세르비우스 성벽 (아벤티노, 산탄셀모 길)",-54.8,1284.7,1.2,41.2,""],
+ ["serv_anselmo_2","세르비우스 성벽 (아벤티노, 산탄셀모 길 서쪽)",-114.6,1266.9,15.5,28.9,""],
+ ["serv_albania","세르비우스 성벽 (알바니아 광장, 투석기 아치)",378.4,1253.2,-32.7,20.5," 벽 가운데의 아치 구멍은 공화정 말기에 투석기를 놓으려고 낸 것으로 기록되어 있습니다."]];
+ for(const [id,ko,cx,cz,ang,L,ex] of MW)K.Z.buildings.push({id,type:"murus",ko,la:"Murus Servii Tullii",cx,cz,ang,L,W:4,h:10,embr:id==="serv_albania",floor:0,cert:{pos:"rec",size:"rec",look:"est"},note:NW+ex});
+ const GATES=[
+ {id:"porta_esquilina",ko:"에스퀼리나 문 (지금의 갈리에누스 아치)",la:"Porta Esquilina",cx:1470.5,cz:-444.5,ang:68.2,gw:11.3,ow:7.2,fh:11.3,spring:5.2,d:3.5,mat:"travertine",attic:1.6,
+  note:"세르비우스 성벽의 에스퀼리노 문. 아우구스투스 때 트래버틴으로 다시 지은 아치가 지금도 서 있습니다(높이 8.8 m, 폭 7.3 m, 깊이 3.5 m, 뒷날 갈리에누스에게 다시 바쳐짐). 위치와 크기는 기록, 양옆 성벽 토막과 위쪽 마감은 추정."},
+ {id:"porta_capena",ko:"카페나 문 (아피아 가도의 시작)",la:"Porta Capena",cx:572,cz:874,ang:158.6,gw:10,ow:5.4,fh:10,spring:4.8,d:4.2,mat:"tufa",
+  note:"아피아 가도가 시작되던 세르비우스 성벽의 문. 1867년에 기초가 발굴된 자리(OpenStreetMap)에 세움. 위로 마르키아 수도의 갈래가 지나 늘 물이 떨어져 젖은 문이라 불렸다는 기록이 있습니다(유베날리스). 문의 모습은 추정."}];
+ for(const g of GATES){if(g.ang==null){const ra=roadAng(g.cx,g.cz);g.ang=ra==null?0:ra+90}K.Z.buildings.push(Object.assign({type:"porta",L:g.gw+28,W:5,noCut:true,floor:0,cert:{pos:"rec",size:g.id==="porta_esquilina"?"rec":"est",look:"est"}},g))}}
+if(!K.Z.buildings.some(b=>b.id==="viae"))K.Z.buildings.push({id:"viae",type:"viae",ko:"로마의 길",la:"Viae",cx:-99999,cz:-99999,ang:0,L:1,W:1,floor:0,cert:{pos:"rec",size:"est",look:"rec"},note:"기록된 고대 길"});
 
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
 return {trees,tick}};

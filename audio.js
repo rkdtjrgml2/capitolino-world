@@ -49,7 +49,7 @@ addEventListener("keydown",decode,{capture:true});
 /* ---------- footsteps ---------- */
 const GAIT={human:{g:.55,r:1,cad:1.9},deer:{g:.42,r:1.15,cad:2.6},wolf:{g:.36,r:1.2,cad:2.8},boar:{g:.5,r:.9,cad:2.6},
  bear:{g:.85,r:.7,cad:1.6},hare:{g:.22,r:1.4,cad:2.2},crow:{g:.12,r:1.6,cad:3}};
-function surface(x,z,y){const h=heightAt(x,z);if(h<-.25)return "water";
+function surface(x,z,y){if(window.__romeSurface){const r=window.__romeSurface(x,y,z);if(r)return r}const h=heightAt(x,z);if(h<-.25)return "water";
  if(Math.abs(z/G-28.5)<.9&&x/G<-21&&x/G>-67)return "stone";
  if(inForum(x,z,0))return "stone";
  const rd=roadDistM(x/G,z/G);if(rd<1.9)return Math.hypot(x-30,z-40)<280?"stone":"dirt";
@@ -57,7 +57,9 @@ function surface(x,z,y){const h=heightAt(x,z);if(h<-.25)return "water";
 function step(kind,run,heavy){const P=C.P,gt=GAIT[kind]||GAIT.human;const sf=surface(P.x,P.z,P.y);
  const g=gt.g*(run?1.15:1)*(heavy||1),r=gt.r*rnd(.93,1.07);
  if(sf==="water"){S.play("_wade",{g:g*.6,r});return}
- if(sf==="stone")smp("stone",{g:g*1.05,rate:r});
+ if(sf==="basalt"){smp("stone",{g:g*1.2,rate:r*.8,lp:5200});smp("stone",{g:g*.35,rate:r*1.35,at:.012})}/* worn basalt paving: a heavy knock with a short second click of hobnails */
+ else if(sf==="stone")smp("stone",{g:g*1.05,rate:r});
+ else if(sf==="wood")smp("wood",{g:g*.9,rate:r});
  else if(sf==="dirt")smp("gravel",{g:g*.55,rate:r*.72,lp:2600});
  else smp("grass",{g:g*.75,rate:r*1.05,lp:kind==="human"?6000:4000});}
 L._wade=o=>{const ac=S._ctx(),nb=S._noise(),t0=ac.currentTime;const s=ac.createBufferSource();s.buffer=nb;
