@@ -13,7 +13,7 @@
   {"id":"claudianum","ko":"신격 클라우디우스 신전","la":"Templum Divi Claudii","cx":789,"cz":428,"ang":30,"L":200,"W":180,"grade":"C","note":"첼리오 언덕 위 큰 테라스. 테라스 옹벽은 남아 있고 신전 모양은 추정"},
   {"id":"thermae_agrippae","ko":"아그리파 목욕탕","la":"Thermae Agrippae","cx":-564,"cz":-605,"ang":86.1,"L":120,"W":85,"grade":"C","note":"판테온 남쪽. 원형 홀 일부만 남음"},
   {"id":"odeum_domitiani","ko":"도미티아누스 오데온 (음악당)","la":"Odeum Domitiani","cx":-840,"cz":-597,"ang":86.5,"L":100,"W":60,"grade":"C","note":"도미티아누스 경기장 남쪽 반원 음악당. 지름 약 100 m 추정"},
-  {"id":"circus_flaminius","ko":"플라미니우스 경기장 (광장)","la":"Circus Flaminius","cx":-520,"cz":-70,"ang":160,"L":260,"W":100,"grade":"C","note":"경주장보다 광장에 가까웠음. 대리석 지도 조각으로 위치는 알지만 크기와 방향 추정"},
+  {"id":"circus_flaminius","ko":"플라미니우스 경기장 (광장)","la":"Circus Flaminius","cx":-571.7,"cz":-51.2,"ang":160,"L":240,"W":100,"grade":"C","note":"경주장보다 광장에 가까웠음. 대리석 지도 조각으로 위치는 알지만 크기와 방향 추정"},
   {"id":"pons_aemilius","ko":"아이밀리우스 다리","la":"Pons Aemilius","cx":-369.8,"cz":278.7,"ang":167,"L":156,"W":9,"grade":"B","note":"기원전 142년. 지금 아치 하나(폰테 로토)만 강 가운데 남음"},
   {"id":"porticus_aemilia","ko":"아이밀리우스 회랑 (강변 창고)","la":"Porticus Aemilia","cx":-851.1,"cz":1330.4,"ang":136,"L":487,"W":60,"grade":"B","note":"엠포리움 항구의 큰 창고. 대리석 지도와 남은 벽으로 크기 확인"},
   {"id":"horologium","ko":"해시계 광장","la":"Horologium Augusti","cx":-419,"cz":-1263,"ang":0,"L":160,"W":75,"grade":"C","note":"오벨리스크 바늘 21.8 m는 기록. 광장 크기 추정"},
