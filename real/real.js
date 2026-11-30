@@ -762,6 +762,18 @@ B.horrea=function(b){const L=b.L,W=b.W;const [lo,hi]=groundUnder(b,L,W);const y0
  box(F,"travertine",0,BY,0,pl-1,.04,pw-1);
  box(F,"marble",0,BY,0,3.4,1.1,2.6);for(const x of[-1.2,1.2])for(const z of[-.8,.8])column(F,x,BY+1.1,z,2.8,"cor");box(F,"marbleS",0,BY+3.9,0,3.4,.4,2.6);
  const Fs=tMul(F,tT(0,0,0),tRY(Math.PI/2));gable(Fs,"tile",0,BY+4.3,0,3.4,3.6,.8,"marble")};
+/* Arch of Dolabella and Silanus (AD 10): a plain travertine arch on the Caelian, probably a gate rebuilt in the old wall line;
+   Nero carried his aqueduct over it, so it sits under one bay of the Arcus Neroniani */
+B.archDol=function(b){const g=Math.min(heightAt(b.cx,b.cz),heightAt(...rot(b,-b.L/2,0)),heightAt(...rot(b,b.L/2,0)));
+ const F=frame(b.cx,b.cz,b.ang,g),L=b.L,W=b.W,H=b.h,ow=b.ow,sp=H-ow/2-2.3;
+ const sh=new THREE.Shape();sh.moveTo(-L/2,-1);sh.lineTo(L/2,-1);sh.lineTo(L/2,H);sh.lineTo(-L/2,H);sh.lineTo(-L/2,-1);
+ const p=new THREE.Path();p.moveTo(-ow/2,-1);p.lineTo(ow/2,-1);p.lineTo(ow/2,sp);p.absarc(0,sp,ow/2,0,Math.PI,false);p.lineTo(-ow/2,-1);sh.holes.push(p);
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:W,bevelEnabled:false,curveSegments:16});geo.translate(0,0,-W/2);put(geo,"travertine",F);
+ /* voussoirs standing proud on both faces, the impost mouldings, the cornice with the consuls' inscription below it */
+ for(const fz of[-1,1]){const t=new THREE.TorusGeometry(ow/2+.45,.42,4,14,Math.PI);M4.compose(V.set(0,sp,fz*(W/2+.02)),Q4.identity(),S3.set(1,1,.5));put(t,"travertine",new THREE.Matrix4().multiplyMatrices(F,M4));
+  for(const s of[-1,1])box(F,"travertine",s*(ow/2+.5),sp-.3,fz*(W/2+.08),1,.3,.16);
+  box(F,"travertine",0,H-1.9,fz*(W/2+.1),L-.6,.9,.2);box(F,"dark",0,H-1.65,fz*(W/2+.21),L-2.4,.4,.03)}
+ box(F,"travertine",0,H-.5,0,L+.5,.5,W+.5)};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
