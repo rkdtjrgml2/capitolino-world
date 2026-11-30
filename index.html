@@ -491,7 +491,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script src="real/palette.js?v=20261130h"></script><script src="real/air.js?v=20261130j"></script><script src="real/flora.js?v=20261130e"></script>
 <script>/* the real scale Rome map replaces the old hand made map; /classic or ?classic=1 keeps the old one */
 window.ROME_EMBED=!/\/classic/.test(location.pathname)&&new URLSearchParams(location.search).get("classic")!=="1";</script>
-<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261201a"></script><script src="real/colosseum.js?v=20261130c"></script><script src="real/materials.js?v=20261130a"></script><script src="real/circus.js?v=20261130b"></script><script src="real/forum.js?v=20261130i"></script><script src="real/roads.js?v=20261130b"></script><script src="real/real.js?v=20261201b"></script><script src="real/solid.js?v=20261129b"></script>
+<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261201b"></script><script src="real/colosseum.js?v=20261130c"></script><script src="real/materials.js?v=20261130a"></script><script src="real/circus.js?v=20261130b"></script><script src="real/forum.js?v=20261130i"></script><script src="real/roads.js?v=20261130b"></script><script src="real/real.js?v=20261201b"></script><script src="real/solid.js?v=20261129b"></script>
 <script>
 (function(){
 "use strict";
@@ -727,10 +727,11 @@ const SUNDIR=new THREE.Vector3(-.55,.75,.38).normalize();
 if(ROME)window.__romeWrapCol=()=>{const C=window.__col;if(!C||!RM||!window.RomeSolid)return;const T0=performance.now();
  const S=RM.SOLIDW=window.RomeSolid((RM.COLMESH||[]),{step:.45,head:1.7,rad:.3});
  console.log("[rome] solid world",S.tris,"triangles",S.tileIndex,"tiles",Math.round(performance.now()-T0)+"ms");
- const water=(x,z)=>RM.heightAt(x,z)<6.9;
+ /* the river is closed to walkers, except where a bridge deck carries them over it */
+ const water=(x,z,f)=>RM.heightAt(x,z)<6.9&&S.support(x,z,f,-1e9)<6.9;
  const rectSolidAt=RM.solidAt;/* the camera keeps the building volumes, since only the shells of the drawn world are solid */
  RM.standAt=(x,z,f)=>S.support(x,z,f,RM.heightAt(x,z));RM.blocked=(x,z,f)=>S.blocked(x,z,f,.3);RM.solidAt=(x,z,y)=>S.solidAt(x,z,y)||rectSolidAt(x,z,y);
- window.__col=Object.assign({},C,{STEP:.45,support:(x,z,f,g)=>Math.max(C.support(x,z,f,g),S.support(x,z,f,g)),blocked:(x,z,f,r,st)=>C.blocked(x,z,f,r,st)||S.blocked(x,z,f,r,st)||water(x,z),solidAt:(x,z,y)=>C.solidAt(x,z,y)||RM.solidAt(x,z,y)})};
+ window.__col=Object.assign({},C,{STEP:.45,support:(x,z,f,g)=>Math.max(C.support(x,z,f,g),S.support(x,z,f,g)),blocked:(x,z,f,r,st)=>C.blocked(x,z,f,r,st)||S.blocked(x,z,f,r,st)||water(x,z,f),solidAt:(x,z,y)=>C.solidAt(x,z,y)||RM.solidAt(x,z,y)})};
 /* the player position as the Rome map sees it (people step aside, the cella lamp, the building card) */
 const RP={x:SPAWN[0],y:0,z:SPAWN[1],fly:false};
 if(ROME){renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;
