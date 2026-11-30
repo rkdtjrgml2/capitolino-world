@@ -735,6 +735,33 @@ B.lacusIuturnae=function(b){const F=frame(b.cx,b.cz,b.ang||0,yForum(b)),L=b.L,W=
  const wg=new THREE.PlaneGeometry(L-1,W-1);wg.rotateX(-Math.PI/2);const wp=new THREE.Vector3(0,.62,0).applyMatrix4(F);
  const wm=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x4f7f8a,roughness:.08,metalness:.1,transparent:true,opacity:.8}));wm.position.copy(wp);wm.rotation.y=-(b.ang||0)*Math.PI/180;scene.add(wm);
  box(F,"marble",0,.05,0,1.6,1.4,1.6);box(F,"marbleS",0,1.45,0,1.9,.3,1.9)};
+/* Horrea Agrippiana: Agrippa's warehouses on the Vicus Tuscus, three storeys of rooms round a court with travertine arcades
+   and a small shrine of the Genius of the horrea in the middle; plan after the excavated ground floor, heights estimated */
+B.horrea=function(b){const L=b.L,W=b.W;const [lo,hi]=groundUnder(b,L,W);const y0=Math.round((lo+hi)*5)/10;levelRect(b,L,W,y0,2,8);
+ const F=frame(b.cx,b.cz,b.ang,y0),D=b.D||10,cL=L-2*D,cW=W-2*D,H=b.h||15,BY=.3,dw=4.4,dh=5.6;
+ box(F,"travertine",0,lo-y0-1,0,L,y0-lo+1+BY,W);
+ room(F,"brick",0,0,L,W,BY,H,1.2,[{s:"z+",o:0,w:dw,h:dh}],y0);
+ room(F,"brick",0,0,cL,cW,BY,H,.9,[{s:"z+",o:0,w:dw,h:dh}],y0);
+ /* the entrance passage from the street, vaulted, with a travertine portal */
+ for(const s of[-1,1])box(F,"brick",s*(dw/2+.4),BY,cW/2+D/2,.8,dh,D-1.8);box(F,"brick",0,BY+dh,cW/2+D/2,dw+1.6,1.2,D-1.8);
+ for(const s of[-1,1])box(F,"travertine",s*(dw/2+.45),BY,W/2+.1,.9,dh+.6,.5);box(F,"travertine",0,BY+dh,W/2+.1,dw+1.8,.8,.5);
+ /* rooms: doors on the court, small windows on the street, all three storeys */
+ const dk=(ax,e,t,y,w,h)=>{if(ax==="x")box(F,"dark",t,BY+y,e,w,h,.12);else box(F,"dark",e,BY+y,t,.12,h,w)};
+ for(let x=-cL/2+3;x<=cL/2-3;x+=4.6)for(const e of[-1,1]){if(e>0&&Math.abs(x)<4)continue;dk("x",e*(cW/2+.47),x,0,2.2,3.1);for(const y of[5.4,10.2])dk("x",e*(cW/2+.47),x,y,1.4,1.8)}
+ for(let z=-cW/2+3;z<=cW/2-3;z+=4.6)for(const e of[-1,1]){dk("z",e*(cL/2+.47),z,0,2.2,3.1);for(const y of[5.4,10.2])dk("z",e*(cL/2+.47),z,y,1.4,1.8)}
+ for(let x=-L/2+3;x<=L/2-3;x+=4.6)for(const e of[-1,1])for(const y of[6,10.8]){if(e>0&&Math.abs(x)<4&&y<7)continue;dk("x",e*(W/2+.62),x,y,.9,1.3)}
+ for(let z=-W/2+3;z<=W/2-3;z+=4.6)for(const e of[-1,1])for(const y of[6,10.8])dk("z",e*(L/2+.62),z,y,.9,1.3);
+ /* string courses at the floor levels and the roofs over the wings */
+ for(const y of[4.9,9.7])for(const [l,w] of[[L+.3,W+.3]])for(const e of[-1,1]){box(F,"travertine",0,BY+y,e*w/2,l,.35,.3);box(F,"travertine",e*l/2,BY+y,0,.3,.35,w)}
+ for(const e of[-1,1]){box(F,"tile",0,BY+H,e*(cW/2+D/2),L+.6,.5,D+.6);box(F,"tile",e*(cL/2+D/2),BY+H,0,D+.6,.5,cW)}
+ /* the court: a travertine arcade round it on piers, lean-to roofs, the shrine in the middle */
+ const ar=3.2,pl=cL-2*ar,pw=cW-2*ar;
+ for(const [ax,len,e] of[["x",pl,pw/2],["x",pl,-pw/2],["z",pw,pl/2],["z",pw,-pl/2]]){const n=Math.round(len/4.2);
+  for(let i=0;i<=n;i++){const t=-len/2+i*len/n;if(ax==="x"&&e>0&&Math.abs(t)<2.5)continue;if(ax==="x")box(F,"travertine",t,BY,e,1,4.4,1);else box(F,"travertine",e,BY,t,1,4.4,1)}
+  if(ax==="x"){box(F,"travertine",0,BY+4.4,e,len+1,.9,1.1);box(F,"tile",0,BY+5.3,e+Math.sign(e)*ar/2,len+1,.35,ar+1.2)}else{box(F,"travertine",e,BY+4.4,0,1.1,.9,len+1);box(F,"tile",e+Math.sign(e)*ar/2,BY+5.3,0,ar+1.2,.35,len-2)}}
+ box(F,"travertine",0,BY,0,pl-1,.04,pw-1);
+ box(F,"marble",0,BY,0,3.4,1.1,2.6);for(const x of[-1.2,1.2])for(const z of[-.8,.8])column(F,x,BY+1.1,z,2.8,"cor");box(F,"marbleS",0,BY+3.9,0,3.4,.4,2.6);
+ const Fs=tMul(F,tT(0,0,0),tRY(Math.PI/2));gable(Fs,"tile",0,BY+4.3,0,3.4,3.6,.8,"marble")};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
