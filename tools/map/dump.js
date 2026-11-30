@@ -13,7 +13,7 @@ async function serveRepo(page,root){const path=require('path'),fs=require('fs');
 (async()=>{
  const br=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const p=await br.newPage({viewport:{width:640,height:480}});const err={};
- p.on('console',m=>{const t=m.text();const k=/^\[real\] (\S+) /.exec(t);if(k)err[k[1]]=t.split('\n')[0].slice(0,160)});
+ p.on('console',m=>{const t=m.text();const k=/^\[real\] (\S+) /.exec(t);if(k&&/Error/.test(t))err[k[1]]=t.split('\n')[0].slice(0,160)});
  await p.addInitScript(()=>{let f;Object.defineProperty(window,'RomeExtra',{configurable:true,get(){return f},set(v){f=function(K){window.__K=K;return v(K)}}})});
  await serveRepo(p,ROOT);
  await p.goto(`http://repo.local/real.html`,{timeout:180000});
@@ -29,7 +29,7 @@ async function serveRepo(page,root){const path=require('path'),fs=require('fs');
  const src=fs.readFileSync(path.join(ROOT,'real/landmarks.js'),'utf8');
  const m=/const VIAE=\s*\n(\[.*\]);?\s*\n/.exec(src);S.viae=m?JSON.parse(m[1]).map(v=>({la:v.la,ko:v.ko,cert:v.cert,w:2*(v.cw+v.sw),pts:v.pts})):[];
  const rs=fs.readFileSync(path.join(ROOT,'real/real.js'),'utf8');const sm=/const SACRA=(\[\[.*?\]\]);/.exec(rs);S.sacra=sm?JSON.parse(sm[1]):[];
- for(const b of S.buildings)if(err[b.id])b.err=err[b.id];
+ for(const b of S.buildings)if(err[b.id])b.err=err[b.id];S.errors=err;
  S.made=new Date().toISOString();
  fs.writeFileSync(path.join(__dirname,'state.json'),JSON.stringify(S));
  console.log('buildings',S.buildings.length,'errors',Object.keys(err).length,'viae',S.viae.length);await br.close()})();

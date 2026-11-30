@@ -9,12 +9,14 @@ const S=JSON.parse(fs.readFileSync(path.join(D,'state.json'),'utf8'));
 const P=JSON.parse(fs.readFileSync(path.join(D,'plan.json'),'utf8'));
 /* buildings that stand in the game but belong to a later reign than Hadrian (kept on purpose, shown with a mark) */
 const LATER={severi:"203년 셉티미우스 세베루스 개선문 (시대 뒤)",thermae_antoninianae:"212년 카라칼라 목욕장 (시대 뒤)"};
-const built=S.buildings.map(b=>Object.assign({},b,{status:b.err?"error":"built",later:LATER[b.id]||null}));
+/* a building whose place, size and look are all guessed (filler houses from measured model plans) counts apart */
+const guess=b=>b.cert&&b.cert.pos==="est"&&b.cert.size==="est"&&b.cert.look==="est";
+const built=S.buildings.map(b=>Object.assign({},b,{status:b.err?"error":guess(b)?"guess":"built",later:LATER[b.id]||null}));
 const ids=new Set(built.map(b=>b.id));
 const planned=P.planned.filter(p=>!ids.has(p.id)).map(p=>Object.assign({status:"planned"},p));
 const out={made:S.made,era:"서기 117에서 138년 (하드리아누스)",terrain:S.terrain,viae:S.viae,sacra:S.sacra,buildings:built.concat(planned),zones:P.zones,labels:P.labels};
 fs.writeFileSync(path.join(D,'rome_map_data.json'),JSON.stringify(out));
-console.log('built',built.filter(b=>b.status==='built').length,'error',built.filter(b=>b.status==='error').length,'planned',planned.length);
+console.log('built',built.filter(b=>b.status==='built').length,'guess',built.filter(b=>b.status==='guess').length,'error',built.filter(b=>b.status==='error').length,'planned',planned.length);
 const i=process.argv.indexOf('--png');
 if(i>0){const OUT=process.argv[i+1]||path.join(D,'rome_map.png');
 /* serves the repo files to the headless page directly, so no local web server is needed */
