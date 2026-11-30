@@ -215,11 +215,11 @@ function terrainPic(){const T=D.terrain;const PX=5,W=Math.round((T.nx-1)*T.step/
  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
  c.setTransform(1/PX,0,0,1/PX,-T.x0/PX,-T.z0/PX);
  const fillPoly=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,z],k)=>k?c.lineTo(x,z):c.moveTo(x,z));c.closePath();c.fill()};
- for(const zn of D.zones)fillPoly(zn.pts,"rgb(1,0,0)");
+ for(const zn of D.zones)fillPoly(zn.pts,"rgb(255,0,0)");
  const fpPaint=(b,col)=>{const [L,W2]=dims(b);if(isCirc(b)||b.type==="amphi"){c.save();c.fillStyle=col;c.translate(b.cx,b.cz);c.rotate((b.ang||0)*RD);c.beginPath();if(b.type==="amphi")c.ellipse(0,0,L/2,W2/2,0,0,Math.PI*2);else c.arc(0,0,(b.D||L)/2,0,Math.PI*2);c.fill();c.restore()}else fillPoly(corners(Object.assign({},b,{L,W:W2})),col)};
- for(const b of D.buildings)if(b.status==="planned")fpPaint(b,"rgb(2,0,0)");
- for(const b of D.buildings)if(b.status==="built"||b.status==="error")fpPaint(b,"rgb(3,0,0)");
- for(const b of D.buildings)if(b.status==="guess")fpPaint(b,"rgb(4,0,0)");
+ for(const b of D.buildings)if(b.status==="planned")fpPaint(b,"rgb(0,255,0)");
+ for(const b of D.buildings)if(b.status==="built"||b.status==="error")fpPaint(b,"rgb(0,0,255)");
+ for(const b of D.buildings)if(b.status==="guess")fpPaint(b,"rgb(0,255,255)");
  const cat=c.getImageData(0,0,W,H).data;
  const cnt=[0,0,0,0,0];let water=0;
  /* picture */
@@ -234,7 +234,7 @@ function terrainPic(){const T=D.terrain;const PX=5,W=Math.round((T.nx-1)*T.step/
    if(l<0){r+= (255-r)*(-l)*.25;g+=(255-g)*(-l)*.25;b+=(255-b)*(-l)*.25}
    /* contour every 5 m */
    const q=Math.floor(h/5);if(h>9&&(i<W-1&&Math.floor(hh[k+1]/5)!==q&&hh[k+1]>=6.5)||(j<H-1&&Math.floor(hh[k+W]/5)!==q&&hh[k+W]>=6.5)){const f2=Math.floor(h/25)!==Math.floor(Math.max(hh[k+1]||h,hh[k+W]||h)/25)?.42:.2;r+=(sh[0]-r)*f2;g+=(sh[1]-g)*f2;b+=(sh[2]-b)*f2}
-   const ct=cat[p];cnt[ct]++;
+   /* one channel per category so blended edges never read as a third category */const R0=cat[p],G0=cat[p+1],B0=cat[p+2],ct=G0>=128&&B0>=128?4:B0>=128?3:G0>=128?2:R0>=128?1:0;cnt[ct]++;
    if(ct===0&&((i+j)%7===0||(i-j+7000)%7===0)){r+=(nd[0]-r)*.75;g+=(nd[1]-g)*.75;b+=(nd[2]-b)*.75}}
   o[p]=r;o[p+1]=g;o[p+2]=b;o[p+3]=255}
  c.setTransform(1,0,0,1,0,0);c.putImageData(out,0,0);
@@ -341,7 +341,7 @@ function ledger(A){
  $("guessnote").textContent=(guess.length?`이와 별도로 기록 없는 동네에 실측 평면을 본떠 추정으로 지은 집 ${guess.length}채. `:"")+"추정 집과 수도교, 성벽 같은 선 구조물은 진행률 숫자에 넣지 않고 따로 셈.";
  $("areanote").textContent=`막대는 지형 자료 범위(${((D.terrain.nx-1)*D.terrain.step/1000).toFixed(1)} × ${((D.terrain.nz-1)*D.terrain.step/1000).toFixed(1)} km) 안 땅 ${(L/1e6).toFixed(2)} km² 기준. 건물 면적은 바닥 평면 둘레로 셈.`;
  const gr={A:0,B:1,C:2};
- $("list-plan").innerHTML=plan.sort((a,b)=>gr[a.grade]-gr[b.grade]||area(b)-area(a)).map(b=>`<button class="item" data-go="${esc(b.id)}"><span class="g ${esc(b.grade)}">${esc(b.grade)}</span><span>${esc(short(b.ko))}<small>${esc(b.note||"")}</small></span><span class="sz">${Math.round(area(b)).toLocaleString()} m²</span></button>`).join("");
+ $("list-plan").innerHTML=plan.length?plan.sort((a,b)=>gr[a.grade]-gr[b.grade]||area(b)-area(a)).map(b=>`<button class="item" data-go="${esc(b.id)}"><span class="g ${esc(b.grade)}">${esc(b.grade)}</span><span>${esc(short(b.ko))}<small>${esc(b.note||"")}</small></span><span class="sz">${Math.round(area(b)).toLocaleString()} m²</span></button>`).join(""):'<p class="note">기록이 있는 건물은 모두 지었음. 남은 일은 용도만 아는 구역과 기록 없는 땅 채우기.</p>';
  const chk=err.map(b=>({b,t:"지었지만 오류로 안 보임"})).concat(B.filter(b=>b.later).map(b=>({b,t:b.later})));
  $("list-check").innerHTML=chk.length?chk.map(({b,t})=>`<button class="item" data-go="${esc(b.id)}"><span class="dot" style="background:${b.status==="error"?"var(--err)":"var(--muted)"}"></span><span>${esc(short(b.ko))}<small>${esc(t)}</small></span><span></span></button>`).join(""):'<p class="note">없음</p>';
  $("list-built").innerHTML=built.concat(err).sort((a,b)=>area(b)-area(a)).map(b=>`<button class="item" data-go="${esc(b.id)}"><span class="dot" style="background:${b.status==="error"?"var(--err)":"var(--built)"}"></span><span>${esc(short(b.ko))}</span><span class="sz">${Math.round(area(b)).toLocaleString()} m²</span></button>`).join("");
