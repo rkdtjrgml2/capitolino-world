@@ -774,6 +774,52 @@ B.archDol=function(b){const g=Math.min(heightAt(b.cx,b.cz),heightAt(...rot(b,-b.
   for(const s of[-1,1])box(F,"travertine",s*(ow/2+.5),sp-.3,fz*(W/2+.08),1,.3,.16);
   box(F,"travertine",0,H-1.9,fz*(W/2+.1),L-.6,.9,.2);box(F,"dark",0,H-1.65,fz*(W/2+.21),L-2.4,.4,.03)}
  box(F,"travertine",0,H-.5,0,L+.5,.5,W+.5)};
+/* Porticus Aemilia (193 BC, rebuilt 174 BC): the great warehouse behind the river harbour of the Emporium, 487 by 60 m,
+   fifty parallel naves each about 8.3 m wide under barrel vaults that step up the slope in four levels, separated by
+   294 piers in lines of six (Forma Urbis fragments and the opus incertum walls still standing in Testaccio).
+   Line and position from the OSM outline of the remains; heights and the openings are estimated */
+B.porticusAem=function(b){const L=b.L,W=b.W,N=b.n||50,P=L/N,pw=P-8.3,Ri=(P-pw)/2,Ro=P/2,S=7.5,a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ const F=frame(b.cx,b.cz,b.ang,0);const bay=W/7,vj=j=>-W/2+j*bay;
+ /* four floor levels, the lowest on the river side (v = +W/2) */
+ const lv=[{v0:vj(0),v1:vj(2),y:b.y0+6},{v0:vj(2),v1:vj(4),y:b.y0+4},{v0:vj(4),v1:vj(6),y:b.y0+2},{v0:vj(6),v1:vj(7),y:b.y0}];
+ const fy=v=>{for(const l of lv)if(v>=l.v0-1e-6&&v<=l.v1+1e-6)return l.y;return b.y0};
+ /* ground: each level cut or filled flat, blended into the slope outside */
+ /* a cell takes the lower of its own level and the level 10 m towards the river, so the 10 m grid never rises through a floor */
+ for(let j=0;j<T.nz;j++)for(let i=0;i<T.nx;i++){const x=T.x0+i*T.step,z=T.z0+j*T.step,dx=x-b.cx,dz=z-b.cz,u=dx*ca+dz*sa,v=-dx*sa+dz*ca;
+  const du=Math.abs(u)-L/2,dv=Math.abs(v)-W/2,d=Math.max(du,dv);if(d>22)continue;const vc=Math.max(-W/2,Math.min(W/2,v)),y=Math.min(fy(vc),fy(Math.min(W/2,vc+10)))-.1,o=j*T.nx+i;
+  if(d<=0)T.h[o]=Math.round(y*10);else if(d<=10)T.h[o]=v>W/2&&du<0?Math.round((y-.2)*10):Math.min(T.h[o],Math.round(y*10));else{const k=(d-10)/12;T.h[o]=Math.round(Math.min(T.h[o],y*10)*(1-k)+T.h[o]*k)}}
+ const ext=(sh,depth,mat,M)=>{const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false,curveSegments:10});put(g,mat,M)};
+ const Mv=(u,y,v)=>tMul(F,tT(u,y,v));
+ for(const l of lv){const len=l.v1-l.v0,y=l.y;
+  /* opus spicatum floor */
+  box(F,"brick",0,y-1,(l.v0+l.v1)/2,L,1,len);
+  /* the vaults: one half ring per nave */
+  for(let n=0;n<N;n++){const uc=-L/2+P/2+n*P;const r=new THREE.Shape();r.absarc(0,0,Ro,0,Math.PI,false);r.absarc(0,0,Ri,Math.PI,0,true);
+   ext(r,len,"tufa",Mv(uc,y+S,l.v0));
+   /* haunches filled up to the valley between two vaults */
+   if(n<N-1)box(F,"tufa",uc+P/2,y+S,(l.v0+l.v1)/2,2.2,1.9,len)}
+  /* the pier lines between the naves, arched between the piers; solid walls with small windows at the two ends */
+  for(let i=0;i<=N;i++){const uc=-L/2+i*P,end=i===0||i===N,t=end?pw+.4:pw;const sh=new THREE.Shape();sh.moveTo(l.v0,0);sh.lineTo(l.v1,0);sh.lineTo(l.v1,S+.3);sh.lineTo(l.v0,S+.3);sh.lineTo(l.v0,0);
+   const nb=Math.round(len/bay);for(let k=0;k<nb;k++){const c0=l.v0+k*bay+pw/2+(k===0&&l.v0===-W/2?.5:0),c1=l.v0+(k+1)*bay-pw/2-(k===nb-1&&l.v1===W/2?.5:0),cm=(c0+c1)/2,hw=(c1-c0)/2;
+    const h=new THREE.Path();if(end){h.moveTo(cm-.7,4.6);h.lineTo(cm+.7,4.6);h.lineTo(cm+.7,5.8);h.absarc(cm,5.8,.7,0,Math.PI,false);h.lineTo(cm-.7,4.6)}
+    else{h.moveTo(c0,0);h.lineTo(c1,0);h.lineTo(c1,S-hw-.4);h.absarc(cm,S-hw-.4,hw,0,Math.PI,false);h.lineTo(c0,0)}sh.holes.push(h)}
+   const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false,curveSegments:10});g.rotateY(-Math.PI/2);g.translate(t/2,0,0);put(g,"tufa",Mv(uc,y,0))}}
+ /* the steps between levels: a lunette wall over the lower vault, a riser, and a flight of stairs in every fifth nave */
+ for(let k=1;k<lv.length;k++){const hi=lv[k-1],lo=lv[k],vs=lo.v0,dy=hi.y-lo.y;
+  box(F,"tufa",0,lo.y-1,vs-.4,L,dy+1,.8);
+  for(let n=0;n<N;n++){const uc=-L/2+P/2+n*P;const sh=new THREE.Shape();sh.moveTo(-Ro,0);sh.lineTo(Ro,0);sh.lineTo(Ro,dy+S);sh.absarc(0,dy+S,Ro,0,Math.PI,false);sh.lineTo(-Ro,0);
+   const h=new THREE.Path();h.moveTo(-Ri,0);h.lineTo(Ri,0);h.lineTo(Ri,S);h.absarc(0,S,Ri,0,Math.PI,false);h.lineTo(-Ri,0);sh.holes.push(h);
+   const w=new THREE.Path();w.moveTo(-1,S+Ri+.5);w.lineTo(1,S+Ri+.5);w.lineTo(1,dy+S+Ri-.6);w.lineTo(-1,dy+S+Ri-.6);w.lineTo(-1,S+Ri+.5);if(dy+S+Ri-.6-(S+Ri+.5)>.6)sh.holes.push(w);
+   ext(sh,.8,"tufa",Mv(uc,lo.y,vs-.8));
+   if(n%5===2)stairs(F,b,"v",vs,1,uc,3.2,lo.y,hi.y,0,"travertine")}}
+ /* end walls of the naves: on the river front a wide arched doorway into each nave, on the back a door and a window */
+ for(const [e,vv,yy] of[[1,W/2,lv[3].y],[-1,-W/2,lv[0].y]])for(let n=0;n<N;n++){const uc=-L/2+P/2+n*P;const sh=new THREE.Shape();sh.moveTo(-Ro,0);sh.lineTo(Ro,0);sh.lineTo(Ro,S);sh.absarc(0,S,Ro,0,Math.PI,false);sh.lineTo(-Ro,0);
+  const dw=e>0?4.2:2.6,dh=e>0?5:3.6;const h=new THREE.Path();h.moveTo(-dw/2,0);h.lineTo(dw/2,0);h.lineTo(dw/2,dh-dw/2);h.absarc(0,dh-dw/2,dw/2,0,Math.PI,false);h.lineTo(-dw/2,0);sh.holes.push(h);
+  const w=new THREE.Path();w.moveTo(-1.3,S+.3);w.lineTo(1.3,S+.3);w.lineTo(1.3,S+1.6);w.absarc(0,S+1.6,1.3,0,Math.PI,false);w.lineTo(-1.3,S+.3);sh.holes.push(w);
+  ext(sh,.9,"tufa",Mv(uc,yy,e>0?vv-.9:vv));
+  /* travertine thresholds */
+  box(F,"travertine",uc,yy-.2,vv-e*.45,dw+.6,.25,1.1)}
+ b._busy=true};
 /* the base of the Colossus, moved here by Hadrian, with the gilt bronze sun god on it (the base is excavated; the figure is a guess) */
 B.colossus=function(b){const y0=heightAt(b.cx,b.cz);const F=frame(b.cx,b.cz,b.ang,y0);
  box(F,"brick",0,-1,0,b.L,b.base+1,b.W);box(F,"marble",0,b.base-.6,0,b.L+.4,.6,b.W+.4);box(F,"marble",0,-1,0,b.L+.5,1.6,b.W+.5);
