@@ -2073,7 +2073,7 @@ MAT.shutter=new THREE.MeshStandardMaterial({color:0x5a3d26,roughness:.8});
 B.insula=function(b){const F=frame(b.cx,b.cz,b.ang,0),L=b.L,W=b.W,o=b.ins,R=rnd(o.seed||7);const fr=o.front||1;
  /* stand the house on the lowest ground under its street front: the uphill part is set into the slope */
  let Y=1e9;for(let k=-2;k<=2;k++){const a=b.ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a),u=k*L/4,v=fr*W/2;Y=Math.min(Y,K.heightAt(b.cx+u*c-v*s,b.cz+u*s+v*c))}
- if(b.floor!=null)Y=b.floor;
+  if(b.floor!=null)Y=b.floor;b._Y=Y;
  const wm=o.mat||"brickO",G=o.ground||5,FH=o.fh||3.3,N=o.floors||4,H=G+N*FH,t=.6;
  {const a=b.ang*Math.PI/180,sh=fr*4;levelRect(b.cx-Math.sin(a)*sh,b.cz+Math.cos(a)*sh,b.ang,L+4,W+8,Y-.05,5,true)}
  /* side walls and back wall, full height */
@@ -2121,6 +2121,154 @@ for(const e of[
   ins:{seed:23,front:1,floors:3,ground:5,fh:3.4,shops:9,balcony:true,shutters:.35,mat:"brickO",bay:3.4},
   cert:{pos:"rec",size:"est",look:"rec"},note:"클리부스 스카우리 북쪽, 지금 성당 아래 발굴된 2세기 공동주택. 길 쪽으로 상점 줄이 열리고 그 벽면이 지금 성당 옆벽에 그대로 남음(아치 상점 정면). 위층과 발코니, 안쪽 깊이는 오스티아 디아나의 집을 본뜬 추정"}
 ]){if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(Object.assign({type:"insula"},e))}
+
+/* =====================================================================================================
+   Houses drawn on the Severan marble plan (Forma Urbis, slab VII-7). Fragment 11e shows the vicus Patricius
+   between the Viminal and the Cispian: on one side three near identical atrium houses, each with a shop on
+   either side of the entrance passage (fauces), then atrium, tablinum, a peristyle and at the back an oecus
+   flanked by two small rooms; on the other side a covered arcade in front of back to back tabernae with a
+   stair to the floors above. The plan gives the layout, not the heights or finishes: those follow the
+   measured Pompeian houses of the same plan (Casa del Poeta Tragico, Casa del Menandro) and are marked as
+   estimates. Fragment 11a gives the Porticus Liviae on the clivus Suburanus: about 120 by 70 m, double
+   colonnades on all four sides, exedrae in the back wall, entered from the clivus by a central stair.
+   ===================================================================================================== */
+/* a straight wall in the frame, along x or along z, with openings [{c,w,h}] measured along the wall */
+function wallX(F,mat,x0,x1,z,y,h,t,ops){ops=(ops||[]).slice().sort((p,q)=>p.c-q.c);let a=x0;
+ for(const p of ops){const b=p.c-p.w/2;if(b>a+.01)box(F,mat,(a+b)/2,y,z,b-a,h,t);if(h-p.h>.01)box(F,mat,p.c,y+p.h,z,p.w,h-p.h,t);a=p.c+p.w/2}
+ if(x1>a+.01)box(F,mat,(a+x1)/2,y,z,x1-a,h,t)}
+function wallZ(F,mat,z0,z1,x,y,h,t,ops){ops=(ops||[]).slice().sort((p,q)=>p.c-q.c);let a=z0;
+ for(const p of ops){const b=p.c-p.w/2;if(b>a+.01)box(F,mat,x,y,(a+b)/2,t,h,b-a);if(h-p.h>.01)box(F,mat,x,y+p.h,p.c,t,h-p.h,p.w);a=p.c+p.w/2}
+ if(z1>a+.01)box(F,mat,x,y,(a+z1)/2,t,h,z1-a)}
+B.domus=function(b){const F=frame(b.cx,b.cz,b.ang,0),L=b.L,W=b.W,o=b.dom,fr=o.front||1,t=.5,R=rnd(o.seed||5);
+ const a=b.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ let Y=1e9;for(let k=-1;k<=1;k++){const u=k*L/3,v=fr*W/2;Y=Math.min(Y,K.heightAt(b.cx+u*ca-v*sa,b.cz+u*sa+v*ca))}
+ if(b.floor!=null)Y=b.floor;
+ {const sh=fr*2;levelRect(b.cx-sa*sh,b.cz+ca*sh,b.ang,L+2,W+4,Y-.05,4,true)}
+ /* depth d from the street front to local z */
+ const Z=d=>fr*(W/2-d);const zc=(d0,d1)=>(Z(d0)+Z(d1))/2;
+ const H1=o.h||6.4,H2=o.h2||9.6,G=4.2,fa=o.fauces||3,sd=o.shopD||6,a1=sd+(o.atrium||12),t1=a1+(o.tab||5),p1=W-(o.back||6.5);
+ const xi=L/2-t;/* inner face of the side walls */
+ /* the house stands on a brick footing where the ground falls away behind */
+ box(F,"brickO",0,Y-6,0,L,6,W);
+ /* outer walls: stuccoed, painted inside */
+ for(const s of[-1,1])box(F,"stucco",s*(L/2-t/2),Y,zc(sd,W),t,H1,W-sd);
+ for(const s of[-1,1])box(F,"stucco",s*(L/2-t/2),Y,zc(0,sd),t,H2,sd);
+ box(F,"stucco",0,Y,Z(W-t/2),L,H1,t);
+ /* street front: two shops and the fauces between them */
+ /* a red painted dado along the street and the sides, as on the Pompeian facades */
+ {const xs0=(L/2+fa/2)/2,sw0=Math.min(3.2,L/2-fa/2-1.2);wallX(F,"red",-L/2,L/2,Z(-.02),Y,1.1,.04,[{c:-xs0,w:sw0,h:1.1},{c:0,w:1.7,h:1.1},{c:xs0,w:sw0,h:1.1}])}for(const sx of[-1,1])box(F,"red",sx*(L/2+.02),Y,0,.04,1.1,W);
+ const xs=(L/2+fa/2)/2;
+ wallX(F,"stucco",-L/2,L/2,Z(t/2),Y,H2,t,[{c:-xs,w:Math.min(3.2,L/2-fa/2-1.2),h:3.3},{c:0,w:1.7,h:3},{c:xs,w:Math.min(3.2,L/2-fa/2-1.2),h:3.3}]);
+ for(const s of[-1,1])box(F,"travertine",s*xs,Y+3.3,Z(-.04),Math.min(3.2,L/2-fa/2-1.2)+.5,.4,.12);
+ /* windows of the rooms over the shops (cenacula), small and high as in Pompeii */
+ for(let i=0;i<4;i++){const x=-L/2+(i+.5)*L/4;if(Math.abs(x)<1)continue;box(F,"shade",x,Y+G+1.8,Z(-.01),.9,1,.02);box(F,"travertine",x,Y+G+1.7,Z(-.06),1.1,.1,.12)}
+ for(const s of[-1,1])box(F,"fresco",s*fa/2,Y,zc(t,sd),.3,H2,sd-t);
+ for(const s of[-1,1])wallX(F,"fresco",s<0?-xi:fa/2+.15,s<0?-fa/2-.15:xi,Z(sd),Y,H2,.3,[]);
+ /* the fauces opens to the atrium; the upper floor over the front rooms */
+ box(F,"plaster",0,Y+G,zc(t,sd),L-2*t,.25,sd-t);
+ plane(F,"paveT",0,Y+.03,zc(t,sd),L-2*t,sd-t,2);
+ /* roof over the front block, ridge along the street */
+ K.gable(mul(F,M(0,Y+H2,zc(0,sd))),"tile",0,0,0,L+.5,sd+.6,1.6,"stucco");
+ /* atrium: cubicula on both sides, alae at the far end, the impluvium under the compluvium */
+ const cw=Math.min(3.2,(L-2*t-6)/2),xr=xi-cw,da=sd+(a1-sd)*.62;
+ plane(F,"sectile",0,Y+.03,zc(sd,a1),L-2*t,a1-sd,2.4);
+ for(const s of[-1,1]){const mid=(sd+da)/2;wallZ(F,"fresco",Math.min(Z(sd),Z(da)),Math.max(Z(sd),Z(da)),s*xr,Y,H1-.5,.3,[{c:Z((sd+mid)/2),w:1,h:2.4},{c:Z((mid+da)/2),w:1,h:2.4}]);
+  wallX(F,"fresco",s<0?-xi:xr,s<0?-xr:xi,Z(mid),Y,H1-.5,.3,[]);wallX(F,"fresco",s<0?-xi:xr,s<0?-xr:xi,Z(da),Y,H1-.5,.3,[]);
+  box(F,"plaster",s*(xr+cw/2),Y+H1-.6,zc(sd,da),cw,.2,da-sd)}
+ const iw=Math.min(3.4,L-2*cw-4),il=Math.min(4.4,(a1-sd)*.4),di=(sd+a1)/2;
+ for(const s of[-1,1]){box(F,"travertine",s*(iw/2-.15),Y,Z(di),.3,.3,il);box(F,"travertine",0,Y,Z(di)+s*(il/2-.15),iw,.3,.3)}
+ plane(F,"water",0,Y+.18,Z(di),iw-.6,il-.6);
+ /* roof of the atrium sloping in to the opening (compluviate), with the opening left free */
+ {const yr=Y+H1,ow=iw+.4,ol=il+.4;const Lr=L-2*t,Dr=a1-sd;
+  for(const s of[-1,1]){box(F,"tile",s*(ow/2+(Lr-ow)/4),yr,Z(di),(Lr-ow)/2,.3,Dr);box(F,"tile",0,yr,Z(di)+s*(ol/2+(Dr-ol)/4),ow,.3,(Dr-ol)/2)}}
+ /* tablinum between atrium and peristyle, a passage (andron) beside it */
+ const tw=Math.min(4.6,L-2*t-5.2),ax=-(xi-1.1);
+ wallX(F,"fresco",-xi,xi,Z(a1),Y,H1,.3,[{c:0,w:tw,h:5},{c:ax,w:1.2,h:2.8}]);
+ wallX(F,"fresco",-xi,xi,Z(t1),Y,H1,.3,[{c:0,w:tw,h:4.4},{c:ax,w:1.2,h:2.8}]);
+ for(const s of[-1,1])wallZ(F,"fresco",Math.min(Z(a1),Z(t1)),Math.max(Z(a1),Z(t1)),s*(tw/2+.15),Y,H1,.3,s>0?[{c:zc(a1,t1),w:1,h:2.4}]:[]);
+ plane(F,"sectile",0,Y+.03,zc(a1,t1),L-2*t,t1-a1,2.4);
+ box(F,"tile",0,Y+H1,zc(a1,t1),L-2*t,.3,t1-a1);
+ /* peristyle: a garden with a colonnade on three sides, the walks roofed */
+ const pw=Math.min(2.8,(L-2*t)/4),gx=xi-pw,g0=t1+pw,g1=p1-pw;
+ plane(F,"paveT",0,Y+.03,zc(t1,p1),L-2*t,p1-t1,2);
+ plane(F,"lawn",0,Y+.06,zc(g0,g1),2*gx,g1-g0,3);
+ {const nc=Math.max(2,Math.round((g1-g0)/2.6));for(let i=0;i<=nc;i++){const d=g0+i*(g1-g0)/nc;for(const s of[-1,1])column(F,s*gx,Y,Z(d),3.8,"ion")}
+  const nx=Math.max(1,Math.round(2*gx/2.6));for(let i=1;i<nx;i++)column(F,-gx+i*2*gx/nx,Y,Z(g1),3.8,"ion");
+  for(const s of[-1,1])box(F,"stucco",s*gx,Y+3.8,zc(g0,g1),.5,.45,g1-g0+.5);box(F,"stucco",0,Y+3.8,Z(g1),2*gx+.5,.45,.5);box(F,"stucco",0,Y+3.8,Z(g0),2*gx+.5,.45,.5);
+  for(const s of[-1,1])box(F,"tile",s*(gx+pw/2),Y+4.25,zc(t1,p1),pw+.4,.25,p1-t1);box(F,"tile",0,Y+4.25,zc(g1,p1),2*gx,.25,p1-g1);
+  /* a small basin in the garden */
+  box(F,"travertine",0,Y,Z((g0+g1)/2),1.6,.4,1.6);plane(F,"water",0,Y+.38,Z((g0+g1)/2),1.3,1.3)}
+ /* back rooms: the oecus open to the garden between two small rooms */
+ const ow=Math.min(5.4,L-2*t-5);
+ wallX(F,"fresco",-xi,xi,Z(p1),Y,H1,.3,[{c:0,w:ow-1.4,h:4.2},{c:-(ow/2+(xi-ow/2)/2),w:1,h:2.4},{c:ow/2+(xi-ow/2)/2,w:1,h:2.4}]);
+ for(const s of[-1,1])box(F,"fresco",s*ow/2,Y,zc(p1,W-t),.3,H1,W-t-p1);
+ plane(F,"sectile",0,Y+.03,zc(p1,W),L-2*t,W-p1-t,2.4);
+ K.gable(mul(F,M(0,Y+H1,zc(p1,W))),"tile",0,0,0,L+.5,W-p1+.6,1.2,"stucco");
+ b._busy=true};
+NOTREE.domus=1;
+/* arcade in front of an insula: piers on the street line carrying a terrace, the shops set back behind it */
+const _insula=B.insula;
+B.insula=function(b){const o=b.ins;if(!o.arc)return _insula(b);
+ const fr=o.front||1,d=o.arc,a=b.ang*Math.PI/180,sh=-fr*d/2;
+ const nb=Object.assign({},b,{cx:b.cx-Math.sin(a)*sh,cz:b.cz+Math.cos(a)*sh,W:b.W-d,ins:Object.assign({},o,{arc:0})});
+ _insula(nb);const Y=nb._Y!=null?nb._Y:K.heightAt(b.cx,b.cz);
+ const F=frame(b.cx,b.cz,b.ang,0),L=b.L,zf=fr*(b.W/2-.4),zb=fr*(b.W/2-d/2),G=o.ground||5,n=Math.round(L/3.6);
+ for(let i=0;i<=n;i++){const x=-L/2+.45+i*(L-.9)/n;box(F,o.mat||"brickO",x,Y,zf,.9,G-.2,.8)}
+ box(F,"travertine",0,Y+G-.9,zf,L,.5,.85);box(F,o.mat||"brickO",0,Y+G-.4,zf,L,.6,.8);
+ box(F,"plaster",0,Y+G-.25,zb,L,.3,d);box(F,"travertine",0,Y+G+.05,zf,L,.9,.3);
+ plane(F,"paveT",0,Y+.04,zb,L,d,2);
+ b._busy=true};
+B.liviae=function(b){const F=frame(b.cx,b.cz,b.ang,0),DL=b.L/2,a=b.ang*Math.PI/180;
+ /* the court sits back from the street by the depth of the stair */
+ const SD=4,Fi=mul(F,M(0,0,SD/2)),HW=(b.W-SD)/2,dep=8.5,h=7.4;
+ const Y=b.floor!=null?b.floor:K.heightAt(b.cx,b.cz);
+ levelRect(b.cx-Math.sin(a)*SD/2,b.cz+Math.cos(a)*SD/2,b.ang,b.L,b.W-SD,Y-.05,4,false);
+ plane(Fi,"lawn",0,Y+.03,0,b.L-2*dep-2,2*HW-2*dep-2,3);
+ /* gravel walks crossing the garden, and the beds where Pliny saw one vine shade the walks (NH 14.11) */
+ plane(Fi,"paveT",0,Y+.05,0,b.L-2*dep-2,3.2,2);plane(Fi,"paveT",0,Y+.05,0,3.2,2*HW-2*dep-2,2);
+ for(let x=-DL+dep+6;x<DL-dep-4;x+=5)for(const s of[-1,1]){box(Fi,"wood",x,Y,s*(HW-dep-3),.18,3.2,.18)}
+ for(const s of[-1,1])box(Fi,"wood",0,Y+3.2,s*(HW-dep-3),b.L-2*dep-12,.12,.6);
+ /* long sides: the front (on the clivus) is split by the entrance */
+ portico(Fi,-DL,-9,-1,HW-dep-1,dep,Y,"marble",h,{double:true,floor:"paveT",wallMat:"travertine"});
+ portico(Fi,9,DL,-1,HW-dep-1,dep,Y,"marble",h,{double:true,floor:"paveT",wallMat:"travertine"});
+ const r=portico(Fi,-DL,DL,1,HW-dep-1,dep,Y,"marble",h,{double:true,floor:"paveT",wall:false});
+ /* back wall with two semicircular exedrae */
+ const zb=HW-.5,ex=[-DL/2,DL/2],er=6.5,wh=r.top-Y;
+ wallX(Fi,"travertine",-DL,DL,zb,Y,wh,1,ex.map(c=>({c,w:2*er,h:wh})));
+ for(const c of ex){const Fe=mul(Fi,M(c,0,zb));band(Fe,"travertine",er+.8,Y,wh,-Math.PI/2,Math.PI/2,false);band(Fe,"plaster",er,Y,wh,-Math.PI/2,Math.PI/2,true);
+  {const g=new THREE.CircleGeometry(er+.8,24,-Math.PI/2,Math.PI);g.rotateX(-Math.PI/2);put(g,"tile",mul(Fe,M(0,Y+wh,0)),false)}
+  {const g=new THREE.CircleGeometry(er,24,-Math.PI/2,Math.PI);g.rotateX(-Math.PI/2);put(g,"paveT",mul(Fe,M(0,Y+.02,0)),false)}
+  box(Fe,"marble",0,Y,er-1.2,3,1.1,1.2)}
+ /* short sides */
+ for(const s of[-1,1]){const Fe=mul(Fi,M(s*(DL-dep-1),0,0),RY(Math.PI/2));portico(Fe,-(HW-dep-1),HW-dep-1,s,0,dep,Y,"marble",h,{double:true,floor:"paveT",wallMat:"travertine"})}
+ /* the entrance: four columns on the street front, a pediment, the stair down to the clivus */
+ {const Fp=mul(Fi,M(0,0,-HW+dep/2)),PW=18,PD=dep+1;
+  plane(Fp,"paveT",0,Y+.03,0,PW,PD,2);
+  for(const x of[-6.6,-2.2,2.2,6.6])for(const z of[-PD/2+.6,PD/2-.6])gcol(Fp,x,Y,z,h+1,"marble");
+  const eY=Y+h+1;box(Fp,"marbleS",0,eY,0,PW+.4,.8,PD+.4);box(Fp,"marble",0,eY+.8,0,PW+.4,.6,PD+.4);
+  K.gable(mul(Fp,M(0,eY+1.4,0),RY(Math.PI/2)),"tile",0,0,0,PD+1,PW+1,3.2,"marble")}
+ {const ys=K.heightAt(b.cx-Math.sin(a)*(-b.W/2-3),b.cz+Math.cos(a)*(-b.W/2-3));const n=Math.max(0,Math.min(12,Math.round((Y-ys)/.3)));
+  if(n>0){const td=SD/n;for(let k=0;k<n;k++){const z=-b.W/2+(k+.5)*td;box(F,"travertine",0,Y-(n-k)*.3-.3,z,16,.6,td+.02)}
+   wallX(F,"travertine",-DL,DL,-b.W/2+SD-.3,Y-n*.3-1.5,n*.3+1.5,.6,[{c:0,w:16,h:n*.3+1.5}])}}
+ /* in the court the shrine of Concordia dedicated by Livia (Ovid, Fasti 6.637), drawn as a small prostyle aedes */
+ {const Fc=mul(Fi,M(0,0,4));box(Fc,"marble",0,Y,0,10,1.6,15);for(let k=0;k<5;k++)box(Fc,"marble",0,Y,-7.5-(5-k)*.34+.17,6,1.6*(k+1)/6,.34);
+  box(Fc,"marble",0,Y+1.6,2.2,9,6.4,9.6);for(const x of[-3.6,-1.2,1.2,3.6])column(Fc,x,Y+1.6,-6.4,6.2,"cor");
+  box(Fc,"marbleS",0,Y+7.8,-1.2,9.6,.9,14.4);K.gable(mul(Fc,M(0,Y+8.7,-1.2),RY(Math.PI/2)),"tile",0,0,0,14.6,9.8,2.2,"marble")}
+ b._busy=true};
+NOTREE.liviae=1;
+for(const e of[
+ {id:"porticus_liviae",type:"liviae",ko:"리비아 회랑 (포르티쿠스 리비아이)",la:"Porticus Liviae",cx:1077.5,cz:-287.1,ang:-19.9,L:120,W:74,
+  cert:{pos:"est",size:"rec",look:"est"},note:"아우구스투스가 아내 리비아의 이름으로 지은 회랑(서기전 7년 봉헌). 대리석 지도 조각 10, 11a에 이름과 함께 그려짐: 약 120×70 m, 네 면 이중 열주, 뒷벽의 반원 엑세드라, 클리부스 수부라누스에서 가운데 계단으로 들어감. 위치는 비아 인 셀치와 세테 살레 거리 사이(유적 거의 없음)로 기록, 정확한 자리와 높이, 가운데 콘코르디아 사당 모양은 추정"},
+ {id:"domus_patricii_1",type:"domus",ko:"파트리키우스 거리의 아트리움 집 1",la:"Domus in vico Patricio (Forma Urbis fr. 11e)",cx:873.8,cz:-456.7,ang:-56.3,L:14.4,W:40,dom:{front:-1,seed:3,atrium:10,tab:4,back:5.5},
+  cert:{pos:"est",size:"est",look:"rec"},note:"대리석 지도 조각 11e에 거의 같은 아트리움 집 세 채가 나란히 그려짐: 입구 통로 양옆 상점, 아트리움, 타블리눔, 열주 정원, 맨 뒤 큰 방과 작은 방 둘. 평면 배치는 지도 그대로, 높이와 마감은 같은 평면의 폼페이 비극 시인의 집을 본뜬 추정"},
+ {id:"domus_patricii_2",type:"domus",ko:"파트리키우스 거리의 아트리움 집 2",la:"Domus in vico Patricio (Forma Urbis fr. 11e)",cx:882.1,cz:-469.2,ang:-56.3,L:14.4,W:40,dom:{front:-1,seed:4,atrium:11,tab:4.4,back:5.5,h:6.8},
+  cert:{pos:"est",size:"est",look:"rec"},note:"조각 11e의 가운데 집. 평면은 지도 그대로, 아트리움 깊이와 높이는 메난드로스의 집을 본뜬 추정"},
+ {id:"domus_patricii_3",type:"domus",ko:"파트리키우스 거리의 아트리움 집 3",la:"Domus in vico Patricio (Forma Urbis fr. 11e)",cx:890.5,cz:-481.7,ang:-56.3,L:14.4,W:40,dom:{front:-1,seed:6,atrium:10,tab:4,back:6.5,h2:10.4},
+  cert:{pos:"est",size:"est",look:"rec"},note:"조각 11e의 세 번째 집. 길가 상점 위 다락방(케나쿨룸)이 한 층 더 높음. 높이와 마감은 추정"},
+ {id:"insula_patricii_arcus",type:"insula",ko:"파트리키우스 거리의 아케이드 상점 집",la:"Insula cum porticu in vico Patricio (Forma Urbis fr. 11e)",cx:850.1,cz:-493.0,ang:-56.3,L:46,W:19,
+  ins:{seed:31,front:1,floors:3,ground:5,fh:3.3,shops:10,arc:3.6,shutters:.3,mat:"brickO",bay:3.2},
+  cert:{pos:"est",size:"est",look:"rec"},note:"조각 11e 길 건너편: 길가 아케이드 뒤에 등을 맞댄 상점 줄과 위층으로 가는 계단. 배치는 지도 그대로, 층수와 높이는 오스티아 공동주택을 본뜬 추정"}
+]){if(!K.Z.buildings.some(b=>b.id===e.id))K.Z.buildings.push(e)}
 
 /* =====================================================================================================
    Streets: the recorded Roman streets whose line survives in the modern plan (named in the data below), with
