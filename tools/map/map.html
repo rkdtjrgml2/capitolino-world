@@ -7,19 +7,19 @@
 :root{
  --paper:#eceeea;--panel:#f6f7f4;--ink:#1d2830;--muted:#5a6870;--line:#c8cfcc;
  --built:#a8432a;--built-edge:#5e1f10;--plan:#c4861a;--zone:#8b7a45;--nodata:#8d979c;
- --water:#78a3c0;--water-edge:#4d7d9c;--street:#2b2a28;--err:#c8174f;--accent:#a8432a;
+ --water:#78a3c0;--water-edge:#4d7d9c;--street:#2b2a28;--aqua:#1f7f8c;--wall:#9a5f1e;--err:#c8174f;--accent:#a8432a;
  --t-lo:#dfe2d6;--t-hi:#b9b49a;--shade:#20303a;
  --f-disp:"Noto Serif KR","Nanum Myeongjo",serif;--f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--f-num:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  --paper:#151b20;--panel:#1b2228;--ink:#e4e8e8;--muted:#98a5ab;--line:#2f383f;
  --built:#df6f4c;--built-edge:#ffb59c;--plan:#e6b24a;--zone:#c2b27a;--nodata:#6b767c;
- --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--err:#ff5c8a;--accent:#df6f4c;
+ --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--aqua:#5fd0dc;--wall:#d8c39a;--err:#ff5c8a;--accent:#df6f4c;
  --t-lo:#20282c;--t-hi:#3a3a2e;--shade:#000;color-scheme:dark}}
 :root[data-theme="dark"]{
  --paper:#151b20;--panel:#1b2228;--ink:#e4e8e8;--muted:#98a5ab;--line:#2f383f;
  --built:#df6f4c;--built-edge:#ffb59c;--plan:#e6b24a;--zone:#c2b27a;--nodata:#6b767c;
- --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--err:#ff5c8a;--accent:#df6f4c;
+ --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--aqua:#5fd0dc;--wall:#d8c39a;--err:#ff5c8a;--accent:#df6f4c;
  --t-lo:#20282c;--t-hi:#3a3a2e;--shade:#000;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55}
@@ -47,6 +47,12 @@ h1 small{display:block;font-family:var(--f-body);font-weight:500;font-size:13px;
 .sw.e{background:var(--err)}
 .sw.g{background:color-mix(in srgb,var(--built) 42%,var(--paper));border:1.5px solid var(--built)}
 .sw.s{height:4px;background:var(--street)}
+.sw.aq{height:0;border-top:4px dashed var(--aqua);background:none}
+.sw.wl{height:5px;background:var(--wall)}
+.ln{fill:none;cursor:pointer;stroke-linecap:round}
+.ln.aqua{stroke:var(--aqua);stroke-dasharray:7 3}
+.ln.wall{stroke:var(--wall)}
+.ln.sel{stroke:var(--ink)}
 .sw.w{background:var(--water)}
 .layers{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
 .layers label{display:flex;align-items:center;gap:5px;cursor:pointer}
@@ -117,6 +123,7 @@ body.print #card-built{display:none}
   <label><input type="checkbox" id="L-planned" checked> 자료 있음, 아직 안 지음</label>
   <label><input type="checkbox" id="L-zones" checked> 용도만 아는 구역</label>
   <label><input type="checkbox" id="L-viae" checked> 길</label>
+  <label><input type="checkbox" id="L-lines" checked> 수도교와 성벽</label>
   <label><input type="checkbox" id="L-names" checked> 이름</label>
   <label><input type="checkbox" id="L-grid"> 100 m 격자</label>
  </div>
@@ -128,7 +135,7 @@ body.print #card-built{display:none}
     </defs>
     <g id="vp">
      <image id="terrain" preserveAspectRatio="none"/>
-     <g id="g-grid"></g><g id="g-zones"></g><g id="g-viae"></g><g id="g-planned"></g><g id="g-guess"></g><g id="g-built"></g><g id="g-labels"></g><g id="g-names"></g><g id="g-deco"></g>
+     <g id="g-grid"></g><g id="g-zones"></g><g id="g-viae"></g><g id="g-planned"></g><g id="g-guess"></g><g id="g-built"></g><g id="g-lines"></g><g id="g-labels"></g><g id="g-names"></g><g id="g-deco"></g>
     </g>
    </svg>
    <div class="ctrl"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button><button id="zhome" aria-label="처음 보기" style="font-size:13px">전체</button></div>
@@ -140,6 +147,8 @@ body.print #card-built{display:none}
     <div class="row"><span class="sw z"></span>용도만 아는 구역 (인술라 등, 추정)</div>
     <div class="row"><span class="sw n"></span>기록 거의 없음</div>
     <div class="row"><span class="sw s"></span>지은 길 (점선은 선이 추정)</div>
+    <div class="row"><span class="sw aq"></span>지은 수도교 (아치 위 물길)</div>
+    <div class="row"><span class="sw wl"></span>지은 성벽 (세르비우스 성벽 남은 구간)</div>
     <div class="row"><span class="sw e"></span>지었는데 오류로 안 보임</div>
    </div>
   </div>
@@ -172,7 +181,7 @@ const PRINT=/print=1/.test(location.search);if(PRINT)document.body.classList.add
 const NS="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const EXT={x:-1500,z:-1700,w:3500,h:3800};
-let V={x:-1450,z:-1500,w:3300,h:3400};let D=null;
+let V={x:-1450,z:-1500,w:3500,h:3400};let D=null;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const RD=Math.PI/180;
 const CIRC=new Set(["round","tholos","meta"]);
@@ -182,7 +191,8 @@ function corners(b,pad=0){const a=(b.ang||0)*RD,c=Math.cos(a),s=Math.sin(a),L=(b
  return [[-L,-W],[L,-W],[L,W],[-L,W]].map(([u,v])=>[b.cx+u*c-v*s,b.cz+u*s+v*c])}
 function dims(b){if(b.D&&!b.L)return [b.D,b.D];if(b.type==="concordia")return [45,38];return [b.L||10,b.W||10]}
 function isCirc(b){return CIRC.has(b.type)||(!!b.D&&!b.L)}
-function shape(b,g,cls){let e;const [L,W]=dims(b);const bb=Object.assign({},b,{L,W});
+function lineEnds(b){const a=(b.ang||0)*RD,h=(b.L||0)/2;return [[b.cx-h*Math.cos(a),b.cz-h*Math.sin(a)],[b.cx+h*Math.cos(a),b.cz+h*Math.sin(a)]]}
+function shape(b,g,cls){let e;if(b.status==="line"){const [p,q]=lineEnds(b);e=el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:"ln "+b.kind,"vector-effect":"non-scaling-stroke","stroke-width":b.kind==="wall"?6:4},g);e.dataset.id=b.id;return e}const [L,W]=dims(b);const bb=Object.assign({},b,{L,W});
  if(isCirc(b)){e=el("circle",{cx:b.cx,cy:b.cz,r:(b.D||L)/2},g)}
  else if(b.type==="amphi"){e=el("ellipse",{cx:b.cx,cy:b.cz,rx:L/2,ry:W/2,transform:`rotate(${b.ang||0} ${b.cx} ${b.cz})`},g)}
  else if(b.type==="marcelli"){const r=L/2;e=el("path",{d:`M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0 Z`,transform:`translate(${b.cx} ${b.cz}) rotate(${(b.ang||0)+180})`},g)}
@@ -241,11 +251,11 @@ function draw(){
  D.viae.forEach((v,k)=>{const e=el("polyline",{points:v.pts.map(p=>p.join(",")).join(" "),class:"via"+(v.cert==="est"?" est":""),"stroke-width":Math.max(4,v.w)},gv);e.dataset.via=k});
  /* footprints, big first so small ones stay clickable */
  const bs=[...D.buildings].sort((a,b)=>area(b)-area(a));
- for(const b of bs)shape(b,b.status==="planned"?$("g-planned"):b.status==="guess"?$("g-guess"):$("g-built"),b.status);
+ for(const b of bs)shape(b,b.status==="line"?$("g-lines"):b.status==="planned"?$("g-planned"):b.status==="guess"?$("g-guess"):$("g-built"),b.status);
  /* hill and area names */
  const gl=$("g-labels");for(const l of D.labels){const t=el("text",{x:l.x,y:l.z,"text-anchor":"middle",class:l.k},gl);t.textContent=l.t;t.dataset.k=l.k}
  /* building names */
- const gn=$("g-names");for(const b of D.buildings){const t=el("text",{x:b.cx,y:b.cz,"text-anchor":"middle","dominant-baseline":"middle",class:"bl"+(b.status==="planned"?" p":"")},gn);t.textContent=short(b.ko);t.dataset.id=b.id}
+ const gn=$("g-names");for(const b of D.buildings){if(b.status==="line")continue;const t=el("text",{x:b.cx,y:b.cz,"text-anchor":"middle","dominant-baseline":"middle",class:"bl"+(b.status==="planned"?" p":"")},gn);t.textContent=short(b.ko);t.dataset.id=b.id}
  /* north arrow and scale bar are drawn in screen space in place() */
 }
 const short=s=>String(s||"").replace(/\s*\(.*\)\s*$/,"");
@@ -288,27 +298,27 @@ svg.addEventListener("pointerup",e=>{up(e);if(moved<6){const t=document.elementF
 svg.addEventListener("pointercancel",up);
 $("zin").onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(.6,r.left+r.width/2,r.top+r.height/2)};
 $("zout").onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1/.6,r.left+r.width/2,r.top+r.height/2)};
-$("zhome").onclick=()=>{V={x:-1450,z:-1500,w:3300,h:3400};place();hideInfo()};
+$("zhome").onclick=()=>{V={x:-1450,z:-1500,w:3500,h:3400};place();hideInfo()};
 addEventListener("resize",()=>D&&place());
 
 /* ---------- info card ---------- */
 let byId={};const info=$("info");
 const CERT={rec:"기록",est:"추정"};
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
-function select(id){const b=byId[id];if(!b)return;document.querySelectorAll(".fp.sel").forEach(e=>e.classList.remove("sel"));document.querySelectorAll(`.fp[data-id="${CSS.escape(id)}"]`).forEach(e=>e.classList.add("sel"));
- const [L,W]=dims(b);const st=b.status==="guess"?'<span class="tag b">추정으로 지음</span>':b.status==="built"?'<span class="tag b">지음</span>':b.status==="error"?'<span class="tag e">지었지만 오류</span>':`<span class="tag p">자료 있음 · 등급 ${esc(b.grade)}</span>`;
+function select(id){const b=byId[id];if(!b)return;document.querySelectorAll(".fp.sel,.ln.sel").forEach(e=>e.classList.remove("sel"));document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(e=>e.classList.add("sel"));
+ const [L,W]=dims(b);const st=b.status==="line"?`<span class="tag b">지음 · ${b.kind==="wall"?"성벽":"수도교"} 구간</span>`:b.status==="guess"?'<span class="tag b">추정으로 지음</span>':b.status==="built"?'<span class="tag b">지음</span>':b.status==="error"?'<span class="tag e">지었지만 오류</span>':`<span class="tag p">자료 있음 · 등급 ${esc(b.grade)}</span>`;
  const c=b.cert?Object.entries({pos:"위치",size:"크기",look:"모습"}).map(([k,n])=>b.cert[k]?`<span class="tag">${n} ${CERT[b.cert[k]]||b.cert[k]}</span>`:"").join(""):"";
  info.innerHTML=`<button aria-label="닫기" id="ix">×</button><div class="la">${esc(b.la)}</div><div class="ko">${esc(b.ko)}</div><div class="tags">${st}${c}${b.later?`<span class="tag">${esc(b.later)}</span>`:""}</div>
-  <p>${isCirc(b)?`지름 ${fmt(b.D||L)} m`:`${fmt(L)} × ${fmt(W)} m`} · 면적 약 ${Math.round(area(b)).toLocaleString()} m² · 좌표 ${fmt(b.cx)}, ${fmt(b.cz)}</p>${b.note?`<p>${esc(b.note)}</p>`:""}${b.err?`<p style="color:var(--err)">${esc(b.err)}</p>`:""}`;
+  <p>${b.status==="line"?`길이 ${fmt(L)} m · 폭 ${fmt(W)} m · 가운데 좌표 ${fmt(b.cx)}, ${fmt(b.cz)}`:`${isCirc(b)?`지름 ${fmt(b.D||L)} m`:`${fmt(L)} × ${fmt(W)} m`} · 면적 약 ${Math.round(area(b)).toLocaleString()} m² · 좌표 ${fmt(b.cx)}, ${fmt(b.cz)}`}</p>${b.note?`<p>${esc(b.note)}</p>`:""}${b.err?`<p style="color:var(--err)">${esc(b.err)}</p>`:""}`;
  info.hidden=false;$("ix").onclick=hideInfo}
 function showZone(k){const z=D.zones[k];info.innerHTML=`<button aria-label="닫기" id="ix">×</button><div class="la">용도만 아는 구역 (추정 경계)</div><div class="ko">${esc(z.ko)}</div><p>${esc(z.use)}. 건물 하나하나의 평면은 남아 있지 않아 표준 구획으로 채울 곳.</p>`;info.hidden=false;$("ix").onclick=hideInfo}
 function showVia(k){const v=k==="sacra"?{ko:"비아 사크라 (성스러운 길)",la:"Sacra Via",cert:"rec"}:D.viae[+k];info.innerHTML=`<button aria-label="닫기" id="ix">×</button><div class="la">${esc(v.la)}</div><div class="ko">${esc(v.ko)}</div><div class="tags"><span class="tag b">지음</span><span class="tag">선 ${CERT[v.cert]||v.cert}</span></div>`;info.hidden=false;$("ix").onclick=hideInfo}
-function hideInfo(){info.hidden=true;document.querySelectorAll(".fp.sel").forEach(e=>e.classList.remove("sel"))}
+function hideInfo(){info.hidden=true;document.querySelectorAll(".fp.sel,.ln.sel").forEach(e=>e.classList.remove("sel"))}
 const fmt=n=>(Math.round(n*10)/10).toString();
 
 /* ---------- ledger ---------- */
 function ledger(A){
- const ALL=D.buildings,guess=ALL.filter(b=>b.status==="guess"),B=ALL.filter(b=>b.status!=="guess"),built=B.filter(b=>b.status==="built"),err=B.filter(b=>b.status==="error"),plan=B.filter(b=>b.status==="planned");
+ const ALL=D.buildings.filter(b=>b.status!=="line"),LN=D.buildings.filter(b=>b.status==="line"),lenOf=k=>LN.filter(b=>b.kind===k).reduce((s,b)=>s+(b.L||0),0),guess=ALL.filter(b=>b.status==="guess"),B=ALL.filter(b=>b.status!=="guess"),built=B.filter(b=>b.status==="built"),err=B.filter(b=>b.status==="error"),plan=B.filter(b=>b.status==="planned");
  const aB=built.concat(err).reduce((s,b)=>s+area(b),0),aP=plan.reduce((s,b)=>s+area(b),0);
  $("n-built").textContent=built.length+err.length;$("n-plan").textContent=plan.length;
  $("p-count").textContent=Math.round((built.length+err.length)/(B.length)*100)+"%";$("p-area").textContent=Math.round(aB/(aB+aP)*100)+"%";
@@ -316,8 +326,10 @@ function ledger(A){
  const parts=[["b","지은 기록 건물",A.built],["g","추정으로 지은 집",A.guess],["p","자료 있음, 안 지음",A.plan],["z","용도만 아는 구역",A.zone],["n","기록 거의 없음",A.nodata]];
  $("bar").innerHTML=parts.map(([k,,v])=>`<i class="${k}" style="width:${pc(v)}%"></i>`).join("");
  $("keys").innerHTML=parts.map(([k,n,v])=>`<span class="sw ${k}" style="width:14px;height:10px"></span><span>${n}</span><span class="num">${pc(v).toFixed(1)}%</span>`).join("")
-  +`<span class="sw s" style="width:14px"></span><span>지은 길</span><span class="num">${(streetLen()/1000).toFixed(1)} km</span>`;
- $("guessnote").textContent=guess.length?`이와 별도로 기록 없는 동네에 실측 평면을 본떠 추정으로 지은 집 ${guess.length}채. 진행률 숫자에는 넣지 않음.`:"";
+  +`<span class="sw s" style="width:14px"></span><span>지은 길</span><span class="num">${(streetLen()/1000).toFixed(1)} km</span>`
+  +`<span class="sw aq" style="width:14px"></span><span>지은 수도교 (${LN.filter(b=>b.kind==="aqua").length}구간)</span><span class="num">${(lenOf("aqua")/1000).toFixed(2)} km</span>`
+  +`<span class="sw wl" style="width:14px"></span><span>지은 성벽 (${LN.filter(b=>b.kind==="wall").length}구간)</span><span class="num">${(lenOf("wall")/1000).toFixed(2)} km</span>`;
+ $("guessnote").textContent=(guess.length?`이와 별도로 기록 없는 동네에 실측 평면을 본떠 추정으로 지은 집 ${guess.length}채. `:"")+"추정 집과 수도교, 성벽 같은 선 구조물은 진행률 숫자에 넣지 않고 따로 셈.";
  $("areanote").textContent=`막대는 지형 자료 범위(${((D.terrain.nx-1)*D.terrain.step/1000).toFixed(1)} × ${((D.terrain.nz-1)*D.terrain.step/1000).toFixed(1)} km) 안 땅 ${(L/1e6).toFixed(2)} km² 기준. 건물 면적은 바닥 평면 둘레로 셈.`;
  const gr={A:0,B:1,C:2};
  $("list-plan").innerHTML=plan.sort((a,b)=>gr[a.grade]-gr[b.grade]||area(b)-area(a)).map(b=>`<button class="item" data-go="${esc(b.id)}"><span class="g ${esc(b.grade)}">${esc(b.grade)}</span><span>${esc(short(b.ko))}<small>${esc(b.note||"")}</small></span><span class="sz">${Math.round(area(b)).toLocaleString()} m²</span></button>`).join("");
@@ -330,7 +342,7 @@ function streetLen(){let s=0;for(const v of D.viae)for(let i=1;i<v.pts.length;i+
 
 /* layer toggles */
 const tog=(id,g)=>{$(id).onchange=()=>{$(g).style.display=$(id).checked?"":"none";place()}};
-tog("L-built","g-built");tog("L-guess","g-guess");tog("L-planned","g-planned");tog("L-zones","g-zones");tog("L-viae","g-viae");tog("L-grid","g-grid");$("L-names").onchange=place;
+tog("L-built","g-built");tog("L-guess","g-guess");tog("L-planned","g-planned");tog("L-zones","g-zones");tog("L-viae","g-viae");tog("L-lines","g-lines");tog("L-grid","g-grid");$("L-names").onchange=place;
 $("g-grid").style.display="none";
 
 let stats=null;
