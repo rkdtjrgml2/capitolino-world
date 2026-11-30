@@ -17,7 +17,7 @@
   {"id":"pons_aemilius","ko":"아이밀리우스 다리","la":"Pons Aemilius","cx":-369.8,"cz":278.7,"ang":167,"L":156,"W":9,"grade":"B","note":"기원전 142년. 지금 아치 하나(폰테 로토)만 강 가운데 남음"},
   {"id":"porticus_aemilia","ko":"아이밀리우스 회랑 (강변 창고)","la":"Porticus Aemilia","cx":-851.1,"cz":1330.4,"ang":136,"L":487,"W":60,"grade":"B","note":"엠포리움 항구의 큰 창고. 대리석 지도와 남은 벽으로 크기 확인"},
   {"id":"horologium","ko":"해시계 광장","la":"Horologium Augusti","cx":-419,"cz":-1263,"ang":0,"L":160,"W":75,"grade":"C","note":"오벨리스크 바늘 21.8 m는 기록. 광장 크기 추정"},
-  {"id":"mausoleum_augusti","ko":"아우구스투스 영묘","la":"Mausoleum Augusti","cx":-597,"cz":-1589,"D":87,"grade":"A","note":"원형 지름 87 m. 지금 지형 데이터 범위 북쪽 바깥이라 지형부터 넓혀야 함"},
+  {"id":"mausoleum_augusti","ko":"아우구스투스 영묘","la":"Mausoleum Augusti","cx":-594.3,"cz":-1580.8,"D":87,"grade":"A","note":"원형 지름 87 m. 지금 지형 데이터 범위 북쪽 바깥이라 지형부터 넓혀야 함"},
   {"id":"mausoleum_hadriani","ko":"하드리아누스 영묘 (공사 중)","la":"Mausoleum Hadriani","cx":-1435,"cz":-1256,"ang":0,"L":84,"W":84,"grade":"A","note":"하드리아누스기에는 공사장. 지형 데이터 범위 서쪽 바깥"},
   {"id":"pons_aelius","ko":"아일리우스 다리","la":"Pons Aelius","cx":-1400,"cz":-1120,"ang":75,"L":135,"W":11,"grade":"A","note":"134년 완공. 지금의 산탄젤로 다리"}
  ],

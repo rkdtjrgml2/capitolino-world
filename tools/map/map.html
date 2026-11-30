@@ -185,16 +185,16 @@ const $=id=>document.getElementById(id);
 const PRINT=/print=1/.test(location.search);if(PRINT)document.body.classList.add("print");
 const NS="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
-const EXT={x:-1500,z:-1700,w:3500,h:3800};
-let V={x:-1450,z:-1500,w:3500,h:3400};let D=null;
+const EXT={x:-1750,z:-1850,w:3800,h:3900};
+let V={x:-1720,z:-1820,w:3760,h:3840};let D=null;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const RD=Math.PI/180;
-const CIRC=new Set(["round","tholos","meta"]);
+const CIRC=new Set(["round","tholos","meta","mausAug"]);
 
 /* ---------- shapes ---------- */
 function corners(b,pad=0){const a=(b.ang||0)*RD,c=Math.cos(a),s=Math.sin(a),L=(b.L||10)/2+pad,W=(b.W||10)/2+pad;
  return [[-L,-W],[L,-W],[L,W],[-L,W]].map(([u,v])=>[b.cx+u*c-v*s,b.cz+u*s+v*c])}
-function dims(b){if(b.D&&!b.L)return [b.D,b.D];if(b.type==="concordia")return [45,38];return [b.L||10,b.W||10]}
+function dims(b){if(b.D&&(!b.L||CIRC.has(b.type)))return [b.D,b.D];if(b.type==="concordia")return [45,38];return [b.L||10,b.W||10]}
 function isCirc(b){return CIRC.has(b.type)||(!!b.D&&!b.L)}
 function lineEnds(b){const a=(b.ang||0)*RD,h=(b.L||0)/2;return [[b.cx-h*Math.cos(a),b.cz-h*Math.sin(a)],[b.cx+h*Math.cos(a),b.cz+h*Math.sin(a)]]}
 function shape(b,g,cls){let e;if(b.status==="line"){const [p,q]=lineEnds(b);e=el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:"ln "+b.kind,"vector-effect":"non-scaling-stroke","stroke-width":b.kind==="wall"?6:4},g);e.dataset.id=b.id;return e}const [L,W]=dims(b);const bb=Object.assign({},b,{L,W});
@@ -307,7 +307,7 @@ svg.addEventListener("pointerup",e=>{up(e);if(moved<6){const t=document.elementF
 svg.addEventListener("pointercancel",up);
 $("zin").onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(.6,r.left+r.width/2,r.top+r.height/2)};
 $("zout").onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1/.6,r.left+r.width/2,r.top+r.height/2)};
-$("zhome").onclick=()=>{V={x:-1450,z:-1500,w:3500,h:3400};place();hideInfo()};
+$("zhome").onclick=()=>{V={x:-1720,z:-1820,w:3760,h:3840};place();hideInfo()};
 addEventListener("resize",()=>D&&place());
 
 /* ---------- info card ---------- */
