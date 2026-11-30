@@ -720,7 +720,7 @@ if(EMB){build(EMB.terrain,EMB.zone);
  const api={SPOTS,INSIDE,P,T,Z,heightAt,standAt,blocked,solidAt,rectIn,SACRA,SOLID,SURF,BOXES,COL,COLMESH,scene,camera,insulae:nIns,columns:COL.length,renderer,
   tick(dt,now){if(window.__realTick)window.__realTick(dt,now);
    /* haze opens up with height, so a crow high over the city sees the hills and the river */
-   {const agl=Math.max(0,camera.position.y-heightAt(camera.position.x,camera.position.z));const f=scene.fog;if(f){f.near=Math.max(250,agl*1.6);f.far=Math.max(1500,agl*6)}}updateColumns(camera.position);if(X&&X.tick)X.tick(camera.position,now);updateCard()}};
+   {const agl=Math.max(0,camera.position.y-heightAt(camera.position.x,camera.position.z));const f=scene.fog;if(f){f.near=Math.max(250,agl*2.6);f.far=Math.max(1500,agl*11)}}updateColumns(camera.position);if(X&&X.tick)X.tick(camera.position,now);updateCard()}};
  window.__real=api;if(window.__realReady)window.__realReady(api);return api}
 Promise.all([fetch("real/terrain.json").then(r=>r.json()),fetch("real/zone1.json").then(r=>r.json())]).then(([t,z])=>{
  build(t,z);const fc=[Z.forum.cx,Z.forum.cz];const n=nIns;
