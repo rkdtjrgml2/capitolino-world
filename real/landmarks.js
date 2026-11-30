@@ -2013,6 +2013,52 @@ if(!K.Z.buildings.some(b=>b.id==="saepta_iulia"))K.Z.buildings.push({id:"saepta_
  cert:{pos:"rec",size:"rec",look:"est"},note:"카이사르가 계획하고 아그리파가 서기전 26년 봉헌한 민회 투표장. 서기 80년 화재 뒤 도미티아누스와 하드리아누스가 다시 지음. 판테온 바로 동쪽, 남북 약 310×120 m 트래버틴 울타리, 가운데 열린 마당, 서쪽 아르고나우타이 회랑(뒷벽이 판테온 옆에 남음)과 동쪽 멜레아그로스 회랑, 북쪽 끝 여덟 칸 아케이드, 남쪽 디리비토리움과의 막힌 벽은 기록(포르마 우르비스 조각, 발굴). 이 시대엔 투표보다 사치품 시장과 구경거리 장소. 높이, 기둥 간격, 2층 여부, 조각 배치는 추정"});
 
 /* =====================================================================================================
+   Iseum et Serapeum Campense (sanctuary of Isis and Serapis, rebuilt by Domitian after AD 80, Hadrianic
+   work). Records: Forma Urbis (beside the Saepta: a southern part with a semicircular apse and exedrae, a
+   court with porticoes, an entrance on the east), finds (the Serapeum under Santo Stefano del Cacco, the
+   Isis temple east of Santa Maria sopra Minerva, the Piè di Marmo foot, pairs of small red granite
+   obelisks from Syene now at the Pantheon, the Minerva and elsewhere, sphinxes). About 220 by 70 m, north
+   to south on the grid of the Saepta. Guesses: the elevations, the shape of the Isis temple, heights.
+   ===================================================================================================== */
+MAT.granR=mkS(surface(256,[1/2,1/2],(xc,xh,S,R)=>{xc.fillStyle="#9c5a4c";xc.fillRect(0,0,S,S);speck(xc,S,R,14000,.55,"214,150,130","40,26,24",2.2);speck(xc,S,R,3000,.6,"236,200,190","20,14,14",1);
+ speck(xh,S,R,5000,.1,"180,180,180","90,90,90",1.5)},.15,37),{roughness:.34});
+function obelisk(F,x,y,z,h){const b=h*.1;box(F,"marble",x,y,z,b*2.4,h*.16,b*2.4);box(F,"marbleS",x,y+h*.16,z,b*2.1,h*.04,b*2.1);
+ const g=new THREE.CylinderGeometry(b*.7*Math.SQRT2/2*1.0,b*Math.SQRT2/2,h*.9,4,1);g.rotateY(Math.PI/4);g.translate(0,h*.2+h*.45,0);put(g,"granR",mul(F,M(x,y,z)));
+ const c=new THREE.ConeGeometry(b*.7*Math.SQRT2/2,h*.07,4);c.rotateY(Math.PI/4);c.translate(0,h*1.1+h*.035,0);put(c,"bronze",mul(F,M(x,y,z)))}
+function sphinx(F,x,y,z,rot){const S=mul(F,M(x,y,z),RY(rot));box(S,"marble",0,y*0,0,2.6,.5,1.1);box(S,"granG",.1,.5,0,2.2,.55,.9);box(S,"granG",-.95,.5,0,.7,1.25,.8);box(S,"granG",-1.05,1.75,0,.55,.45,.55)}
+B.iseum=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor,DL=b.L/2,HW=b.W/2;
+ levelRect(b.cx,b.cz,b.ang,b.L+4,b.W+4,Y-.05,8,false);
+ /* the enclosure wall, brick faced with stucco */
+ box(F,"plaster",-DL+.5,Y,0,1,11,b.W);
+ /* north court: porticoes on the long sides, entrance arch on the east side */
+ const xN0=-DL+1,xN1=-30;
+ for(const s of[-1,1])portico(F,xN0,xN1,s,HW-8,7,Y,"granG",7.5,{floor:"paveT"});
+ plane(F,"paveT",(xN0+xN1)/2,Y+.03,0,xN1-xN0,b.W-16,3);
+ const xg=(xN0+xN1)/2;box(F,"plaster",0,Y,HW-.5,b.L,11,1);box(F,"plaster",(-DL+xg-7)/2,Y,-HW+.5,xg-7+DL,11,1);box(F,"plaster",(xg+7+DL)/2,Y,-HW+.5,DL-xg-7,11,1);
+ B.arch({_frame:mul(F,M(xg,Y,-HW+.5)),_y0:Y,L:14,W:4,h:13,cx:0,cz:0,ang:0,front:1});
+ /* the gate wall between the north court and the obelisk court */
+ for(const s of[-1,1])box(F,"plaster",xN1,Y,s*(HW/2+5),1,9,HW-10);
+ /* middle court: obelisks in pairs and sphinxes along the axis, the temple of Isis in the centre */
+ plane(F,"paveT",(xN1+DL)/2,Y+.03,0,DL-xN1,b.W-2,3);
+ for(const x of[-22,-8,22,36])for(const s of[-1,1])obelisk(F,x,Y,s*12,6.3);
+ for(let x=-26;x<40;x+=6)for(const s of[-1,1])sphinx(F,x,Y,s*6,s>0?-Math.PI/2:Math.PI/2);
+ {const Ft=mul(F,M(7,0,0));temple(Ft,Y,{L:18,W:11,pod:2,cH:8,nF:4,plan:"pro",colMat:"granG",gods:[[STATUE,"marbleS",2.4]],id:"isidis"})}
+ /* south end: the Serapeum, a hemicycle with a half dome, flanked by exedrae */
+ const RS=26,xs=DL-RS-1;
+ {const Fs=mul(F,M(xs,0,0));band(Fs,"plaster",RS,Y,13,0,Math.PI,false,40);band(Fs,"marble",RS-.8,Y,13,0,Math.PI,true,40);
+  /* a columned hemicycle inside the wall (the roofing of the Serapeum is not known) */
+  for(let i=1;i<14;i++){const t=i/14*Math.PI;gcol(Fs,Math.sin(t)*(RS-7),Y,Math.cos(t)*(RS-7),9,"granG")}
+  {const g=new THREE.RingGeometry(RS-7.6,RS-.6,40,1,-Math.PI/2,Math.PI);g.rotateX(Math.PI/2);put(g,"coffers",mul(Fs,M(0,Y+9.6,0)));const r=new THREE.RingGeometry(RS-7.6,RS,40,1,-Math.PI/2,Math.PI);r.rotateX(-Math.PI/2);put(r,"tile",mul(Fs,M(0,Y+10.4,0)))}
+  band(Fs,"marbleS",RS-7,Y+9,1.4,0,Math.PI,false,40);band(Fs,"marbleS",RS-7.1,Y+9,1.4,0,Math.PI,true,40);
+  {const g=new THREE.CircleGeometry(RS,32,-Math.PI/2,Math.PI);g.rotateX(-Math.PI/2);put(g,"sectile",mul(Fs,M(0,Y+.04,0)))}
+  box(Fs,"marble",RS*.55,Y,0,4,1.6,6);put(STATUE,"marbleS",mul(Fs,M(RS*.55,Y+1.6,0),RY(-Math.PI/2),SC(3.4,3.4,3.4)));
+  for(const s of[-1,1]){const Fe=mul(Fs,M(-6,0,s*(RS+5)));band(Fe,"plaster",6,Y,11,s>0?Math.PI/2:-Math.PI/2,s>0?Math.PI*1.5:Math.PI/2,false,20)}}
+ b._busy=true};
+NOTREE.iseum=1;
+if(!K.Z.buildings.some(b=>b.id==="iseum_campense"))K.Z.buildings.push({id:"iseum_campense",type:"iseum",ko:"이시스와 세라피스 성역 (이세움 캄펜세)",la:"Iseum et Serapeum Campense",cx:-364,cz:-688,ang:86.1,L:220,W:70,floor:14,
+ cert:{pos:"rec",size:"rec",look:"est"},note:"서기 80년 화재 뒤 도미티아누스가 다시 지은 이집트 신 이시스와 세라피스의 성역. 사이프타 율리아 바로 동쪽, 남북 약 220×70 m. 남쪽 반원 후진과 작은 엑세드라(세라페움, 지붕 모양은 알 수 없어 열주 반원으로 둠, 지금 산토 스테파노 델 카코 아래), 회랑 둘린 마당과 동쪽 입구, 가운데 이시스 신전(산타 마리아 소프라 미네르바 동쪽), 시에네산 붉은 화강암 작은 오벨리스크 쌍과 스핑크스는 기록(포르마 우르비스, 발굴, 지금 판테온과 미네르바 광장의 오벨리스크). 건물 입면, 이시스 신전 모양, 높이는 추정"});
+
+/* =====================================================================================================
    Streets: the recorded Roman streets whose line survives in the modern plan (named in the data below), with
    the Roman section: a carriageway of basalt polygons (selce) between raised footways (crepidines) behind
    travertine kerbs. Centre lines from OSM, averaged over both carriageways of the modern street. Widths are
