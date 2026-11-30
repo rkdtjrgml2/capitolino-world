@@ -49,7 +49,7 @@ addEventListener("keydown",decode,{capture:true});
 /* ---------- footsteps ---------- */
 const GAIT={human:{g:.55,r:1,cad:1.9},deer:{g:.42,r:1.15,cad:2.6},wolf:{g:.36,r:1.2,cad:2.8},boar:{g:.5,r:.9,cad:2.6},
  bear:{g:.85,r:.7,cad:1.6},hare:{g:.22,r:1.4,cad:2.2},crow:{g:.12,r:1.6,cad:3}};
-function surface(x,z,y){const h=heightAt(x,z);if(h<-.25)return "water";
+function surface(x,z,y){if(window.__romeSurface){const r=window.__romeSurface(x,y,z);if(r)return r}const h=heightAt(x,z);if(h<-.25)return "water";
  if(Math.abs(z/G-28.5)<.9&&x/G<-21&&x/G>-67)return "stone";
  if(inForum(x,z,0))return "stone";
  const rd=roadDistM(x/G,z/G);if(rd<1.9)return Math.hypot(x-30,z-40)<280?"stone":"dirt";
@@ -57,7 +57,9 @@ function surface(x,z,y){const h=heightAt(x,z);if(h<-.25)return "water";
 function step(kind,run,heavy){const P=C.P,gt=GAIT[kind]||GAIT.human;const sf=surface(P.x,P.z,P.y);
  const g=gt.g*(run?1.15:1)*(heavy||1),r=gt.r*rnd(.93,1.07);
  if(sf==="water"){S.play("_wade",{g:g*.6,r});return}
- if(sf==="stone")smp("stone",{g:g*1.05,rate:r});
+ if(sf==="basalt"){smp("stone",{g:g*1.2,rate:r*.8,lp:5200});smp("stone",{g:g*.35,rate:r*1.35,at:.012})}/* worn basalt paving: a heavy knock with a short second click of hobnails */
+ else if(sf==="stone")smp("stone",{g:g*1.05,rate:r});
+ else if(sf==="wood")smp("wood",{g:g*.9,rate:r});
  else if(sf==="dirt")smp("gravel",{g:g*.55,rate:r*.72,lp:2600});
  else smp("grass",{g:g*.75,rate:r*1.05,lp:kind==="human"?6000:4000});}
 L._wade=o=>{const ac=S._ctx(),nb=S._noise(),t0=ac.currentTime;const s=ac.createBufferSource();s.buffer=nb;
@@ -73,7 +75,7 @@ function ambInit(){if(A)return A;const ac=S._ctx();if(!ac)return null;const nb=S
  const chain=(src,type,f,q)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q||.7;src.connect(b);return b};
  const gain=(node,v)=>{const g=ac.createGain();g.gain.value=v;node.connect(g);g.connect(out);return g};
  /* wind: two slow layers so gusts never repeat in step */
- const w1=gain(chain(loop(.5),"lowpass",380,.5),0),w2=gain(chain(loop(.37),"bandpass",900,1.6),0);
+ const w1=gain(chain(chain(loop(.5),"lowpass",240,.5),"lowpass",300,.5),0),w2=gain(chain(loop(.37),"bandpass",520,2.2),0);
  /* river: a broad hiss and a lower rumble */
  const rv=ac.createGain();rv.gain.value=0;rv.connect(out);
  {const a=chain(loop(1),"bandpass",1100,.6),b=chain(loop(.8),"lowpass",320,.7);const ga=ac.createGain(),gb=ac.createGain();ga.gain.value=.6;gb.gain.value=.9;a.connect(ga);b.connect(gb);ga.connect(rv);gb.connect(rv)}
@@ -97,8 +99,8 @@ function hammer(){const ac=A.ac;for(let i=0;i<(Math.random()<.5?2:3);i++){const 
  const e=ac.createGain();e.gain.setValueAtTime(.0001,t0);e.gain.exponentialRampToValueAtTime(.022,t0+.003);e.gain.exponentialRampToValueAtTime(.0001,t0+.35);o.connect(e);e.connect(A.out);o.start(t0);o.stop(t0+.4)}}
 function ambience(now,P,play){if(!ambInit())return;const on=play&&!S.muted&&!document.hidden&&A.ac.state==="running";setT(A.out.gain,on?1:0,.6);if(!on)return;
  const x=P.x,z=P.z,alt=Math.max(0,P.y-Math.max(heightAt(x,z),0));const fish=P.kind==="fish";
- if(now>A.gustAt){A.gustAt=now+rnd(1500,4000);const base=.05+Math.min(.12,alt*.004);const gust=Math.random()<.25?rnd(1.6,2.4):rnd(.6,1.2);
-  setT(A.w1.gain,fish?0:base*gust,1.2);setT(A.w2.gain,fish?0:base*.35*gust,1.5)}
+ if(now>A.gustAt){A.gustAt=now+rnd(1500,4000);const base=.025+Math.min(.04,alt*.0012);const gust=Math.random()<.2?rnd(1.3,1.7):rnd(.6,1.1);
+  setT(A.w1.gain,fish?0:base*gust,2.5);setT(A.w2.gain,fish?0:base*.12*gust,3)}
  if(now>A.waterAt){A.waterAt=now+500;A.water=fish?0:waterDist(x,z)}
  setT(A.rv.gain,fish?.04:.2*Math.max(0,1-A.water/55),.8);
  const fd=forumDist(x,z),crowd=.2*Math.max(0,1-fd/70)*(fish?0:1);setT(A.cr.gain,crowd,.8);
