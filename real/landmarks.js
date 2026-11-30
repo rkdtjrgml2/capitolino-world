@@ -2076,6 +2076,8 @@ B.insula=function(b){const F=frame(b.cx,b.cz,b.ang,0),L=b.L,W=b.W,o=b.ins,R=rnd(
   if(b.floor!=null)Y=b.floor;b._Y=Y;
  const wm=o.mat||"brickO",G=o.ground||5,FH=o.fh||3.3,N=o.floors||4,H=G+N*FH,t=.6;
  {const a=b.ang*Math.PI/180,sh=fr*4;levelRect(b.cx-Math.sin(a)*sh,b.cz+Math.cos(a)*sh,b.ang,L+4,W+8,Y-.05,5,true)}
+ /* a paved strip joins the footway of the street to the shop thresholds */
+ if(o.strip)plane(F,"paveT",0,Y+.3,fr*(W/2+o.strip/2),L,o.strip+.1,2);
  /* side walls and back wall, full height */
  for(const s of[-1,1])box(F,wm,s*(L/2-t/2),Y,0,t,H,W);
  box(F,wm,0,Y,-fr*(W/2-t/2),L,H,t);
@@ -2146,10 +2148,12 @@ B.domus=function(b){const F=frame(b.cx,b.cz,b.ang,0),L=b.L,W=b.W,o=b.dom,fr=o.fr
  {const sh=fr*2;levelRect(b.cx-sa*sh,b.cz+ca*sh,b.ang,L+2,W+4,Y-.05,4,true)}
  /* depth d from the street front to local z */
  const Z=d=>fr*(W/2-d);const zc=(d0,d1)=>(Z(d0)+Z(d1))/2;
- const H1=o.h||6.4,H2=o.h2||9.6,G=4.2,fa=o.fauces||3,sd=o.shopD||6,a1=sd+(o.atrium||12),t1=a1+(o.tab||5),p1=W-(o.back||6.5);
+ const H1=o.h||6.4,H2=o.h2||9.6,G=4.2,fa=o.fauces||3,sd=o.shopD||6,a1=sd+(o.atrium||12),t1=a1+(o.tab||5);let p1=W-(o.back||6.5);
+ const pw0=Math.min(2.8,(L-1)/4),hasP=p1-t1>=2*pw0+3;if(!hasP)p1=t1;
  const xi=L/2-t;/* inner face of the side walls */
  /* the house stands on a brick footing where the ground falls away behind */
  box(F,"brickO",0,Y-6,0,L,6,W);
+ if(o.strip)plane(F,"paveT",0,Y+.3,fr*(W/2+o.strip/2),L,o.strip+.1,2);
  /* outer walls: stuccoed, painted inside */
  for(const s of[-1,1])box(F,"stucco",s*(L/2-t/2),Y,zc(sd,W),t,H1,W-sd);
  for(const s of[-1,1])box(F,"stucco",s*(L/2-t/2),Y,zc(0,sd),t,H2,sd);
@@ -2184,12 +2188,12 @@ B.domus=function(b){const F=frame(b.cx,b.cz,b.ang,0),L=b.L,W=b.W,o=b.dom,fr=o.fr
  /* tablinum between atrium and peristyle, a passage (andron) beside it */
  const tw=Math.min(4.6,L-2*t-5.2),ax=-(xi-1.1);
  wallX(F,"fresco",-xi,xi,Z(a1),Y,H1,.3,[{c:0,w:tw,h:5},{c:ax,w:1.2,h:2.8}]);
- wallX(F,"fresco",-xi,xi,Z(t1),Y,H1,.3,[{c:0,w:tw,h:4.4},{c:ax,w:1.2,h:2.8}]);
+ if(hasP)wallX(F,"fresco",-xi,xi,Z(t1),Y,H1,.3,[{c:0,w:tw,h:4.4},{c:ax,w:1.2,h:2.8}]);
  for(const s of[-1,1])wallZ(F,"fresco",Math.min(Z(a1),Z(t1)),Math.max(Z(a1),Z(t1)),s*(tw/2+.15),Y,H1,.3,s>0?[{c:zc(a1,t1),w:1,h:2.4}]:[]);
  plane(F,"sectile",0,Y+.03,zc(a1,t1),L-2*t,t1-a1,2.4);
  box(F,"tile",0,Y+H1,zc(a1,t1),L-2*t,.3,t1-a1);
  /* peristyle: a garden with a colonnade on three sides, the walks roofed */
- const pw=Math.min(2.8,(L-2*t)/4),gx=xi-pw,g0=t1+pw,g1=p1-pw;
+ if(hasP){ const pw=Math.min(2.8,(L-2*t)/4),gx=xi-pw,g0=t1+pw,g1=p1-pw;
  plane(F,"paveT",0,Y+.03,zc(t1,p1),L-2*t,p1-t1,2);
  plane(F,"lawn",0,Y+.06,zc(g0,g1),2*gx,g1-g0,3);
  {const nc=Math.max(2,Math.round((g1-g0)/2.6));for(let i=0;i<=nc;i++){const d=g0+i*(g1-g0)/nc;for(const s of[-1,1])column(F,s*gx,Y,Z(d),3.8,"ion")}
@@ -2197,7 +2201,7 @@ B.domus=function(b){const F=frame(b.cx,b.cz,b.ang,0),L=b.L,W=b.W,o=b.dom,fr=o.fr
   for(const s of[-1,1])box(F,"stucco",s*gx,Y+3.8,zc(g0,g1),.5,.45,g1-g0+.5);box(F,"stucco",0,Y+3.8,Z(g1),2*gx+.5,.45,.5);box(F,"stucco",0,Y+3.8,Z(g0),2*gx+.5,.45,.5);
   for(const s of[-1,1])box(F,"tile",s*(gx+pw/2),Y+4.25,zc(t1,p1),pw+.4,.25,p1-t1);box(F,"tile",0,Y+4.25,zc(g1,p1),2*gx,.25,p1-g1);
   /* a small basin in the garden */
-  box(F,"travertine",0,Y,Z((g0+g1)/2),1.6,.4,1.6);plane(F,"water",0,Y+.38,Z((g0+g1)/2),1.3,1.3)}
+  box(F,"travertine",0,Y,Z((g0+g1)/2),1.6,.4,1.6);plane(F,"water",0,Y+.38,Z((g0+g1)/2),1.3,1.3)}}
  /* back rooms: the oecus open to the garden between two small rooms */
  const ow=Math.min(5.4,L-2*t-5);
  wallX(F,"fresco",-xi,xi,Z(p1),Y,H1,.3,[{c:0,w:ow-1.4,h:4.2},{c:-(ow/2+(xi-ow/2)/2),w:1,h:2.4},{c:ow/2+(xi-ow/2)/2,w:1,h:2.4}]);
@@ -2210,13 +2214,14 @@ NOTREE.domus=1;
 const _insula=B.insula;
 B.insula=function(b){const o=b.ins;if(!o.arc)return _insula(b);
  const fr=o.front||1,d=o.arc,a=b.ang*Math.PI/180,sh=-fr*d/2;
- const nb=Object.assign({},b,{cx:b.cx-Math.sin(a)*sh,cz:b.cz+Math.cos(a)*sh,W:b.W-d,ins:Object.assign({},o,{arc:0})});
+ const nb=Object.assign({},b,{cx:b.cx-Math.sin(a)*sh,cz:b.cz+Math.cos(a)*sh,W:b.W-d,ins:Object.assign({},o,{arc:0,strip:0})});
  _insula(nb);const Y=nb._Y!=null?nb._Y:K.heightAt(b.cx,b.cz);
  const F=frame(b.cx,b.cz,b.ang,0),L=b.L,zf=fr*(b.W/2-.4),zb=fr*(b.W/2-d/2),G=o.ground||5,n=Math.round(L/3.6);
  for(let i=0;i<=n;i++){const x=-L/2+.45+i*(L-.9)/n;box(F,o.mat||"brickO",x,Y,zf,.9,G-.2,.8)}
  box(F,"travertine",0,Y+G-.9,zf,L,.5,.85);box(F,o.mat||"brickO",0,Y+G-.4,zf,L,.6,.8);
  box(F,"plaster",0,Y+G-.25,zb,L,.3,d);box(F,"travertine",0,Y+G+.05,zf,L,.9,.3);
  plane(F,"paveT",0,Y+.04,zb,L,d,2);
+ if(o.strip)plane(F,"paveT",0,Y+.3,fr*(b.W/2+o.strip/2),L,o.strip+.1,2);
  b._busy=true};
 B.liviae=function(b){const F=frame(b.cx,b.cz,b.ang,0),DL=b.L/2,a=b.ang*Math.PI/180;
  /* the court sits back from the street by the depth of the stair */
@@ -2306,6 +2311,59 @@ B.viae=function(){const blk=K.Z.buildings.filter(b=>b.type!=="viae"&&b.L&&b.W).m
    if(ny<-1e-6&&k!=="travertine"){const tx=pa.getX(i+1),ty=pa.getY(i+1),tz=pa.getZ(i+1);pa.setXYZ(i+1,pa.getX(i+2),pa.getY(i+2),pa.getZ(i+2));pa.setXYZ(i+2,tx,ty,tz)}}
   ng.computeVertexNormals();put(ng,k,M(0,0,0))}};
 NOTREE.viae=0;
+/* =====================================================================================================
+   The Subura: the crowded valley of houses between the Viminal, the Cispian and the Oppian (Juvenal 3,
+   Martial 12.18). No single house here is recorded apart from those on the marble plan, so each lot along
+   the clivus Suburanus and the vicus Patricius takes one measured plan of the same date and is sized from it:
+   Ostia, Casa di Diana (four storeys round a court, balcony on corbels); Ostia, Casa dei Dipinti (three
+   storeys, no court); Ostia, Case a Giardino (tall narrow apartment blocks); Pompeii, Casa del Poeta Tragico
+   and Casa del Menandro (atrium and peristyle); Herculaneum, Casa Sannitica (atrium house without peristyle).
+   Insulae after the fire of AD 64 had porticoes on the street by Nero's rule (Tacitus, Annals 15.43), so
+   many of them do here. Lot width, depth, storeys, shops and finish change from lot to lot within the range
+   of the model. Every card names its model and marks position, size and look as estimates.
+   ===================================================================================================== */
+{const MODELS=[
+  {k:"diana",w:30,type:"insula",ko:"오스티아 디아나의 집",L:[22,30],W:[18,22],ins:R=>({floors:4+(R()<.3?1:0),ground:5,fh:3.2,court:7,balcony:R()<.7,shutters:.35,bay:3.1}),
+   note:"4층 이상, 안마당과 우물, 길 쪽 상점과 벽돌 받침 위 발코니(오스티아 디아나의 집 실측)"},
+  {k:"dipinti",w:25,type:"insula",ko:"오스티아 그림의 집",L:[24,34],W:[14,18],ins:R=>({floors:3,ground:5.2,fh:3.4,shutters:.5,bay:3.4,skip:.08}),
+   note:"3층, 안마당 없이 큰 방들, 길 쪽 상점(오스티아 그림의 집 실측)"},
+  {k:"giardino",w:20,type:"insula",ko:"오스티아 정원 주택",L:[28,40],W:[12,15],ins:R=>({floors:4,ground:4.6,fh:3.1,shutters:.3,bay:2.8}),
+   note:"좁고 긴 4층 공동주택, 층마다 창이 촘촘함(오스티아 정원 주택 실측)"},
+  {k:"poeta",w:12,type:"domus",ko:"폼페이 비극 시인의 집",L:[13,16],W:[34,40],dom:R=>({atrium:10+R()*2,tab:4,back:5.5}),
+   note:"입구 양옆 상점, 아트리움, 타블리눔, 열주 정원(폼페이 비극 시인의 집 실측)"},
+  {k:"menandro",w:5,type:"domus",ko:"폼페이 메난드로스의 집",L:[19,23],W:[40,46],dom:R=>({atrium:13,tab:5,back:7,h:7.2,h2:10}),
+   note:"큰 아트리움과 넓은 열주 정원, 뒤쪽 큰 방(폼페이 메난드로스의 집 실측)"},
+  {k:"sannitica",w:8,type:"domus",ko:"헤르쿨라네움 삼니움 사람의 집",L:[10,12],W:[20,24],dom:R=>({atrium:9,tab:4,back:4,shopD:5}),
+   note:"열주 정원 없이 아트리움과 뒤쪽 방만 있는 작은 집(헤르쿨라네움 삼니움 사람의 집 실측)"}];
+ const tot=MODELS.reduce((a,m)=>a+m.w,0);
+ const pick=R=>{let r=R()*tot;for(const m of MODELS){r-=m.w;if(r<=0)return m}return MODELS[0]};
+ const rects=K.Z.buildings.filter(b=>b.L&&b.W&&b.cx>-99000).map(b=>({cx:b.cx,cz:b.cz,a:(b.ang||0)*Math.PI/180,hl:b.L/2+2,hw:b.W/2+2}));
+ const corners=r=>{const c=Math.cos(r.a),s=Math.sin(r.a);return [[-1,-1],[1,-1],[1,1],[-1,1],[0,0]].map(([u,v])=>[r.cx+u*r.hl*c-v*r.hw*s,r.cz+u*r.hl*s+v*r.hw*c])};
+ const inR=(r,x,z)=>{const c=Math.cos(r.a),s=Math.sin(r.a),dx=x-r.cx,dz=z-r.cz;return Math.abs(dx*c+dz*s)<r.hl&&Math.abs(-dx*s+dz*c)<r.hw};
+ const hit=(q)=>rects.some(r=>corners(q).some(([x,z])=>inR(r,x,z))||corners(r).some(([x,z])=>inR(q,x,z)));
+ const STREETS=[["Clivus Suburanus","클리부스 수부라누스"],["Vicus Patricius","비쿠스 파트리키우스"]];
+ let nLot=0;
+ STREETS.forEach(([la,ko],si)=>{const v=VIAE.find(r=>r.la===la);if(!v)return;const P=v.pts;
+  /* arc length table */
+  const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const TL=S[S.length-1];
+  const at=s=>{s=Math.max(0,Math.min(TL,s));let i=1;while(i<S.length-1&&S[i]<s)i++;const t=(s-S[i-1])/((S[i]-S[i-1])||1);return [P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t]};
+  for(const side of[1,-1]){const R=rnd(9001+si*77+(side>0?0:13));let s=4+R()*4;
+   while(s<TL-6){const m=pick(R);const L=m.L[0]+R()*(m.L[1]-m.L[0]),W=m.W[0]+R()*(m.W[1]-m.W[0]);
+    const sc=s+L/2;if(sc+L/2>TL-2)break;
+    const A=at(sc-L/2),B2=at(sc+L/2),C=at(sc);let tx=B2[0]-A[0],tz=B2[1]-A[1];const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;const nx=-tz,nz=tx;
+    const arc=m.type==="insula"&&R()<.5?3.2:0,off=v.cw+v.sw+1.4+W/2;
+    const cx=C[0]+nx*off*side,cz=C[1]+nz*off*side,ang=Math.atan2(tz,tx)*180/Math.PI;
+    const q={cx,cz,a:ang*Math.PI/180,hl:L/2+.4,hw:W/2+.4};
+    let ok=!hit(q);
+    if(ok){const hs=corners(q).map(([x,z])=>K.heightAt(x,z));const lo=Math.min(...hs),hi=Math.max(...hs);if(lo<8.5||hi-lo>8)ok=false}
+    if(ok)ok=corners({cx,cz,a:q.a,hl:L/2-.5,hw:W/2-.5}).every(([x,z])=>K.roadDist(x,z)>.6);
+    if(ok){rects.push(q);nLot++;const id="subura_"+si+(side>0?"a":"b")+"_"+nLot;const seed=Math.floor(R()*1e6)+1;
+     const e={id,type:m.type,ko:ko+" 길가의 "+(m.type==="insula"?"공동주택":"아트리움 집")+" ("+m.ko+" 평면)",la:(m.type==="insula"?"Insula":"Domus")+" in Subura ("+m.k+")",cx:+cx.toFixed(1),cz:+cz.toFixed(1),ang:+ang.toFixed(1),L:+L.toFixed(1),W:+W.toFixed(1),
+      cert:{pos:"est",size:"est",look:"est"},note:"수부라 동네의 집. 이 자리의 집 하나하나는 기록이 없어, 같은 시대 실측 평면 하나를 골라 그 범위 안에서 크기와 층수를 바꿔 지음: "+m.note+(arc?". 길 쪽 아케이드는 64년 대화재 뒤 네로의 건축 규정(타키투스 연대기 15.43)":"")};
+     if(m.type==="insula")e.ins=Object.assign({seed,front:-side,strip:1.4,mat:R()<.8?"brickO":"stucco"},m.ins(R),arc?{arc}:{});else e.dom=Object.assign({seed,front:-side,strip:1.4},m.dom(R));
+     K.Z.buildings.push(e)}
+    s+=L+.8+R()*2.2}}});
+ console.log("[real] subura lots",nLot)}
 if(!K.Z.buildings.some(b=>b.id==="viae"))K.Z.buildings.push({id:"viae",type:"viae",ko:"로마의 길",la:"Viae",cx:-99999,cz:-99999,ang:0,L:1,W:1,floor:0,cert:{pos:"rec",size:"est",look:"rec"},note:"기록된 고대 길"});
 
 for(const k in K.MAT)if(K.MAT[k]&&!K.MAT[k].name)K.MAT[k].name=k;/* material names, for profiling */
