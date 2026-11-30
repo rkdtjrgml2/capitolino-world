@@ -36,8 +36,8 @@ function clearAir(){const f=scene.fog;if(!f||f.userData||softGPU())return;f.user
  const kN=2.4,kF=2.1;let n=f.near*kN,fa=Math.min(f.far*kF,3600);
  Object.defineProperty(f,"near",{configurable:true,get(){return n},set(v){n=v*kN}});
  Object.defineProperty(f,"far",{configurable:true,get(){return fa},set(v){fa=Math.min(v*kF,3600)}});
- f.color.set(0xb3cfe6);if(scene.background&&scene.background.isColor)scene.background.copy(f.color);
- const sky=scene.userData.romeSky;if(sky&&sky.material.uniforms){const u=sky.material.uniforms;u.top.value.set(0x2563bd);u.mid.value.set(0x86b6e3);u.bot.value=f.color}}
+ f.color.set(0xa4c6ec);if(scene.background&&scene.background.isColor)scene.background.copy(f.color);
+ const sky=scene.userData.romeSky;if(sky&&sky.material.uniforms){const u=sky.material.uniforms;u.top.value.set(0x1a5cc6);u.mid.value.set(0x68a6e6);u.bot.value=f.color}}
 clearAir();
 
 function groundSplat(m){
@@ -52,11 +52,13 @@ function groundSplat(m){
     vec3 g=texture2D(tG,q/5.).rgb,y=texture2D(tY,q/6.).rgb,e=texture2D(tE,q/4.).rgb,rk=texture2D(tR,q/7.).rgb;
     g=mapTexelToLinear(vec4(g,1.)).rgb;y=mapTexelToLinear(vec4(y,1.)).rgb;e=mapTexelToLinear(vec4(e,1.)).rgb;rk=mapTexelToLinear(vec4(rk,1.)).rgb;
     vec3 vc=vColor;float rg=vc.r/max(vc.g,.001);
-    float wE=smoothstep(1.08,1.22,rg),wY=smoothstep(.72,.95,rg)*.5*(1.-wE);
+    float wE=smoothstep(1.08,1.22,rg),wY=smoothstep(.8,1.,rg)*.3*(1.-wE);
     float n1=lkV(q*.035),n2=lkV(q*.11+7.3),n3=lkV(q*.6);
-    wY=max(wY,smoothstep(.62,.78,n1)*.45*(1.-wE));
-    float lkPa=smoothstep(.64,.74,n2*.7+n3*.3);wE=max(wE,lkPa*.7);
+    wY=max(wY,smoothstep(.7,.82,n1)*.22*(1.-wE));
+    float lkPa=smoothstep(.7,.78,n2*.7+n3*.3);wE=max(wE,lkPa*.5);
     float wR=smoothstep(.12,.32,1.-lkUp);
+    /* living green like the first hill map: the photo keeps only its blade detail, the hue is a fresh meadow green */
+    float lg=dot(g,vec3(.2126,.7152,.0722))/.144;g=vec3(.072,.25,.03)*mix(1.,lg,.75);
     vec3 c=mix(g,y,wY);c=mix(c,e,wE);c=mix(c,rk,wR);
     c*=.86+.28*lkV(q*.02+3.1);
     diffuseColor.rgb*=c*1.75;}`)
