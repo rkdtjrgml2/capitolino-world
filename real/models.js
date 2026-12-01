@@ -15,8 +15,14 @@
 (function(){
 "use strict";
 const LIST={
- colosseum:{glb:"assets/rome/colosseum.glb?v=20261201a",lm:"assets/rome/colosseum_lm.jpg?v=20261201a",lmScale:1.25,lmSmall:"assets/rome/colosseum_lm_s.jpg?v=20261201a",far:"assets/rome/colosseum_far.glb?v=20261201a",farD:420}
+ colosseum:{glb:"assets/rome/colosseum.glb?v=20261201a",lm:"assets/rome/colosseum_lm.jpg?v=20261201a",lmScale:1.25,lmSmall:"assets/rome/colosseum_lm_s.jpg?v=20261201a",far:"assets/rome/colosseum_far.glb?v=20261201a",farD:420},
+ circus_max:{glb:"assets/rome/circus.glb?v=20261201a",lm:"assets/rome/circus_lm.jpg?v=20261201a",lmScale:1.25,lmSmall:"assets/rome/circus_lm_s.jpg?v=20261201a",far:"assets/rome/circus_far.glb?v=20261201a",farD:450},
+ /* the Forum Romanum: one model and one light map for the buildings round the square, so they shade one another */
+ forum:{ids:["tabularium","saturni","vespasiani","concordiae","consentes","carcer","rostra","curia","aemilia","iulia","castoris","divi_iulii","vestae","regia","severi","atrium_vestae","umbilicus","milliarium","lapis_niger","lacus_curtius","lacus_iuturnae"],
+  cx:119.5,cz:-66.2,glb:"assets/rome/forum.glb?v=20261201a",lm:"assets/rome/forum_lm.jpg?v=20261201a",lmScale:1.25,lmSmall:"assets/rome/forum_lm_s.jpg?v=20261201a",far:"assets/rome/forum_far.glb?v=20261201a",farD:380}
 };
+/* building id -> its entry; an entry without ids is one building of that id */
+const BY={};for(const k in LIST){const L=LIST[k];L.key=k;L.drawn=[];for(const id of L.ids||[k])BY[id]=L}
 const prev=window.RomeExtra;
 window.RomeExtra=function(K){let X={};if(prev)try{X=prev(K)||{}}catch(e){console.warn("[models] previous",e)}
  try{install(K)}catch(e){console.warn("[models]",e)}return X};
@@ -32,16 +38,16 @@ function install(K){
  const load=u=>draco().then(()=>new Promise((ok,no)=>loader.load(u,ok,undefined,no)));
  const touch=matchMedia("(pointer:coarse)").matches;
  const texL=new THREE.TextureLoader();
- const types=new Set();for(const b of K.Z.buildings)if(LIST[b.id])types.add(b.type);
+ const types=new Set();for(const b of K.Z.buildings)if(BY[b.id])types.add(b.type);
  for(const t of types){const f=K.B[t];if(!f)continue;
-  K.B[t]=function(b){const L=LIST[b.id];if(!L)return f.apply(this,arguments);
+  K.B[t]=function(b){const L=BY[b.id];if(!L)return f.apply(this,arguments);
    const n0={};for(const k in K.BUCKET)n0[k]=K.BUCKET[k].length;
    const r=f.apply(this,arguments);
    const own=[];for(const k in K.BUCKET){const a=n0[k]||0;if(K.BUCKET[k].length>a)own.push([k,K.BUCKET[k].splice(a)])}
    /* the solid world and the stand in: one mesh per material, exactly what the builder laid */
-   const drawn=[];for(const [k,list] of own){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);g.computeBoundingSphere();
+   const drawn=L.drawn;for(const [k,list] of own){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);g.computeBoundingSphere();
     const m=new THREE.Mesh(g,K.MAT[k]);m.castShadow=m.receiveShadow=true;m.userData.model=b.id;K.scene.add(m);K.COLMESH.push(m);drawn.push(m)}
-   bring(b,L,drawn);return r}}
+   if(!L.started){L.started=true;bring(L.ids?{id:L.key,cx:L.cx,cz:L.cz}:b,L,drawn)}return r}}
 
  /* indirect light comes only from the light map: ambient, hemisphere and the sky environment's diffuse part are zeroed,
     and the sky reflection is dimmed where the map says the sky is hidden */
@@ -50,7 +56,7 @@ function install(K){
    "#if defined( RE_IndirectDiffuse ) && defined( STANDARD ) && defined( USE_LIGHTMAP )"," iblIrradiance=vec3(0.);",
    " radiance*=clamp(dot(lightMapIrradiance,vec3(.3,.5,.2))*.55,0.,1.);","#endif"].join("\n"))}
  const LOOK={trav:3,tufa:2,brick:2,stucco:2,marble:1.5,planks:2,sand:1.8,granite:1.9};
- const USE={cTrav:"trav",colNum:null,cTufa:"tufa",cBrick:"brick",cStucco:"stucco",cMarb:"marble",cMarbR:"marble",marbleS:"marble",cWood:"planks",cWoodR:"planks",sand:"sand",cGran:"granite"};
+ const USE={seat:"trav",travertine:"trav",marble:"marble",tufa:"tufa",brick:"brick",plaster:"stucco",wood:"planks",cTrav:"trav",colNum:null,cTufa:"tufa",cBrick:"brick",cStucco:"stucco",cMarb:"marble",cMarbR:"marble",marbleS:"marble",cWood:"planks",cWoodR:"planks",sand:"sand",cGran:"granite"};
  const TINT={cMarbR:0xd8d0c2,cWoodR:0xc8b8a0};
  const TX={};const maxA=Math.min(8,K.renderer.capabilities.getMaxAnisotropy());
  function look(n){if(TX[n])return TX[n];const m=LOOK[n],one=(s,srgb)=>{const t=texL.load("assets/look/ph_"+n+"_"+s+".webp");t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/m,1/m);t.anisotropy=maxA;if(srgb)t.encoding=THREE.sRGBEncoding;return t};
@@ -60,7 +66,7 @@ function install(K){
  function dress(root,lm,b,L){const seen=new Map();
   root.traverse(o=>{if(!o.isMesh)return;const name=(o.material&&o.material.name||"").replace(/\.\d+$/,"");const base=K.MAT[name];
    if(base){let m=seen.get(name);if(!m){m=base.clone();scan(m,name);const prevOBC=base.onBeforeCompile;
-     if(lm&&o.geometry.attributes.uv2){m.lightMap=lm;m.lightMapIntensity=L.lmScale||1;
+     if(lm&&o.geometry.attributes.uv2&&!base.transparent){m.lightMap=lm;m.lightMapIntensity=L.lmScale||1;
       m.onBeforeCompile=function(sh,r){if(prevOBC)prevOBC.call(this,sh,r);patch(sh)};m.customProgramCacheKey=()=>"lm|"+(base.customProgramCacheKey?base.customProgramCacheKey():"")}
      else m.onBeforeCompile=prevOBC;
      seen.set(name,m)}o.material=m}

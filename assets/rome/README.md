@@ -8,6 +8,8 @@ Ready to reuse in other scenes (the expo hall, videos). One building per file, m
 | colosseum_far.glb | the same, 20 percent of the triangles, for far views | same | 78k | 1.8 MB |
 | colosseum_lm.jpg | baked indirect light (sky and bounce, without direct sun) for uv2 of both models; value times 1.25 is irradiance, sRGB | | 4096 px | |
 | colosseum_lm_s.jpg | the same at 2048 px for phones | | | |
+| forum.glb, forum_far.glb, forum_lm.jpg, forum_lm_s.jpg | Forum Romanum, 21 buildings round the square (Tabularium, temples of Saturn, Vespasian, Concord, Castor, Divus Julius, Vesta, Curia, Basilicas Aemilia and Julia, Rostra, Arch of Severus, Regia, House of the Vestals and the small monuments), baked together | map point cx 119.5, cz -66.2, sea level, no rotation (each building already in place) | 171k / 43k | 2.9 + 0.9 MB |
+| circus.glb, circus_far.glb, circus_lm.jpg, circus_lm_s.jpg | Circus Maximus as rebuilt by Trajan (cavea, carceres, spina with the obelisk, metae, arch of Titus) | building centre cx 174, cz 658, sea level, rotate 36.4 degrees about y | 484k / 97k | 8.1 + 2.1 MB |
 
 How to use in three.js (r128): GLTFLoader with DRACOLoader (decoder https://www.gstatic.com/draco/versioned/decoders/1.4.1/).
 Each mesh's material name is the Rome material key (cTrav travertine, cTufa tufa, cBrick brick, cStucco plaster,
