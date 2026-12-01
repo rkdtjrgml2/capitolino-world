@@ -131,20 +131,22 @@ function tickPlayer(dt){const P=R.P;if(!lastP)lastP={x:P.x,z:P.z};
 /* ---------- citizens of the Forum ---------- */
 const NPC=[];let FR=null;
 function inFR(x,z){return R.rectIn(FR,x,z)}
+/* stand on what is drawn: climb from the bare terrain up through paving, kerbs and steps that a person could step onto (user 2026-12-01: citizens stood sunk in the paving because they were placed on the terrain under it and never moved) */
+function climb(x,z,y){if(y==null)y=R.heightAt(x,z);for(let i=0;i<8;i++){const n=R.standAt(x,z,y);if(n<=y+.002)break;y=n}return y}
 function freePoint(){for(let k=0;k<40;k++){let x,z;
   if(RAND()<.7){const u=(RAND()-.5)*FR.L*.92,v=(RAND()-.5)*FR.W*.9,c=Math.cos(FR.a),s=Math.sin(FR.a);x=FR.cx+u*c-v*s;z=FR.cz+u*s+v*c}
   else{const S=R.SACRA,i=Math.floor(RAND()*(S.length-1)),t=RAND();x=S[i][0]+(S[i+1][0]-S[i][0])*t+(RAND()-.5)*8;z=S[i][1]+(S[i+1][1]-S[i][1])*t+(RAND()-.5)*8}
-  const y=R.heightAt(x,z);if(!R.blocked(x,z,y))return [x,z]}
+  const y=climb(x,z);if(!R.blocked(x,z,y))return [x,z]}
  return [FR.cx,FR.cz]}
 function setupCrowd(){const fa=R.Z.forum.ang*Math.PI/180;FR={cx:R.Z.forum.cx+Math.cos(fa)*60,cz:R.Z.forum.cz+Math.sin(fa)*60,a:fa,L:300,W:95};
  for(let i=0;i<NPC_N;i++){const look=LOOKS[i%10<3?0:i%10<4?1:i%10<6?2:i%10<7?3:i%10<9?4:5];
   /* a limited palette keeps the geometry count small: colors repeat across the crowd */
   const key=look.key+"_"+(i%7);const I=makePerson(look,colorsFor(look),key);
-  let [x,z]=freePoint();if(Math.hypot(x-R.P.x,z-R.P.z)<4){x+=6;z+=6}const n={I,x,z,y:R.heightAt(x,z),tx:x,tz:z,wait:RAND()*6,speed:1.05+RAND()*.45,yaw:RAND()*6.28,mode:"idle",skip:i%2};
+  let [x,z]=freePoint();if(Math.hypot(x-R.P.x,z-R.P.z)<4){x+=6;z+=6}const n={I,x,z,y:climb(x,z),tx:x,tz:z,wait:RAND()*6,speed:1.05+RAND()*.45,yaw:RAND()*6.28,mode:"idle",skip:i%2};
   I.holder.visible=false;R.scene.add(I.holder);NPC.push(n);
   if(RAND()<.25)n.talk=1}
  /* a few pairs stand and talk */
- for(let i=0;i+1<NPC.length;i+=9){const a=NPC[i],b=NPC[i+1];b.x=a.x+1.1;b.z=a.z+.4;b.y=R.standAt(b.x,b.z,a.y+.5);a.pair=b;b.pair=a;a.wait=b.wait=20+RAND()*40}}
+ for(let i=0;i+1<NPC.length;i+=9){const a=NPC[i],b=NPC[i+1];b.x=a.x+1.1;b.z=a.z+.4;b.y=climb(b.x,b.z,Math.min(a.y,R.heightAt(b.x,b.z)));a.pair=b;b.pair=a;a.wait=b.wait=20+RAND()*40}}
 function tickCrowd(dt,now){const cam=R.camera.position,P=R.P;
  for(const n of NPC){
   if(n.wait>0){n.wait-=dt;if(n.pair){const o=n.pair;n.yaw=Math.atan2(o.x-n.x,o.z-n.z)}
@@ -154,7 +156,7 @@ function tickCrowd(dt,now){const cam=R.camera.position,P=R.P;
    else if(Math.hypot(n.x-P.x,n.z-P.z)<1.3&&!P.fly){n.wait=1.5;n.tx=n.x;n.tz=n.z}
    else{const st=Math.min(d,n.speed*dt),nx=n.x+dx/d*st,nz=n.z+dz/d*st;
     if(R.blocked(nx,nz,n.y)){n.wait=1+RAND()*2;n.tx=n.x;n.tz=n.z}
-    else{n.x=nx;n.z=nz;n.y=R.standAt(nx,nz,n.y);const ty=Math.atan2(dx,dz);let dy=ty-n.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));n.yaw+=dy*Math.min(1,dt*6)}}
+    else{n.x=nx;n.z=nz;n.y=climb(nx,nz,R.standAt(nx,nz,n.y));const ty=Math.atan2(dx,dz);let dy=ty-n.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));n.yaw+=dy*Math.min(1,dt*6)}}
    n.mode=n.wait>0?"idle":"walk"}
   n.d=Math.hypot(n.x-cam.x,n.z-cam.z)}
  /* only the nearest few are drawn and animated */
