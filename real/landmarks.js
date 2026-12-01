@@ -264,6 +264,9 @@ MAT.tegula=new THREE.MeshStandardMaterial({map:texTeg,roughness:.78});
 MAT.imbrex=new THREE.MeshStandardMaterial({color:0xb8603a,roughness:.7});
 MAT.giltTile=new THREE.MeshStandardMaterial({color:0xd9ae4a,roughness:.3,metalness:.85});
 MAT.giltImbrex=new THREE.MeshStandardMaterial({color:0xe6bd58,roughness:.25,metalness:.9});
+/* bronze roof tiles left ungilt and weathered brown (Pausanias 5.12.6 calls the roof of Trajan's forum bronze, not gilt) */
+MAT.bronzeTile=new THREE.MeshStandardMaterial({color:0x5f4a31,roughness:.6,metalness:.3});
+MAT.bronzeImbrex=new THREE.MeshStandardMaterial({color:0x54412b,roughness:.55,metalness:.35});
 MAT.tymp=new THREE.MeshStandardMaterial({color:0x34507a,roughness:.75});
 /* shared small parts */
 const IMB=(()=>{const g=new THREE.CylinderGeometry(.11,.13,1,6,1,true,Math.PI/2,Math.PI);g.rotateX(Math.PI/2);return g})();/* half pipe along z, opening down */
@@ -277,11 +280,11 @@ function slope(F,L,ze,ye,zr,yr,gilt,ante,anteMat){const dz=zr-ze,dy=yr-ye,len=Ma
  const cw=new THREE.Vector3().subVectors(Bv,A).cross(new THREE.Vector3().subVectors(C,A)).dot(n)<0;/* keep the tiles facing up whichever way the slope runs */
  const P=(cw?[A,C,Bv,A,D,C]:[A,Bv,C,A,C,D]).flatMap(v=>[v.x,v.y,v.z]);g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));
  g.setAttribute("normal",new THREE.Float32BufferAttribute(Array(6).fill([n.x,n.y,n.z]).flat(),3));
- g.setAttribute("uv",new THREE.Float32BufferAttribute(cw?[0,0,L/1.2,LL/2,L/1.2,0,0,0,0,LL/2,L/1.2,LL/2]:[0,0,L/1.2,0,L/1.2,LL/2,0,0,L/1.2,LL/2,0,LL/2],2));put(g,gilt?"giltTile":"tegula",F,true);
+ g.setAttribute("uv",new THREE.Float32BufferAttribute(cw?[0,0,L/1.2,LL/2,L/1.2,0,0,0,0,LL/2,L/1.2,LL/2]:[0,0,L/1.2,0,L/1.2,LL/2,0,0,L/1.2,LL/2,0,LL/2],2));put(g,gilt==="bronze"?"bronzeTile":gilt?"giltTile":"tegula",F,true);
  /* the imbrices: a half pipe over every joint, running eave to ridge, raised a little above the tile plane */
  const rot=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),uv_);const cnt=Math.floor(L/.6);
  for(let i=0;i<=cnt;i++){const x=-L/2+i*L/cnt;const c=new THREE.Vector3(x,ye,ze).addScaledVector(uv_,LL/2-ov).addScaledVector(n,.03);
-  put(IMB,gilt?"giltImbrex":"imbrex",mul(F,new THREE.Matrix4().compose(c,rot,new THREE.Vector3(1,1,LL))));
+  put(IMB,gilt==="bronze"?"bronzeImbrex":gilt?"giltImbrex":"imbrex",mul(F,new THREE.Matrix4().compose(c,rot,new THREE.Vector3(1,1,LL))));
   if(ante){const e=new THREE.Vector3(x,ye,ze).addScaledVector(uv_,-ov+.02);const face=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ze<zr?Math.PI:0);
    put(ANTE,anteMat||"marbleS",mul(F,new THREE.Matrix4().compose(e,face,new THREE.Vector3(1.2,1.2,1.2))))}}}
 /* pediment sculpture: draped standing, seated and reclining figures as carved relief silhouettes */
@@ -298,14 +301,14 @@ function pediment(F,x,L,W,r,y,face){/* face +1/-1: which end (local x); x = end 
 function acroterion(F,x,y,z,s){const g=K.lathe([[0,0],[.32,0],[.3,.16],[.18,.22],[.22,.5],[.34,.72],[.2,.9],[.12,1.1],[.22,1.3],[0,1.45]],10);put(g,"bronze",mul(F,M(x,y,z),new THREE.Matrix4().makeScale(s,s,s)))}
 /* replaces every tiled gable of the zone: tiles and imbrices, ridge, antefixes, raking cornice, acroteria; marble pediments get sculpture */
 K.HOOK.gable=function(F,mat,x,y,z,L,W,r,pedMat){
- if(mat!=="tile"&&mat!=="gold"&&mat!=="blue")return false;const w=W/2;
+ if(mat!=="tile"&&mat!=="gold"&&mat!=="blue"&&mat!=="bronze")return false;const w=W/2;
  if(mat==="blue"){/* the painted tympanum behind the sculpture group, set back in its frame */
   const g=new THREE.BufferGeometry();const P=[[x,y,w],[x,y,-w],[x,y+r,0]];g.setAttribute("position",new THREE.Float32BufferAttribute(P.flat(),3));g.computeVertexNormals();
   put(g,"tymp",mul(F,M(0,0,z)));const face=Math.sign(x)||1;pediment(F,x+face*.05,L,W,r,y,face);return true}
- const gilt=mat==="gold";const Fz=mul(F,M(0,0,z));const big=W>9;
+ const gilt=mat==="gold"?true:mat==="bronze"?"bronze":false;const Fz=mul(F,M(0,0,z));const big=W>9;
  slope(mul(Fz,M(x,0,0)),L,-w,y,0,y+r,gilt,big,"marbleS");slope(mul(Fz,M(x,0,0)),L,w,y,0,y+r,gilt,big,"marbleS");
  /* ridge cover */
- {const g=new THREE.CylinderGeometry(.16,.16,L+.6,8,1,true,Math.PI,Math.PI);g.rotateZ(-Math.PI/2);put(g,gilt?"giltImbrex":"imbrex",mul(Fz,M(x,y+r+.04,0)))}
+ {const g=new THREE.CylinderGeometry(.16,.16,L+.6,8,1,true,Math.PI,Math.PI);g.rotateZ(-Math.PI/2);put(g,gilt==="bronze"?"bronzeImbrex":gilt?"giltImbrex":"imbrex",mul(Fz,M(x,y+r+.04,0)))}
  /* the two end triangles and, on monuments, a raking cornice and acroteria */
  const pm=pedMat||"marble";for(const e of[-1,1]){const t=new THREE.BufferGeometry();const xe=x+e*L/2;const E=[[xe,y,e*w],[xe,y,-e*w],[xe,y+r,0]];
   t.setAttribute("position",new THREE.Float32BufferAttribute(E.flat(),3));t.computeVertexNormals();put(t,pm,Fz);
@@ -1023,7 +1026,7 @@ if(!K.Z.buildings.some(b=>b.id==="thermae_antoninianae"))K.Z.buildings.push({id:
    giallo antico with pavonazzetto columns and an attic of Dacian captives over every column with
    portrait shields between them; a hemicycle 45 m across behind the middle of each portico; the
    Basilica Ulpia across the north west end, 170 m with its two apses, nave 25 m with double aisles,
-   grey granite columns, a roof of gilt bronze tiles (Pausanias 5.12.6); behind it the court of the
+   grey granite columns, a roof of bronze tiles (Pausanias 5.12.6; he does not say gilt); behind it the court of the
    column between the Greek and Latin libraries; the column 100 Roman feet (29.77 m) on a 5.4 m pedestal,
    23 turns of frieze, a bronze Trajan on top. The equestrian statue in the middle of the square
    (Ammianus 16.10.15). Coins show the entrance arch with a six horse chariot.
@@ -1196,14 +1199,14 @@ B.traiani=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*M
    cf(xb,0,24.6,86.6,P1+28.6-.01)}
   for(const [x,z] of n1)column(F,x,fY+.5,z,7.4,"cor");
   const cY=fY+.5+7.4;for(const s of[-1,1]){box(F,"marbleS",xb+s*12.5,cY,0,1,1.2,88.2);box(F,"marbleS",xb,cY,s*43.5,26,1.2,1)}
-  /* clerestory over the inner ring with windows, the gilt roof over the nave and lean-to gilt roofs over the aisles */
+  /* clerestory over the inner ring with windows, the bronze roof over the nave and lean-to bronze roofs over the aisles (Pausanias: bronze; gilding not recorded) */
   const kY=cY+1.2,kH=P1+28.6-kY;
   for(const s of[-1,1]){box(F,"plaster",xb+s*12.5,kY,0,.9,kH,88.2);box(F,"plaster",xb,kY,s*43.5,26,kH,.9);
    for(let i=0;i<12;i++){const z=-40+i*80/11;for(const o of[-.47,.47])box(F,"dark",xb+s*12.5+o,kY+1.2,z,.06,kH-2.4,3)}}
   box(F,"marbleS",xb,P1+28.6,0,26.8,.7,89);
-  K.gable(mul(F,M(xb,0,0),RY(Math.PI/2)),"gold",0,P1+29.3,0,89.6,27.4,5.8,"marble");
-  const Fr=mul(F,M(xb,0,0),RY(Math.PI/2));for(const s of[-1,1])slope(Fr,118,s*29.2,P1+20.9,s*12.9,kY+.2,true,false);
-  for(const s of[-1,1])slope(mul(F,M(xb,0,0)),26,s*59.6,P1+20.9,s*43.9,kY+.2,true,false);
+  K.gable(mul(F,M(xb,0,0),RY(Math.PI/2)),"bronze",0,P1+29.3,0,89.6,27.4,5.8,"marble");
+  const Fr=mul(F,M(xb,0,0),RY(Math.PI/2));for(const s of[-1,1])slope(Fr,118,s*29.2,P1+20.9,s*12.9,kY+.2,"bronze",false);
+  for(const s of[-1,1])slope(mul(F,M(xb,0,0)),26,s*59.6,P1+20.9,s*43.9,kY+.2,"bronze",false);
   /* the facade porches: giallo antico columns, attics carrying chariot groups (coins of 112 to 114) */
   for(const [zc,w,nh] of[[0,13,4],[30,9,2],[-30,9,2]]){const zs=[-w/2,-w/6,w/6,w/2].map(v=>zc+v);
    box(F,"gialloT",-57,Y,zc,4,1.2,w+2);for(const z of zs)gcol(F,-56.6,P1,z,12,"gialloT");
@@ -1219,7 +1222,7 @@ B.traiani=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*M
    band(Fp,"marbleS",R,P1,20,t0,t0+Math.PI,true,32);band(Fp,"marble",R+1.4,Y,21.2,t0,t0+Math.PI,false,32);
    {const r=new THREE.RingGeometry(R,R+1.4,32,1,s>0?Math.PI:0,Math.PI);r.rotateX(-Math.PI/2);put(r,"marble",mul(Fp,M(0,P1+20,0)))}
    for(let i=0;i<7;i++){const ang=t0+(i+.5)/7*Math.PI;const p=AX(ang).multiplyScalar(R-.05);const Fn=mul(Fp,M(p.x,0,p.z),RY(ang+Math.PI));box(Fn,"dark",0,P1+2,0,2.4,6,.1);box(Fn,"marble",0,P1,.6,2.2,2,1.2);put(FIG.stand,"marbleS",mul(Fn,M(0,P1+2,.6),SC(2,2,2)))}
-   {const d=new THREE.SphereGeometry(R+1.4,24,8,s>0?0:Math.PI,Math.PI,0,Math.PI/2);d.scale(1,.45,1);put(d,"giltTile",mul(Fp,M(0,P1+20,0)));
+   {const d=new THREE.SphereGeometry(R+1.4,24,8,s>0?0:Math.PI,Math.PI,0,Math.PI/2);d.scale(1,.45,1);put(d,"bronzeTile",mul(Fp,M(0,P1+20,0)));
     const di=flipIn(new THREE.SphereGeometry(R,24,8,s>0?0:Math.PI,Math.PI,0,Math.PI/2),0);di.scale(1,.45,1);{const uv=di.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*20,uv.getY(i)*5)}put(di,"coffers",mul(Fp,M(0,P1+20,0)),true)}}}
  /* --- the court of the column and the two libraries --- */
  {const xc=-132;box(F,"marble",xc,Y,0,29,1.2,62);plane(F,"paveT",xc,P1+.01,0,28,16.4,0);
@@ -1247,7 +1250,7 @@ B.traiani=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*M
  b._busy=true};
 NOTREE.traiani=1;
 if(!K.Z.buildings.some(b=>b.id==="forum_traiani"))K.Z.buildings.push({id:"forum_traiani",type:"traiani",ko:"트라야누스 포룸과 기둥",la:"Forum Traiani",cx:143.3,cz:-349,ang:48,L:300,W:172,floor:16,
- cert:{pos:"rec",size:"rec",look:"rec"},note:"서기 112년 봉헌, 건축가 다마스쿠스의 아폴로도로스. 광장 약 118×89 m, 양쪽 회랑의 파보나체토 기둥과 다키아 포로 조각상, 반원 엑세드라, 바실리카 울피아(애프스 포함 170 m, 회색 화강암 기둥, 금도금 청동 기와), 도서관 둘, 높이 100 로마 피트의 트라야누스 기둥과 비문, 광장 가운데 기마상. 남동쪽 입구 벽은 굽은 모양을 곧게 단순화했고 지붕 높이와 바실리카 정면 조각 무리는 추정. 트라야누스 신전은 위치 논란으로 뺌"});
+ cert:{pos:"rec",size:"rec",look:"rec"},note:"서기 112년 봉헌, 건축가 다마스쿠스의 아폴로도로스. 광장 약 118×89 m, 양쪽 회랑의 파보나체토 기둥과 다키아 포로 조각상, 반원 엑세드라, 바실리카 울피아(애프스 포함 170 m, 회색 화강암 기둥, 청동 기와. 파우사니아스는 청동 지붕이라고만 적어 금도금은 근거가 없어 빼고 갈색으로 바랜 청동으로 둠), 도서관 둘, 높이 100 로마 피트의 트라야누스 기둥과 비문, 광장 가운데 기마상. 남동쪽 입구 벽은 굽은 모양을 곧게 단순화했고 지붕 높이와 바실리카 정면 조각 무리는 추정. 트라야누스 신전은 위치 논란으로 뺌"});
 
 /* =====================================================================================================
    Markets of Trajan (built about AD 100 to 110 with the forum, brick with travertine door frames).

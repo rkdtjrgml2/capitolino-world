@@ -488,10 +488,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="vendor/GLTFLoader.js"></script><script src="vendor/SkeletonUtils.js"></script><script src="vendor/meshopt_decoder.js"></script>
-<script src="real/palette.js?v=20261201c"></script><script src="real/air.js?v=20261201d"></script><script src="real/urban.js?v=20261201c"></script><script src="real/flora.js?v=20261201b"></script>
+<script src="real/palette.js?v=20261201c"></script><script src="real/air.js?v=20261201h"></script><script src="real/urban.js?v=20261201c"></script><script src="real/flora.js?v=20261201b"></script>
 <script>/* the real scale Rome map replaces the old hand made map; /classic or ?classic=1 keeps the old one */
 window.ROME_EMBED=!/\/classic/.test(location.pathname)&&new URLSearchParams(location.search).get("classic")!=="1";</script>
-<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261201b"></script><script src="real/colosseum.js?v=20261130c"></script><script src="real/materials.js?v=20261130a"></script><script src="real/circus.js?v=20261130b"></script><script src="real/forum.js?v=20261130i"></script><script src="real/roads.js?v=20261130b"></script><script src="real/real.js?v=20261201e"></script><script src="real/solid.js?v=20261129b"></script>
+<script src="vendor/BufferGeometryUtils.js"></script><script src="real/landmarks.js?v=20261201h"></script><script src="real/colosseum.js?v=20261130c"></script><script src="real/materials.js?v=20261130a"></script><script src="real/circus.js?v=20261130b"></script><script src="real/forum.js?v=20261130i"></script><script src="real/roads.js?v=20261130b"></script><script src="real/real.js?v=20261201e"></script><script src="real/solid.js?v=20261129b"></script>
 <script>
 (function(){
 "use strict";
@@ -679,6 +679,8 @@ function mesa(d,r){const q=d/r;return 1/(1+q*q*q*q)}
 const BRIDGE_Y=2.6;
 function onBridge(X,Z){if(ROME)return false;const x=X/G,z=Z/G;return Math.abs(z-28.5)<.9&&x<-21&&x>-67}
 function groundAt(X,Z){const h=heightAt(X,Z);return onBridge(X,Z)?Math.max(h,BRIDGE_Y+.35):h}
+/* the drawn floor under a creature: climbs from the terrain through paving, kerbs and steps (user 2026-12-01, bodies sunk in the paving) */
+function surfAt(X,Z){let y=groundAt(X,Z);if(!RM||!RM.standAt)return y;for(let i=0;i<8;i++){const n=RM.standAt(X,Z,y);if(n<=y+.002)break;y=n}return y}
 function heightAt(X,Z){
   if(RM)return RM.heightAt(X,Z);
   const x=X/G,z=Z/G;
@@ -1611,7 +1613,7 @@ function updateFauna(dt,t){
   if(a.kind==="crow"){a.phase+=dt*a.sp;const cx=a.home[0]+Math.sin(a.phase*.3)*a.rad*.5,cz=a.home[1]+Math.cos(a.phase*.23)*a.rad*.5;
    const x=cx+Math.cos(a.phase)*a.cr,z=cz+Math.sin(a.phase)*a.cr,y=Math.max(heightAt(x,z),0)+a.alt+Math.sin(a.phase*2)*2;
    a.c.g.position.set(x,y,z);a.c.g.rotation.y=Math.atan2(-Math.sin(a.phase),Math.cos(a.phase));a.c.g.rotation.z=.25;a.c.anim(t+a.cr,.6,true);continue}
-  if(a.dead){a.deadT+=dt;if(a.deadT>(a.carcass?60:20))a.c.g.visible=false;if(a.deadT>60)respawnFauna(a);else a.c.g.position.set(a.x,heightAt(a.x,a.z)+.3,a.z);continue}
+  if(a.dead){a.deadT+=dt;if(a.deadT>(a.carcass?60:20))a.c.g.visible=false;if(a.deadT>60)respawnFauna(a);else a.c.g.position.set(a.x,surfAt(a.x,a.z)+.3,a.z);continue}
   if(a.flash>0){a.flash-=dt;for(const m of a.mats)m.emissive.setHex(a.flash>0?0x992211:0x000000)}
   const pd=playing?Math.hypot(P.x-a.x,P.z-a.z):1e9;
   let sp=a.kind==="wolf"?2.6:2,mv=0;
@@ -1627,7 +1629,7 @@ function updateFauna(dt,t){
   else if(d<1&&!hostile){a.wait=2+Math.random()*6;let k=0;do{a.tx=a.home[0]+(Math.random()-.5)*a.rad*2;a.tz=a.home[1]+(Math.random()-.5)*a.rad*2;k++}while(heightAt(a.tx,a.tz)<1.2&&k<12)}
   else if(sp>0&&d>.01){const nx=a.x+dx/d*sp*dt,nz=a.z+dz/d*sp*dt;if(heightAt(nx,nz)>-.4&&!blockedAt(nx,nz,.5)){a.x=nx;a.z=nz}else{a.wait=1;a.tx=a.x;a.tz=a.z}mv=sp>3?1:.5;a.rot=lerpAngle(a.rot,Math.atan2(dx,dz),dt*5)}
   else if(hostile)a.rot=lerpAngle(a.rot,Math.atan2(P.x-a.x,P.z-a.z),dt*6);
-  a.phase+=dt*(mv?1.3*(1+mv):0);a.c.g.position.set(a.x,heightAt(a.x,a.z),a.z);a.c.g.rotation.y=a.rot;a.c.anim(a.phase,mv)}
+  a.phase+=dt*(mv?1.3*(1+mv):0);a.c.g.position.set(a.x,surfAt(a.x,a.z),a.z);a.c.g.rotation.y=a.rot;a.c.anim(a.phase,mv)}
 }
 function updateWater(t){if(ROME)return;const p=water.mesh.geometry.attributes.position,b=water.base;for(let i=0;i<p.count;i++){const x=b[i*3],z=b[i*3+2];p.array[i*3+1]=Math.sin(x*.2+t*1.4)*.1+Math.cos(z*.17+t*1.1)*.1}p.needsUpdate=true;water.mesh.geometry.computeVertexNormals()}
 function updateSigns(t){for(const s of SIGNS){s.marker.position.y=6.2+Math.sin(t*2+s.at[0])*.25;s.marker.rotation.y=t*1.5;s.halo.position.y=s.marker.position.y;s.halo.lookAt(camera.position);
@@ -2551,7 +2553,7 @@ function ghostTick(){const open=!$("u2build").hidden;const b=BLD.find(x=>x.id===
   const e=new THREE.LineSegments(new THREE.EdgesGeometry(ghost.geometry),new THREE.LineBasicMaterial({color:0x9bffad}));ghost.add(e);scene.add(ghost)}
  {const fp=(BUILD_KINDS[b.id]||BUILD_KINDS.domus).fp;const h=(window.__buildInfo&&__buildInfo[b.id]&&__buildInfo[b.id].h)||4.6;ghost.scale.set(fp[0]/9,h/4.6,fp[1]/7);ghost.userData.h=h}
  const ok=buildCheck(b).ok;ghost.material.color.setHex(ok?0x50dc6e:0xf05a46);ghost.children[0].material.color.setHex(ok?0x9bffad:0xff9a8a);
- ghost.position.set(p.x,heightAt(p.x,p.z)+(ghost.userData.h||4.6)/2,p.z);ghost.visible=true}
+ ghost.position.set(p.x,surfAt(p.x,p.z)+(ghost.userData.h||4.6)/2,p.z);ghost.visible=true}
 /* B now opens the build menu; the personal shop stays in the bag window and the system menu */
 {const _ms=openMyShopPanel;openMyShopPanel=function(){const ev=window.event;if(ev&&ev.type==="keydown"&&ev.code==="KeyB"){toggleBuild();return}return _ms.apply(this,arguments)}}
 addEventListener("contextmenu",e=>{if(!$("u2build").hidden&&e.target===renderer.domElement){e.preventDefault();closeBuild()}});
@@ -2645,7 +2647,7 @@ window.__ui2={toggleBuild,renderStore,PLOTS,BLD:()=>BLD,ICON_OK:()=>ICON_OK};
 
 })();
 </script>
-<script src="collide.js?v=20261129b"></script><script>window.__romeWrapCol&&window.__romeWrapCol()</script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js?v=20261130a"></script><script>window.__romeOn&&document.write('<script src="real/people.js?v=20261130m"><\/script>')</script>
+<script src="collide.js?v=20261129b"></script><script>window.__romeWrapCol&&window.__romeWrapCol()</script><script src="perf.js"></script><script src="gfx.js"></script><script src="nature.js"></script><script src="world.js"></script><script src="builds.js"></script><script src="harvest.js"></script><script src="audio.js?v=20261130a"></script><script>window.__romeOn&&document.write('<script src="real/people.js?v=20261201a"><\/script>')</script>
 <style id="portraitFit">/* phones held upright: nothing may cover anything else. The resource bar stays on one line and scrolls, the minimap is a little smaller,
  the hotbar becomes two short columns under the map, and the place card moves to the bottom left.
  Up to 760 px wide, because phones with a small screen zoom report more than 520 px */
