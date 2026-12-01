@@ -6,19 +6,19 @@
 /* Layout: a surveyor's plan of the city on the left (pan and zoom), the progress ledger on the right; stacks on phones */
 :root{
  --paper:#eceeea;--panel:#f6f7f4;--ink:#1d2830;--muted:#5a6870;--line:#c8cfcc;
- --built:#a8432a;--built-edge:#5e1f10;--plan:#c4861a;--zone:#8b7a45;--nodata:#8d979c;
+ --built:#a8432a;--built-edge:#5e1f10;--plan:#c4861a;--zone:#8b7a45;--nodata:#8d979c;--empty:#d2452f;
  --water:#78a3c0;--water-edge:#4d7d9c;--street:#2b2a28;--regio:#962218;--aqua:#1f7f8c;--wall:#9a5f1e;--err:#c8174f;--accent:#a8432a;
  --t-lo:#dfe2d6;--t-hi:#b9b49a;--shade:#20303a;
  --f-disp:"Noto Serif KR","Nanum Myeongjo",serif;--f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--f-num:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  --paper:#151b20;--panel:#1b2228;--ink:#e4e8e8;--muted:#98a5ab;--line:#2f383f;
- --built:#df6f4c;--built-edge:#ffb59c;--plan:#e6b24a;--zone:#c2b27a;--nodata:#6b767c;
+ --built:#df6f4c;--built-edge:#ffb59c;--plan:#e6b24a;--zone:#c2b27a;--nodata:#6b767c;--empty:#ff7a5c;
  --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--regio:#ff8a76;--aqua:#5fd0dc;--wall:#d8c39a;--err:#ff5c8a;--accent:#df6f4c;
  --t-lo:#20282c;--t-hi:#3a3a2e;--shade:#000;color-scheme:dark}}
 :root[data-theme="dark"]{
  --paper:#151b20;--panel:#1b2228;--ink:#e4e8e8;--muted:#98a5ab;--line:#2f383f;
- --built:#df6f4c;--built-edge:#ffb59c;--plan:#e6b24a;--zone:#c2b27a;--nodata:#6b767c;
+ --built:#df6f4c;--built-edge:#ffb59c;--plan:#e6b24a;--zone:#c2b27a;--nodata:#6b767c;--empty:#ff7a5c;
  --water:#2c5b7b;--water-edge:#5b8fb3;--street:#e2dccd;--regio:#ff8a76;--aqua:#5fd0dc;--wall:#d8c39a;--err:#ff5c8a;--accent:#df6f4c;
  --t-lo:#20282c;--t-hi:#3a3a2e;--shade:#000;color-scheme:dark}
 *{box-sizing:border-box}
@@ -106,6 +106,15 @@ svg .zl{fill:var(--zone);font-weight:700}
 .fp.sel{stroke:var(--ink);stroke-width:3px!important}
 .zone{fill:url(#hz);stroke:var(--zone);stroke-opacity:.6;cursor:pointer}
 .zone:hover{stroke-opacity:1}
+.emp{fill:var(--empty);fill-opacity:.30;stroke:none;pointer-events:none}
+.emp.half{fill-opacity:.14}
+.sw.em{background:color-mix(in srgb,var(--empty) 40%,transparent);border:1px solid var(--empty)}
+.zr{display:grid;grid-template-columns:1fr 64px 44px;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.zr .zb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--empty) 35%,transparent);overflow:hidden}
+.zr .zb i{display:block;height:100%;background:var(--built)}
+.zr .num{text-align:right;font-variant-numeric:tabular-nums}
+.ehead{font-size:15px;line-height:1.55;margin:0 0 8px}
+.ehead .hl{font-size:19px;font-weight:700;color:var(--built)}
 .via{fill:none;stroke:var(--street);stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .via.est{stroke-dasharray:6 4}
 @media (prefers-reduced-motion:no-preference){#vp{transition:none}}
@@ -124,6 +133,7 @@ body.print #card-built{display:none}
   <label><input type="checkbox" id="L-built" checked> 지은 것</label>
   <label><input type="checkbox" id="L-guess" checked> 추정 집</label>
   <label><input type="checkbox" id="L-planned" checked> 자료 있음, 아직 안 지음</label>
+  <label><input type="checkbox" id="L-empty" checked> 빈 땅 (100 m 칸)</label>
   <label><input type="checkbox" id="L-zones" checked> 용도만 아는 구역</label>
   <label><input type="checkbox" id="L-viae" checked> 길</label>
   <label><input type="checkbox" id="L-lines" checked> 수도교와 성벽</label>
@@ -139,7 +149,7 @@ body.print #card-built{display:none}
     </defs>
     <g id="vp">
      <image id="terrain" preserveAspectRatio="none"/>
-     <g id="g-grid"></g><g id="g-zones"></g><g id="g-regio"></g><g id="g-viae"></g><g id="g-planned"></g><g id="g-guess"></g><g id="g-built"></g><g id="g-lines"></g><g id="g-labels"></g><g id="g-names"></g><g id="g-deco"></g>
+     <g id="g-grid"></g><g id="g-zones"></g><g id="g-empty"></g><g id="g-regio"></g><g id="g-viae"></g><g id="g-planned"></g><g id="g-guess"></g><g id="g-built"></g><g id="g-lines"></g><g id="g-labels"></g><g id="g-names"></g><g id="g-deco"></g>
     </g>
    </svg>
    <div class="ctrl"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button><button id="zhome" aria-label="처음 보기" style="font-size:13px">전체</button></div>
@@ -150,6 +160,7 @@ body.print #card-built{display:none}
     <div class="row"><span class="sw p"></span>실측 자료 있음, 아직 안 지음</div>
     <div class="row"><span class="sw z"></span>용도만 아는 구역 (인술라 등, 추정)</div>
     <div class="row"><span class="sw n"></span>기록 거의 없음</div>
+    <div class="row"><span class="sw em"></span>빈 땅 (건물 없는 100 m 칸)</div>
     <div class="row"><span class="sw s"></span>지은 길 (점선은 선이 추정)</div>
     <div class="row"><span class="sw aq"></span>지은 수도교 (아치 위 물길)</div>
     <div class="row"><span class="sw rg"></span>아우구스투스 14구역 경계 (추정)</div>
@@ -170,6 +181,7 @@ body.print #card-built{display:none}
     <p class="note" id="guessnote"></p>
     <p class="note" id="areanote"></p>
    </div>
+   <div class="card" id="card-empty"><h2>빈 땅은 얼마나</h2><p class="ehead" id="emp-head"></p><div id="emp-wall"></div><h2 style="margin-top:12px">구역별로 얼마나 찼나</h2><p class="note" style="margin-bottom:6px">막대 진한 부분이 건물 바닥. 빈 곳이 많은 구역부터.</p><div id="emp-zones"></div><p class="note" id="emp-note"></p></div>
    <div class="card"><h2>다음에 지을 후보</h2><p class="note" style="margin-bottom:8px">기록 등급 A부터. 누르면 지도에서 보여 줌.</p><div class="list" id="list-plan"></div></div>
    <div class="card" id="card-check"><h2>확인할 것</h2><div class="list" id="list-check"></div></div>
    <div class="card" id="card-built"><h2>지은 건물</h2><div class="list" id="list-built"></div></div>
@@ -222,6 +234,10 @@ function terrainPic(){const T=D.terrain;const PX=5,W=Math.round((T.nx-1)*T.step/
  for(const b of D.buildings)if(b.status==="guess")fpPaint(b,"rgb(0,255,255)");
  const cat=c.getImageData(0,0,W,H).data;
  const cnt=[0,0,0,0,0];let water=0;
+ const CELL=100/PX,CW=Math.ceil(W/CELL),CH=Math.ceil(H/CELL),cLand=new Uint32Array(CW*CH),cB=new Uint32Array(CW*CH);
+ const ZN=D.zones.map(zn=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [x,z] of zn.pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}return {ko:zn.ko,pts:zn.pts,x0,x1,z0,z1,land:0,b:0}});
+ const pip=(pts,x,z)=>{let o=false;for(let a=0,b=pts.length-1;a<pts.length;b=a++){const [xa,za]=pts[a],[xb,zb]=pts[b];if((za>z)!==(zb>z)&&x<(xb-xa)*(z-za)/(zb-za)+xa)o=!o}return o};
+ const out0={land:0,b:0};
  /* picture */
  const out=c.createImageData(W,H),o=out.data;const hex=s=>{s=s.replace("#","");return [0,2,4].map(k=>parseInt(s.slice(k,k+2),16))};
  const lo=hex(css("--t-lo")),hi=hex(css("--t-hi")),wa=hex(css("--water")),nd=hex(css("--nodata")),sh=hex(css("--shade"));
@@ -235,11 +251,15 @@ function terrainPic(){const T=D.terrain;const PX=5,W=Math.round((T.nx-1)*T.step/
    /* contour every 5 m */
    const q=Math.floor(h/5);if(h>9&&(i<W-1&&Math.floor(hh[k+1]/5)!==q&&hh[k+1]>=6.5)||(j<H-1&&Math.floor(hh[k+W]/5)!==q&&hh[k+W]>=6.5)){const f2=Math.floor(h/25)!==Math.floor(Math.max(hh[k+1]||h,hh[k+W]||h)/25)?.42:.2;r+=(sh[0]-r)*f2;g+=(sh[1]-g)*f2;b+=(sh[2]-b)*f2}
    /* one channel per category so blended edges never read as a third category */const R0=cat[p],G0=cat[p+1],B0=cat[p+2],ct=G0>=128&&B0>=128?4:B0>=128?3:G0>=128?2:R0>=128?1:0;cnt[ct]++;
+   {const isB=ct>=3?1:0,ci=Math.floor(j/CELL)*CW+Math.floor(i/CELL);cLand[ci]++;cB[ci]+=isB;
+    const x=T.x0+(i+.5)*PX,z=T.z0+(j+.5)*PX;let zf=null;if(ct>=1)for(const q of ZN){if(x>=q.x0&&x<=q.x1&&z>=q.z0&&z<=q.z1&&pip(q.pts,x,z)){zf=q;break}}
+    if(zf){zf.land++;zf.b+=isB}else if(ct===0||isB){out0.land++;out0.b+=isB}}
    if(ct===0&&((i+j)%7===0||(i-j+7000)%7===0)){r+=(nd[0]-r)*.75;g+=(nd[1]-g)*.75;b+=(nd[2]-b)*.75}}
   o[p]=r;o[p+1]=g;o[p+2]=b;o[p+3]=255}
  c.setTransform(1,0,0,1,0,0);c.putImageData(out,0,0);
  const img=$("terrain");img.setAttribute("href",cv.toDataURL("image/png"));img.setAttribute("x",T.x0);img.setAttribute("y",T.z0);img.setAttribute("width",(T.nx-1)*T.step);img.setAttribute("height",(T.nz-1)*T.step);
- const land=cnt[0]+cnt[1]+cnt[2]+cnt[3]+cnt[4];return {land:land*PX*PX,guess:cnt[4]*PX*PX,nodata:cnt[0]*PX*PX,zone:cnt[1]*PX*PX,plan:cnt[2]*PX*PX,built:cnt[3]*PX*PX,water:water*PX*PX}}
+ const land=cnt[0]+cnt[1]+cnt[2]+cnt[3]+cnt[4];const cells=[];for(let cj=0;cj<CH;cj++)for(let ci=0;ci<CW;ci++){const k=cj*CW+ci,n=cLand[k];if(!n)continue;cells.push({x:T.x0+ci*100,z:T.z0+cj*100,land:n,b:cB[k]})}
+ return {cells,zn:ZN,out0,land:land*PX*PX,guess:cnt[4]*PX*PX,nodata:cnt[0]*PX*PX,zone:cnt[1]*PX*PX,plan:cnt[2]*PX*PX,built:cnt[3]*PX*PX,water:water*PX*PX}}
 
 /* ---------- vector layers ---------- */
 function draw(){
@@ -254,6 +274,8 @@ function draw(){
  /* the fourteen regions (estimated) */
  const gr=$("g-regio");for(const l of D.regio||[])el("polyline",{points:l.map(p=>p.join(",")).join(" "),class:"rg","vector-effect":"non-scaling-stroke","stroke-width":1.6},gr);
  for(const [n,nm,x,z] of D.regl||[]){const t=el("text",{x,y:z,"text-anchor":"middle",class:"rl"},gr);t.textContent="REGIO "+n;t.dataset.k="regio";const t2=el("text",{x,y:z,"text-anchor":"middle",class:"rl"},gr);t2.textContent=nm;t2.dataset.k="regio2"}
+ /* empty land: 100 m cells with no building footprint */
+ const ge=$("g-empty");for(const c of stats.cells){if(c.land<200)continue;const f=c.b/c.land;if(f>=.05)continue;el("rect",{x:c.x,y:c.z,width:100,height:100,class:"emp"+(c.b?" half":"")},ge)}
  /* streets */
  const gv=$("g-viae");const sac=el("polyline",{points:D.sacra.map(p=>p.join(",")).join(" "),class:"via","stroke-width":7},gv);sac.dataset.via="sacra";
  D.viae.forEach((v,k)=>{const e=el("polyline",{points:v.pts.map(p=>p.join(",")).join(" "),class:"via"+(v.cert==="est"?" est":""),"stroke-width":Math.max(4,v.w)},gv);e.dataset.via=k});
@@ -346,12 +368,21 @@ function ledger(A){
  $("list-check").innerHTML=chk.length?chk.map(({b,t})=>`<button class="item" data-go="${esc(b.id)}"><span class="dot" style="background:${b.status==="error"?"var(--err)":"var(--muted)"}"></span><span>${esc(short(b.ko))}<small>${esc(t)}</small></span><span></span></button>`).join(""):'<p class="note">없음</p>';
  $("list-built").innerHTML=built.concat(err).sort((a,b)=>area(b)-area(a)).map(b=>`<button class="item" data-go="${esc(b.id)}"><span class="dot" style="background:${b.status==="error"?"var(--err)":"var(--built)"}"></span><span>${esc(short(b.ko))}</span><span class="sz">${Math.round(area(b)).toLocaleString()} m²</span></button>`).join("");
  document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{focus(byId[x.dataset.go]);$("box").scrollIntoView({behavior:"smooth",block:"nearest"})});
+ {const C=A.cells.filter(c=>c.land>=200),emp=C.filter(c=>!c.b).length,thin=C.filter(c=>c.b&&c.b/c.land<.05).length;
+  const fp=A.built+A.guess,km=v=>(v/1e6).toFixed(2);
+  $("emp-head").innerHTML=`100 m 칸 ${C.length}개 가운데 <span class="hl">${emp}</span>칸(${Math.round(emp/C.length*100)}%)에는 건물이 하나도 없고, ${thin}칸은 5% 미만만 덮임. 땅 ${km(A.land)} km² 가운데 건물 바닥은 <span class="hl">${km(fp)} km²</span>(${(fp/A.land*100).toFixed(1)}%).`;
+  const real=13.7*.6;
+  $("emp-wall").innerHTML=`<p class="note" style="margin-bottom:6px">실제 로마와 견주면</p><div class="zr"><span>실제 시가지 건물 바닥 약 ${real.toFixed(1)} km² 대비</span><span class="zb"><i style="width:${fp/1e6/real*100}%"></i></span><span class="num">${Math.round(fp/1e6/real*100)}%</span></div>`
+   +`<p class="note">땅 크기는 맞음. 지금 지형 범위 ${km(A.land)} km²는 아우렐리아누스 성벽 안(13.7 km², 하드리아누스 때 시가지와 거의 같은 범위)과 비슷하고, 세르비우스 성벽 안은 그 3분의 1인 4.26 km². 실제 도시는 땅의 대략 60%가 건물이었다고 보고 셈. 4세기 지역 목록 기준 로마에는 공동주택 인술라 약 4만 6천 채와 저택 도무스 약 1,790채가 있었고, 지금 게임에는 추정 집 ${D.buildings.filter(b=>b.status==="guess").length}채.</p>`;
+  const Z=A.zn.filter(z=>z.land>0).map(z=>({n:z.ko,a:z.land*25,f:z.b/z.land})).concat([{n:"구역 밖, 기록 거의 없는 땅",a:A.out0.land*25,f:A.out0.b/Math.max(1,A.out0.land)}]).sort((a,b)=>a.f-b.f);
+  $("emp-zones").innerHTML=Z.map(z=>`<div class="zr"><span>${esc(z.n)} <small style="color:var(--muted)">${(z.a/1e6).toFixed(2)} km²</small></span><span class="zb"><i style="width:${Math.max(z.f*100,z.f?2:0)}%"></i></span><span class="num">${(z.f*100).toFixed(1)}%</span></div>`).join("");
+  $("emp-note").textContent="지도 위 붉은 칸이 건물 없는 100 m 칸, 옅은 붉은 칸은 건물이 5% 미만인 칸. 길과 광장은 건물로 세지 않음."}
  const d=new Date(D.made);$("stamp").textContent=`게임 데이터 기준 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} · ${D.era}`}
 function streetLen(){let s=0;for(const v of D.viae)for(let i=1;i<v.pts.length;i++)s+=Math.hypot(v.pts[i][0]-v.pts[i-1][0],v.pts[i][1]-v.pts[i-1][1]);for(let i=1;i<D.sacra.length;i++)s+=Math.hypot(D.sacra[i][0]-D.sacra[i-1][0],D.sacra[i][1]-D.sacra[i-1][1]);return s}
 
 /* layer toggles */
 const tog=(id,g)=>{$(id).onchange=()=>{$(g).style.display=$(id).checked?"":"none";place()}};
-tog("L-built","g-built");tog("L-guess","g-guess");tog("L-planned","g-planned");tog("L-zones","g-zones");tog("L-viae","g-viae");tog("L-lines","g-lines");tog("L-regio","g-regio");tog("L-grid","g-grid");$("L-names").onchange=place;
+tog("L-built","g-built");tog("L-guess","g-guess");tog("L-planned","g-planned");tog("L-zones","g-zones");tog("L-viae","g-viae");tog("L-lines","g-lines");tog("L-regio","g-regio");tog("L-grid","g-grid");tog("L-empty","g-empty");$("L-names").onchange=place;
 $("g-grid").style.display="none";
 
 let stats=null;
