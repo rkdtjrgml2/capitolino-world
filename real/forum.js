@@ -40,13 +40,21 @@ function install(K){
 
  const origBas=B.basilica;
  B.basilica=function(b){if(b.id!=="iulia")return origBas.apply(this,arguments);
-  const [lo]=K.groundUnder(b,b.L,b.W);const L=b.L,W=b.W,F=K.frame(b.cx,b.cz,b.ang,lo);
+  const [lo]=K.groundUnder(b,b.L,b.W);const L=b.L,W=b.W;
+  /* the podium stands above the Forum paving on the Sacra Via side, as the surviving steps do (user 2026-12-01:
+     the floor lay 15 cm under the paving outside, so the building looked sunk and its steps were buried) */
+  const ca=Math.cos(b.ang*Math.PI/180),sa=Math.sin(b.ang*Math.PI/180),gAt=(u,v)=>K.heightAt(b.cx+u*ca-v*sa,b.cz+u*sa+v*ca);
+  let fy=-1e9;for(let u=-L/2;u<=L/2;u+=4)fy=Math.max(fy,gAt(u,-(W/2+3.5)));const base=Math.max(lo,fy+.12),F=K.frame(b.cx,b.cz,b.ang,base);
+  const sideLow=(sd,ax)=>{let m=1e9;if(ax==="z")for(let u=-L/2;u<=L/2;u+=4)m=Math.min(m,gAt(u,sd*(W/2+1.5)));else for(let v=-W/2;v<=W/2;v+=4)m=Math.min(m,gAt(sd*(L/2+1.5),v));return Math.min(m,base)-base};
   window.__iuliaF=F;const pod=1.4,fh=7.6,d=1.7,y1=pod,y2=pod+fh,y3=pod+2*fh,slab=.4;
   const nA=41,nC=9;/* nave half sizes: 82 x 18 */const mA=44.9,mC=15.9;/* the middle row of piers */const oA=L/2-d,oC=W/2-d;/* inner face of the outer wall */
   /* podium and steps all round (seven on the Forum side, four elsewhere) */
-  K.box(F,"marble",0,-1,0,L,pod+1,W);
-  for(const [sd,n] of[[-1,7],[1,4]]){const st=pod/n;for(let k=0;k<n;k++){const r=(n-k)*.42;K.box(F,"marble",0,-1,sd*(W/2+r/2),L+2*r,st*(k+1)+1,r)}}
-  for(const sd of[-1,1])for(let k=0;k<4;k++){const r=(4-k)*.42,st=pod/4;K.box(F,"marble",sd*(L/2+r/2),-1,0,r,st*(k+1)+1,W)}
+  const bot=lo-base-1;K.box(F,"marble",0,bot,0,L,pod-bot,W);
+  /* steps all round, as many as the ground on each side needs at about 30 cm a step (seven or more on the Forum side) */
+  for(const sd of[-1,1]){const g=sideLow(sd,"z"),drop=pod-g,n=Math.max(sd<0?7:4,Math.ceil(drop/.32)),st=drop/n;
+   for(let k=0;k<n;k++){const r=(n-k)*.42;K.box(F,"marble",0,g-1,sd*(W/2+r/2),L+2*r,st*(k+1)+1,r)}}
+  for(const sd of[-1,1]){const g=sideLow(sd,"x"),drop=pod-g,n=Math.max(4,Math.ceil(drop/.32)),st=drop/n;
+   for(let k=0;k<n;k++){const r=(n-k)*.42;K.box(F,"marble",sd*(L/2+r/2),g-1,0,r,st*(k+1)+1,W)}}
   /* gaming boards scratched into the steps and the aisle floor: circles and grids, as on the surviving pavement */
   for(let i=0;i<9;i++){const x=-40+i*10+(i%3)*1.3;K.box(F,"dark",x,pod+.001,-(W/2-d-.9),.9,.006,.9);K.box(F,"marble",x,pod+.002,-(W/2-d-.9),.78,.006,.78)}
   /* outer arcades: two storeys with Tuscan half columns, an attic above */
