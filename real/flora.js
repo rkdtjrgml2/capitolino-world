@@ -6,6 +6,7 @@
  *  - all of them are instanced (one draw call per kind) and only the ring around the camera is filled: grass to 80 m,
  *    flowers to 110 m, shrubs to 170 m; the ring is refilled when the camera has moved 20 m
  *  - colours follow real/palette.js
+ * Nothing grows in the dense city (real/urban.js) nor on any floor, slab, street or step (user 2026-12-01).
  * ?flora=0 turns it off.
  */
 (function(){
@@ -13,7 +14,7 @@
 if(new URLSearchParams(location.search).get("flora")==="0")return;
 const TAU=Math.PI*2;
 function start(){const R=window.__real,H=window.__gfxHooks,THREE=window.THREE;
- if(!R||!H||!THREE||!R.heightAt||!R.T||!R.T.nx){setTimeout(start,700);return}
+ if(!R||!H||!THREE||!R.heightAt||!R.T||!R.T.nx||!window.__urban){setTimeout(start,700);return}
  try{install(R,H,THREE)}catch(e){console.warn("[flora]",e)}}
 setTimeout(start,1500);
 
@@ -77,7 +78,7 @@ const KINDS=[
  {name:"poppy",geo:cross(.8,.7,1,2),mat:flowerMat,R:110,dens:.03,size:[.8,1.25],patch:.55,cluster:1},
  {name:"chamomile",geo:cross(.8,.6,2,2),mat:flowerMat,R:110,dens:.03,size:[.8,1.25],patch:.55,cluster:2},
  {name:"daisy",geo:cross(.8,.65,3,2),mat:flowerMat,R:110,dens:.03,size:[.8,1.25],patch:.55,cluster:3},
- {name:"shrub",geo:shrubGeo(),mat:shrubMat,R:170,dens:.0045,size:[.7,1.7],patch:.3,shrub:1}];
+ {name:"shrub",geo:shrubGeo(),mat:shrubMat,R:170,dens:.004,size:[.7,1.7],patch:.82,shrub:1}];
 const MAXN=k=>Math.ceil(Math.PI*k.R*k.R*k.dens*1.3)+50;
 for(const k of KINDS){const im=new THREE.InstancedMesh(k.geo,k.mat,MAXN(k));im.count=0;im.frustumCulled=false;im.castShadow=!!k.shrub;im.receiveShadow=true;
  im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(MAXN(k)*3).fill(1),3);im.userData.flora=1;scene.add(im);k.im=im}
@@ -86,9 +87,11 @@ for(const k of KINDS){const im=new THREE.InstancedMesh(k.geo,k.mat,MAXN(k));im.c
 let terr=null;scene.traverse(o=>{if(!terr&&o.isMesh&&o.material&&o.material.vertexColors&&o.geometry&&o.geometry.attributes.position&&o.geometry.attributes.position.count===T.nx*T.nz)terr=o});
 const tcol=terr&&terr.geometry.attributes.color;
 function open(xw,zw){const h=Rm.heightAt(xw,zw);if(h<8.6)return null;
+ /* the dense city is paved (user 2026-12-01): nothing grows there, only out of town */
+ if(window.__urban.at(xw,zw)>.15)return null;
  if(tcol){const i=Math.round((xw-T.x0)/T.step),j=Math.round((zw-T.z0)/T.step);if(i<0||j<0||i>=T.nx||j>=T.nz)return null;const q=j*T.nx+i;const r=tcol.getX(q),g=tcol.getY(q);if(r/Math.max(g,.001)>1.22)return null}
  const sl=Math.abs(Rm.heightAt(xw+2,zw)-Rm.heightAt(xw-2,zw))+Math.abs(Rm.heightAt(xw,zw+2)-Rm.heightAt(xw,zw-2));if(sl>5)return null;
- if(Rm.standAt){const s=Rm.standAt(xw,zw,h+40);if(s>h+.2)return null}
+ if(Rm.standAt){const s=Rm.standAt(xw,zw,h+40);if(s>h+.02)return null}/* any floor, plaza slab, street or step above the ground, however thin */
  if(Rm.blocked&&Rm.blocked(xw,zw,h+.3))return null;
  if(window.__sacraNew&&window.__sacraNew.dist&&window.__sacraNew.dist(xw,zw)<5)return null;
  return h}
@@ -124,6 +127,6 @@ function tick(){const p=camera.position;
   if(!want.size||done>12){want.clear();refill()}}
  else if(Math.hypot(p.x-lx,p.z-lz)>20)refill();requestAnimationFrame(tick)}
 refill();requestAnimationFrame(tick);
-window.__flora={kinds:KINDS.map(k=>k.name),count:()=>KINDS.map(k=>k.im.count),refill};
+window.__flora={kinds:KINDS.map(k=>k.name),count:()=>KINDS.map(k=>k.im.count),refill,open,cellPts,want,cache};
 }
 })();
