@@ -636,6 +636,14 @@ MAT.lawn=new THREE.MeshStandardMaterial({color:0x6d8448,roughness:1});
 MAT.hedge=new THREE.MeshStandardMaterial({color:0x3f5a2e,roughness:1});
 MAT.path=new THREE.MeshStandardMaterial({color:0xcbb89a,roughness:1});
 /* turn an open surface inside out about the direction am (cylinder angle): mirror it, keep it in place, normals inward */
+/* a half round hall's roof as the Romans framed it in timber: a low half cone of tiles over a flat coffered
+   ceiling (user 2026-12-01 doubted the domes: a concrete half dome 46 m across is not attested before the Pantheon,
+   and neither roof is recorded, so both are now the ordinary timber roof; estimate) */
+function halfRoof(Fh,R,y,s,mat,ceil){const a=s>0?0:Math.PI,h=R*Math.tan(22*Math.PI/180);
+ const c=new THREE.CylinderGeometry(0,R,h,24,1,true,a-Math.PI/2,Math.PI);c.translate(0,y+h/2,0);{const sl=Math.hypot(R,h),uv=c.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*Math.PI*R/1.2,uv.getY(i)*sl/.6)}put(c,mat,Fh,true);
+ const t=new THREE.BufferGeometry();t.setAttribute("position",new THREE.Float32BufferAttribute([-R,y,0,R,y,0,0,y+h,0],3));t.computeVertexNormals();put(t,"plaster",Fh);
+ const t2=t.clone();t2.scale(-1,1,1);t2.computeVertexNormals();put(t2,"plaster",Fh);
+ const d=new THREE.CircleGeometry(R-1.4,24,s>0?0:Math.PI,Math.PI);d.rotateX(Math.PI/2);{const uv=d.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*10,uv.getY(i)*10)}put(d,ceil,mul(Fh,M(0,y-.02,0)),true)}
 function flipIn(g,am){g.rotateY(-am);g.scale(-1,1,1);g.rotateY(am);const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));return g}
 const RY=a=>new THREE.Matrix4().makeRotationY(a);
 const SC=(x,y,z)=>new THREE.Matrix4().makeScale(x,y,z);
@@ -1152,7 +1160,7 @@ B.traiani=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*M
   {const g=new THREE.PlaneGeometry(118,12.6);g.rotateX(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*118/3.4,uv.getY(i)*12.6/3.4);put(g,"coffers",mul(F,M(0,eY+1.2,s*53.6)),true)}
   /* back wall with the wide opening into the hemicycle */
   const wH=aY+6.6-P1;for(const sx of[-1,1])box(F,"marble",sx*(20.5+19.25),P1,s*60.1,38.5,wH,1.2);box(F,"marble",0,P1+13,s*60.1,41,wH-13,1.2);
-  /* the hemicycle: marble lined, two tiers of statue niches, a half dome; outside faced in peperino */
+  /* the hemicycle: marble lined, two tiers of statue niches, a low timber roof of tiles over a flat ceiling (estimate); outside faced in peperino */
   const R=22,Fe=mul(F,M(0,0,s*59.5)),t0=s>0?-Math.PI/2:Math.PI/2;
   {const g=new THREE.CylinderGeometry(R,R,1.2,32,1,false,t0,Math.PI);g.translate(0,Y+.6,0);put(g,"gialloT",Fe);
    const c=new THREE.CircleGeometry(R,32,s>0?Math.PI:0,Math.PI);c.rotateX(-Math.PI/2);put(c,"sectile",mul(Fe,M(0,P1+.01,0)))}
@@ -1160,8 +1168,7 @@ B.traiani=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*M
   for(const yy of[P1,P1+wH-.6]){const r=new THREE.RingGeometry(R,R+1.4,32,1,s>0?Math.PI:0,Math.PI);r.rotateX(-Math.PI/2);put(r,"marble",mul(Fe,M(0,yy+.6,0)))}
   for(let i=0;i<9;i++){const ang=t0+(i+.5)/9*Math.PI;const p=AX(ang).multiplyScalar(R-.05);const Fn=mul(Fe,M(p.x,0,p.z),RY(ang+Math.PI));
    for(const [ny,nh] of[[P1+1.4,4.6],[P1+8.6,4.2]]){box(Fn,"dark",0,ny,0,1.9,nh,.1);box(Fn,"marbleS",0,ny-.3,.25,2.4,.3,.5);put(FIG.stand,"marbleS",mul(Fn,M(0,ny,.25),SC(1.5,1.5,1.5)))}}
-  {const d=new THREE.SphereGeometry(R+1.4,24,8,s>0?0:Math.PI,Math.PI,0,Math.PI/2);d.scale(1,.28,1);put(d,"tile",mul(Fe,M(0,P1+wH,0)));
-   const di=flipIn(new THREE.SphereGeometry(R,24,8,s>0?0:Math.PI,Math.PI,0,Math.PI/2),0);di.scale(1,.28,1);put(di,"stucco",mul(Fe,M(0,P1+wH,0)))}}
+  halfRoof(Fe,R+1.4,P1+wH,s,"tile","stucco")}
  /* --- the south east side: a single colonnade before the wall, the entrance arch in the middle --- */
  {for(let k=0;k<3;k++)box(F,"gialloT",54.1+.6*k-.3+.3,Y,0,.6,.4*(k+1),89);box(F,"gialloT",57.8,Y,0,4.4,1.2,89);
   const n=16;for(let i=0;i<=n;i++){const z=-40+i*80/n;if(Math.abs(z)<6)continue;gcol(F,56,P1,z,cH,"pavon")}
@@ -1222,8 +1229,7 @@ B.traiani=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*M
    band(Fp,"marbleS",R,P1,20,t0,t0+Math.PI,true,32);band(Fp,"marble",R+1.4,Y,21.2,t0,t0+Math.PI,false,32);
    {const r=new THREE.RingGeometry(R,R+1.4,32,1,s>0?Math.PI:0,Math.PI);r.rotateX(-Math.PI/2);put(r,"marble",mul(Fp,M(0,P1+20,0)))}
    for(let i=0;i<7;i++){const ang=t0+(i+.5)/7*Math.PI;const p=AX(ang).multiplyScalar(R-.05);const Fn=mul(Fp,M(p.x,0,p.z),RY(ang+Math.PI));box(Fn,"dark",0,P1+2,0,2.4,6,.1);box(Fn,"marble",0,P1,.6,2.2,2,1.2);put(FIG.stand,"marbleS",mul(Fn,M(0,P1+2,.6),SC(2,2,2)))}
-   {const d=new THREE.SphereGeometry(R+1.4,24,8,s>0?0:Math.PI,Math.PI,0,Math.PI/2);d.scale(1,.45,1);put(d,"bronzeTile",mul(Fp,M(0,P1+20,0)));
-    const di=flipIn(new THREE.SphereGeometry(R,24,8,s>0?0:Math.PI,Math.PI,0,Math.PI/2),0);di.scale(1,.45,1);{const uv=di.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*20,uv.getY(i)*5)}put(di,"coffers",mul(Fp,M(0,P1+20,0)),true)}}}
+   halfRoof(Fp,R+1.4,P1+20,s,"bronzeTile","coffers")}}
  /* --- the court of the column and the two libraries --- */
  {const xc=-132;box(F,"marble",xc,Y,0,29,1.2,62);plane(F,"paveT",xc,P1+.01,0,28,16.4,0);
   for(const s of[-1,1]){const zc=s*19.2;K.room(F,"brick",xc,zc,26,20,P1,15,1.4,[{s:s>0?"z-":"z+",o:0,w:6,h:9}],0);
@@ -1250,7 +1256,7 @@ B.traiani=function(b){const F=frame(b.cx,b.cz,b.ang,0),Y=b.floor;const a=b.ang*M
  b._busy=true};
 NOTREE.traiani=1;
 if(!K.Z.buildings.some(b=>b.id==="forum_traiani"))K.Z.buildings.push({id:"forum_traiani",type:"traiani",ko:"트라야누스 포룸과 기둥",la:"Forum Traiani",cx:143.3,cz:-349,ang:48,L:300,W:172,floor:16,
- cert:{pos:"rec",size:"rec",look:"rec"},note:"서기 112년 봉헌, 건축가 다마스쿠스의 아폴로도로스. 광장 약 118×89 m, 양쪽 회랑의 파보나체토 기둥과 다키아 포로 조각상, 반원 엑세드라, 바실리카 울피아(애프스 포함 170 m, 회색 화강암 기둥, 청동 기와. 파우사니아스는 청동 지붕이라고만 적어 금도금은 근거가 없어 빼고 갈색으로 바랜 청동으로 둠), 도서관 둘, 높이 100 로마 피트의 트라야누스 기둥과 비문, 광장 가운데 기마상. 남동쪽 입구 벽은 굽은 모양을 곧게 단순화했고 지붕 높이와 바실리카 정면 조각 무리는 추정. 트라야누스 신전은 위치 논란으로 뺌"});
+ cert:{pos:"rec",size:"rec",look:"rec"},note:"서기 112년 봉헌, 건축가 다마스쿠스의 아폴로도로스. 광장 약 118×89 m, 양쪽 회랑의 파보나체토 기둥과 다키아 포로 조각상, 반원 엑세드라, 바실리카 울피아(애프스 포함 170 m, 회색 화강암 기둥, 청동 기와. 파우사니아스는 청동 지붕이라고만 적어 금도금은 근거가 없어 빼고 갈색으로 바랜 청동으로 둠), 도서관 둘, 높이 100 로마 피트의 트라야누스 기둥과 비문, 광장 가운데 기마상. 반원 엑세드라와 애프스의 지붕은 기록이 없어 둥근 돔 대신 그 시절 흔한 나무 틀 기와 지붕(낮은 반원뿔)과 평평한 천장으로 둠(추정). 남동쪽 입구 벽은 굽은 모양을 곧게 단순화했고 지붕 높이와 바실리카 정면 조각 무리는 추정. 트라야누스 신전은 위치 논란으로 뺌"});
 
 /* =====================================================================================================
    Markets of Trajan (built about AD 100 to 110 with the forum, brick with travertine door frames).
