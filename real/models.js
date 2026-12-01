@@ -1,0 +1,78 @@
+/* Capitolino World · real/models.js
+ * Landmarks finished in Blender. For each building listed below the builder runs as before, but what it lays is kept
+ * apart from the city's merged buckets: those meshes stay the solid world (walls, floors and stairs exactly as built)
+ * and are drawn until the Blender model has arrived. The model is the same geometry, welded, with faces that lay
+ * twice in one plane removed and every face turned to the side it is seen from, and a light map baked in Blender (Cycles) on a second uv: the sky and the light bounced off sunlit stone,
+ * floors and the ground, with every corner, vault and corridor shading itself. The sun itself stays live, so its
+ * shadows stay sharp and move with people; the scene's flat ambient and sky light are taken out on these surfaces.
+ * Loaded after roads.js: it wraps window.RomeExtra like the other Rome files. ?models=0 turns it off for comparison.
+ *   glb : model in metres, origin at the building's cx,cz on sea level, y up (three's x and z)
+ *   lm  : baked indirect light, sRGB, value = irradiance / lmScale, read through uv2 (TEXCOORD_1)
+ *   far : optional lighter model shown beyond farD metres
+ * Stone, brick, plaster, marble, wood and sand on these models are photo scans from Poly Haven (CC0): colour, normal
+ * and roughness, at their real size in metres (assets/look/ph_*.webp, 1024 px, roughness 512 px).
+ */
+(function(){
+"use strict";
+const LIST={
+ colosseum:{glb:"assets/rome/colosseum.glb?v=20261201a",lm:"assets/rome/colosseum_lm.jpg?v=20261201a",lmScale:1.25,lmSmall:"assets/rome/colosseum_lm_s.jpg?v=20261201a",far:"assets/rome/colosseum_far.glb?v=20261201a",farD:420}
+};
+const prev=window.RomeExtra;
+window.RomeExtra=function(K){let X={};if(prev)try{X=prev(K)||{}}catch(e){console.warn("[models] previous",e)}
+ try{install(K)}catch(e){console.warn("[models]",e)}return X};
+
+function install(K){
+ const THREE=K.THREE;if(!THREE.GLTFLoader||!THREE.BufferGeometryUtils)return;
+ if(new URLSearchParams(location.search).get("models")==="0")return;
+ const loader=new THREE.GLTFLoader();if(window.MeshoptDecoder)loader.setMeshoptDecoder(window.MeshoptDecoder);
+ /* the models are Draco compressed (Blender's exporter); the decoder comes from the three r128 examples and Google's CDN */
+ const DRACO_JS="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js",DRACO_LIB="https://www.gstatic.com/draco/versioned/decoders/1.4.1/";
+ let dracoP=null;const draco=()=>dracoP||(dracoP=new Promise((ok,no)=>{const set=()=>{const d=new THREE.DRACOLoader();d.setDecoderPath(DRACO_LIB);loader.setDRACOLoader(d);ok()};
+  if(THREE.DRACOLoader)return set();const s=document.createElement("script");s.src=DRACO_JS;s.onload=set;s.onerror=no;document.head.appendChild(s)}));
+ const load=u=>draco().then(()=>new Promise((ok,no)=>loader.load(u,ok,undefined,no)));
+ const touch=matchMedia("(pointer:coarse)").matches;
+ const texL=new THREE.TextureLoader();
+ const types=new Set();for(const b of K.Z.buildings)if(LIST[b.id])types.add(b.type);
+ for(const t of types){const f=K.B[t];if(!f)continue;
+  K.B[t]=function(b){const L=LIST[b.id];if(!L)return f.apply(this,arguments);
+   const n0={};for(const k in K.BUCKET)n0[k]=K.BUCKET[k].length;
+   const r=f.apply(this,arguments);
+   const own=[];for(const k in K.BUCKET){const a=n0[k]||0;if(K.BUCKET[k].length>a)own.push([k,K.BUCKET[k].splice(a)])}
+   /* the solid world and the stand in: one mesh per material, exactly what the builder laid */
+   const drawn=[];for(const [k,list] of own){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);g.computeBoundingSphere();
+    const m=new THREE.Mesh(g,K.MAT[k]);m.castShadow=m.receiveShadow=true;m.userData.model=b.id;K.scene.add(m);K.COLMESH.push(m);drawn.push(m)}
+   bring(b,L,drawn);return r}}
+
+ /* indirect light comes only from the light map: ambient, hemisphere and the sky environment's diffuse part are zeroed,
+    and the sky reflection is dimmed where the map says the sky is hidden */
+ function patch(sh){sh.fragmentShader=sh.fragmentShader.replace("#include <lights_fragment_maps>",
+  ["#if defined( RE_IndirectDiffuse ) && defined( STANDARD )"," irradiance=vec3(0.);","#endif","#include <lights_fragment_maps>",
+   "#if defined( RE_IndirectDiffuse ) && defined( STANDARD ) && defined( USE_LIGHTMAP )"," iblIrradiance=vec3(0.);",
+   " radiance*=clamp(dot(lightMapIrradiance,vec3(.3,.5,.2))*.55,0.,1.);","#endif"].join("\n"))}
+ const LOOK={trav:3,tufa:2,brick:2,stucco:2,marble:1.5,planks:2,sand:1.8,granite:1.9};
+ const USE={cTrav:"trav",colNum:null,cTufa:"tufa",cBrick:"brick",cStucco:"stucco",cMarb:"marble",cMarbR:"marble",marbleS:"marble",cWood:"planks",cWoodR:"planks",sand:"sand",cGran:"granite"};
+ const TINT={cMarbR:0xd8d0c2,cWoodR:0xc8b8a0};
+ const TX={};const maxA=Math.min(8,K.renderer.capabilities.getMaxAnisotropy());
+ function look(n){if(TX[n])return TX[n];const m=LOOK[n],one=(s,srgb)=>{const t=texL.load("assets/look/ph_"+n+"_"+s+".webp");t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/m,1/m);t.anisotropy=maxA;if(srgb)t.encoding=THREE.sRGBEncoding;return t};
+  return TX[n]={d:one("d",true),n:one("n"),r:one("r")}}
+ function scan(m,name){const n=USE[name];if(!n)return;const T=look(n);m.map=T.d;m.normalMap=T.n;m.normalScale=new THREE.Vector2(.8,.8);m.roughnessMap=T.r;m.roughness=1;
+  m.bumpMap=null;m.userData.bump=null;m.color.setHex(TINT[name]||0xffffff)}
+ function dress(root,lm,b,L){const seen=new Map();
+  root.traverse(o=>{if(!o.isMesh)return;const name=(o.material&&o.material.name||"").replace(/\.\d+$/,"");const base=K.MAT[name];
+   if(base){let m=seen.get(name);if(!m){m=base.clone();scan(m,name);const prevOBC=base.onBeforeCompile;
+     if(lm&&o.geometry.attributes.uv2){m.lightMap=lm;m.lightMapIntensity=L.lmScale||1;
+      m.onBeforeCompile=function(sh,r){if(prevOBC)prevOBC.call(this,sh,r);patch(sh)};m.customProgramCacheKey=()=>"lm|"+(base.customProgramCacheKey?base.customProgramCacheKey():"")}
+     else m.onBeforeCompile=prevOBC;
+     seen.set(name,m)}o.material=m}
+   o.castShadow=o.receiveShadow=true;o.userData.model=b.id})}
+
+ function bring(b,L,drawn){
+  const lmU=touch&&L.lmSmall?L.lmSmall:L.lm;
+  const lmP=lmU?new Promise(ok=>texL.load(lmU,t=>{t.flipY=false;t.encoding=THREE.sRGBEncoding;ok(t)},undefined,()=>ok(null))):Promise.resolve(null);
+  const lod=new THREE.LOD();lod.position.set(b.cx,0,b.cz);lod.autoUpdate=true;let shown=false;
+  const show=(root,lm,d)=>{dress(root,lm,b,L);lod.addLevel(root,d);if(!shown){shown=true;K.scene.add(lod);for(const m of drawn)m.visible=false;console.log("[models]",b.id,"in place")}};
+  /* the light far model first (it stands in at every distance until the full one arrives), then the full one */
+  const farP=L.far?Promise.all([load(L.far),lmP]).then(([g,lm])=>show(g.scene,lm,L.farD)).catch(e=>console.warn("[models] far",b.id,e)):Promise.resolve();
+  farP.then(()=>Promise.all([load(L.glb),lmP])).then(([g,lm])=>show(g.scene,lm,0)).catch(e=>console.warn("[models]",b.id,"near model failed",e))}
+}
+})();
