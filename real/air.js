@@ -22,7 +22,7 @@ else{let rm;const d=Object.getOwnPropertyDescriptor(window,"RomeMap");
 const BASE=(()=>{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/real\/air\.js.*$/,""):""})();
 /* every colour comes from real/palette.js (one place); these defaults only cover a page that forgot to load it */
 const PAL=Object.assign({grass:"#6ccf2e",soil:"#c9a35c",groundGain:1,dry:.05,earth:.6,leaf:"#3fa83a",leafPull:.85,leafGain:1,
- water:"#1e8fd6",waterGain:1,skyTop:"#1f6fdc",skyMid:"#4aa3f0",haze:"#9cccf2",toneMapping:false},window.ROME_PALETTE||{});
+ water:"#1e8fd6",waterGain:1,skyTop:"#1f6fdc",skyMid:"#4aa3f0",haze:"#9cccf2",toneMapping:false,paveA:"#d4cdbf",paveB:"#a49c8d",paveJoint:"#5e564a",paveGain:.62,paveSlab:[1.6,1.1],townEarthGain:1},window.ROME_PALETTE||{});
 function softGPU(){return !!(window.__gpu&&window.__gpu.soft)}
 
 function install(K){
@@ -56,14 +56,19 @@ function vivid(){if(Q==="film")return;if(!PAL.toneMapping)renderer.toneMapping=T
    else if(m.transparent&&m.opacity>.7&&c&&c.b>c.r&&c.g>c.r&&!m.map&&!Array.isArray(o.material)){const w=new THREE.MeshLambertMaterial({color:WATER});DONE.add(w);o.material=w;continue}
    m.needsUpdate=true}})}
 
+const URB0=new THREE.DataTexture(new Uint8Array(4),1,1,THREE.RGBAFormat);URB0.needsUpdate=true;
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 function groundSplat(m){
- const U={uGrass:{value:new THREE.Color(PAL.grass).convertSRGBToLinear()},uSoil:{value:new THREE.Color(PAL.soil).convertSRGBToLinear()},uGain:{value:PAL.groundGain},uDry:{value:PAL.dry},uEarth:{value:PAL.earth},uVar:{value:PAL.grassVar==null?.6:PAL.grassVar},tG:{value:tex("ground_grass.webp",5,true)},tY:{value:tex("ground_dry.webp",6,true)},tE:{value:tex("ground_dirt.webp",4,true)},tR:{value:tex("ground_rock.webp",7,true)}};
+ const U={uGrass:{value:new THREE.Color(PAL.grass).convertSRGBToLinear()},uSoil:{value:new THREE.Color(PAL.soil).convertSRGBToLinear()},uGain:{value:PAL.groundGain},uDry:{value:PAL.dry},uEarth:{value:PAL.earth},uVar:{value:PAL.grassVar==null?.6:PAL.grassVar},tG:{value:tex("ground_grass.webp",5,true)},tY:{value:tex("ground_dry.webp",6,true)},tE:{value:tex("ground_dirt.webp",4,true)},tR:{value:tex("ground_rock.webp",7,true)},
+  /* the paved city (real/urban.js, user 2026-12-01): stone slabs between and around the buildings, empty quarters too */
+  tU:{value:URB0},uUB:{value:new THREE.Vector4(0,0,0,0)},uPA:{value:lin(PAL.paveA)},uPB:{value:lin(PAL.paveB)},uPJ:{value:lin(PAL.paveJoint)},uPG:{value:PAL.paveGain},uPEG:{value:PAL.townEarthGain},uPS:{value:new THREE.Vector2(PAL.paveSlab[0],PAL.paveSlab[1])}};
+ const hook=u=>{U.tU.value=u.tex;U.uUB.value.set(u.box[0],u.box[1],u.box[2],u.box[3])};if(window.__urban)hook(window.__urban);else(window.__urbanWait=window.__urbanWait||[]).push(hook);
  m.map=U.tG.value;m.normalMap=tex("ground_n.webp",5,false);m.normalScale.set(.8,.8);m.roughness=1;
  const prevOBC=m.onBeforeCompile;
  m.onBeforeCompile=function(sh,r){if(prevOBC)prevOBC.call(this,sh,r);Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 lkWP;varying float lkUp;").replace("#include <worldpos_vertex>",
    "#include <worldpos_vertex>\nlkWP=(modelMatrix*vec4(transformed,1.0)).xyz;lkUp=normalize(mat3(modelMatrix)*objectNormal).y;");
-  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tG,tY,tE,tR;uniform vec3 uGrass,uSoil;uniform float uGain,uDry,uEarth,uVar;varying float lkUp;"+NOISE)
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tG,tY,tE,tR,tU;uniform vec3 uGrass,uSoil,uPA,uPB,uPJ;uniform vec4 uUB;uniform vec2 uPS;uniform float uGain,uDry,uEarth,uVar,uPG,uPEG;varying float lkUp;"+NOISE)
    .replace("#include <map_fragment>",`{vec2 q=lkWP.xz;
     vec3 g=texture2D(tG,q/5.).rgb,y=texture2D(tY,q/6.).rgb,e=texture2D(tE,q/4.).rgb,rk=texture2D(tR,q/7.).rgb;
     g=mapTexelToLinear(vec4(g,1.)).rgb;y=mapTexelToLinear(vec4(y,1.)).rgb;e=mapTexelToLinear(vec4(e,1.)).rgb;rk=mapTexelToLinear(vec4(rk,1.)).rgb;
@@ -77,11 +82,35 @@ function groundSplat(m){
     float lg=dot(g,vec3(.2126,.7152,.0722))/.144;g=uGrass*mix(1.,lg,.6);{float va=lkV(q*.018+11.),vb=lkV(q*.07+5.);g*=mix(vec3(1.),mix(vec3(.78,.86,.9),vec3(1.22,1.04,.62),va),uVar*smoothstep(.15,.85,vb*.6+va*.4));}float le=dot(e,vec3(.2126,.7152,.0722))/.18;e=uSoil*mix(1.,le,.5);
     vec3 c=mix(g,y,wY);c=mix(c,e,wE);c=mix(c,rk,wR);
     c*=.86+.28*lkV(q*.02+3.1);
-    diffuseColor.rgb*=c*uGain;}`)
+    c*=uGain;
+    /* city paving: courses of limestone and travertine slabs in running bond, each slab its own tone, worn and
+       stained in broad patches, joints that fade out with distance so far paving does not shimmer; at the edge of
+       town grass first creeps into the joints, then takes over */
+    float urb=uUB.z>0.?texture2D(tU,(q-uUB.xy)*uUB.zw).r:0.;
+    if(urb>.01){vec2 s=q/uPS;float row=floor(s.y);s.x+=lkH(vec2(row,3.7))*7.;
+     float ln=.7+lkH(vec2(row,9.1))*.6;float sx=s.x/ln;float col=floor(sx);vec2 id=vec2(col,row);
+     vec2 f=vec2(fract(sx),fract(s.y));float ed=min(min(f.x,1.-f.x)*uPS.x*ln,min(f.y,1.-f.y)*uPS.y);
+     float fw=length(fwidth(q));float jw=.018;float jt=smoothstep(jw-fw*.7,jw+fw*.7,ed);jt=mix(jt,1.,smoothstep(.1,.35,fw));
+     float t=lkH(id+.37);vec3 st=mix(uPA,uPB,t*t);
+     st*=.93+.12*lkV(q*1.7+id)+.05*lkV(q*7.);
+     st*=mix(.86,1.04,lkV(q*.045+19.));
+     st=mix(st,st*vec3(.95,.93,.9),smoothstep(.55,.9,lkV(q*.21+id*.13)));
+     float bev=smoothstep(jw,jw+.06,ed);st*=.9+.1*bev;
+     st=mix(st,(uPA+uPB)*.5*mix(.9,1.03,lkV(q*.045+19.)),smoothstep(.2,.6,fw));/* far away: one even stone tone, no speckle */
+     float edge=1.-smoothstep(.35,.75,urb);
+     vec3 jc=mix(uPJ,c/max(uPG,.001),edge*.85);
+     vec3 pv=mix(jc,st,jt)*uPG;
+     /* open ground of town that is neither square nor street: beaten earth in broad patches, more of it toward the edge
+        of town (user 2026-12-01: where it is unclear whether stone or earth, earth is fine, only no lawn) */
+     float ea=smoothstep(.64,.72,lkV(q*.011+5.)*.85+lkV(q*.05+2.)*.15+.12*(1.-urb));
+     vec3 be=mix(e,vec3(dot(e,vec3(.2126,.7152,.0722))),.3)*vec3(.95,.9,.84)*(.9+.12*lkV(q*.9))*uGain*uPEG;pv=mix(pv,be,ea);
+     float w=smoothstep(.08,.45,urb);w*=1.-smoothstep(.55,.95,edge*lkV(q*.6+id*.7)*1.3);
+     c=mix(c,pv,w*(1.-wR*.7));}
+    diffuseColor.rgb*=c;}`)
    .replace("#include <color_fragment>","");
  };
  /* first version look (user 2026-11-30): that map drew without film tone mapping, so the grass stayed a deep living green */
- m.toneMapped=false;m.customProgramCacheKey=()=>"lookGround";m.needsUpdate=true}
+ m.toneMapped=false;m.extensions=Object.assign(m.extensions||{},{derivatives:true});m.customProgramCacheKey=()=>"lookGround2";m.needsUpdate=true}
 function scan(){let n=0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh)return;const m=o.material;
  if(m&&!Array.isArray(m)&&m.vertexColors&&m.map&&o.geometry&&o.geometry.attributes.position&&o.geometry.attributes.position.count>20000&&!m.userData.lookGround){m.userData.lookGround=1;groundSplat(m);n++}});return n}
 /* 4. faces of two different materials laid in exactly the same plane (a marble facing on a brick wall, a step on a

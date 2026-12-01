@@ -22,6 +22,7 @@ function install(Rm,Hk,THREE){
 const scene=Rm.scene||Hk.scene,camera=Hk.camera,T=Rm.T;const soft=!!(window.__gpu&&window.__gpu.soft);
 const PAL=window.ROME_PALETTE||{};const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const GRASS=lin(PAL.grass||"#6ccf2e"),LEAF=lin(PAL.leaf||"#3fa83a");
+const FL=Object.assign({poppy:"#ff2a1a",poppyEye:"#2a1a10",chamomile:"#ffffff",chamomileEye:"#ffcc1a",daisy:"#ffd21a",daisyEye:"#e08a0a",stem:"#4c9a2a"},PAL.flowers||{});
 function hash(a,b){let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296}
 function rnd(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 
@@ -33,15 +34,16 @@ function blades(ox,oy,n,R,hue){/* a fan of blades rising from one root, as a rea
   g.addColorStop(0,`rgb(${l[0]*.78|0},${l[1]*.78|0},${l[2]*.78|0})`);g.addColorStop(1,`rgb(${Math.min(255,l[0]*1.25)|0},${Math.min(255,l[1]*1.1)|0},${l[2]|0})`);
   x.fillStyle=g;x.beginPath();x.moveTo(bx-w,oy+HS);x.quadraticCurveTo((bx+tip)/2,oy+HS-h*.55,tip,oy+HS-h);x.quadraticCurveTo((bx+tip)/2+w*.4,oy+HS-h*.55,bx+w,oy+HS);x.fill()}}
 function heads(ox,oy,n,R,draw){for(let i=0;i<n;i++){const bx=ox+24+R()*(HS-48),by=oy+HS*(.12+R()*.45);
-  x.strokeStyle="rgb(70,130,40)";x.lineWidth=2;x.beginPath();x.moveTo(bx,by);x.quadraticCurveTo(bx+(R()-.5)*20,(by+oy+HS)/2,bx+(R()-.5)*10,oy+HS);x.stroke();draw(bx,by,R)}}
+  x.strokeStyle=FL.stem;x.lineWidth=2;x.beginPath();x.moveTo(bx,by);x.quadraticCurveTo(bx+(R()-.5)*20,(by+oy+HS)/2,bx+(R()-.5)*10,oy+HS);x.stroke();draw(bx,by,R)}}
 {const R=rnd(11);blades(0,0,70,R)}
-{const R=rnd(12);blades(HS,0,34,R);heads(HS,0,9,R,(bx,by,R)=>{const r=9+R()*6;x.fillStyle=`rgb(${215+R()*40|0},${30+R()*30|0},${25+R()*20|0})`;
-  for(let k=0;k<4;k++){const a=k/4*TAU+R()*.3;x.beginPath();x.ellipse(bx+Math.cos(a)*r*.45,by+Math.sin(a)*r*.45,r*.62,r*.5,a,0,TAU);x.fill()}x.fillStyle="#1d1a14";x.beginPath();x.arc(bx,by,r*.25,0,TAU);x.fill()})}
-{const R=rnd(13);blades(0,HS,34,R);heads(0,HS,14,R,(bx,by,R)=>{const r=6+R()*4;x.fillStyle="#f6f4ea";for(let k=0;k<12;k++){const a=k/12*TAU;x.beginPath();x.ellipse(bx+Math.cos(a)*r*.7,by+Math.sin(a)*r*.7,r*.55,r*.2,a,0,TAU);x.fill()}
-  x.fillStyle="#f2c21b";x.beginPath();x.arc(bx,by,r*.38,0,TAU);x.fill()})}
-{const R=rnd(14);blades(HS,HS,34,R);heads(HS,HS,13,R,(bx,by,R)=>{const purple=R()<.4;const r=7+R()*5;x.fillStyle=purple?`rgb(${170+R()*30|0},${80+R()*30|0},${190+R()*30|0})`:`rgb(255,${200+R()*40|0},${20+R()*30|0})`;
-  const np=purple?5:13;for(let k=0;k<np;k++){const a=k/np*TAU;x.beginPath();x.ellipse(bx+Math.cos(a)*r*.6,by+Math.sin(a)*r*.6,r*(purple?.55:.5),r*(purple?.4:.18),a,0,TAU);x.fill()}
-  x.fillStyle=purple?"#f4e9f4":"#d88a0c";x.beginPath();x.arc(bx,by,r*.3,0,TAU);x.fill()})}
+{const R=rnd(12);blades(HS,0,22,R);heads(HS,0,6,R,(bx,by,R)=>{const r=17+R()*7;const c=new THREE.Color(FL.poppy);const k0=.9+R()*.2;
+  for(let k=0;k<5;k++){const a=k/5*TAU+R()*.4;const sh=k%2?1:.82;x.fillStyle=`rgb(${Math.min(255,c.r*255*k0*sh)|0},${c.g*255*k0*sh|0},${c.b*255*k0*sh|0})`;x.beginPath();x.ellipse(bx+Math.cos(a)*r*.38,by+Math.sin(a)*r*.3,r*.6,r*.5,a,0,TAU);x.fill()}
+  x.fillStyle=FL.poppyEye;x.beginPath();x.arc(bx,by,r*.17,0,TAU);x.fill()})}
+{const R=rnd(13);blades(0,HS,22,R);heads(0,HS,10,R,(bx,by,R)=>{const r=11+R()*5;x.fillStyle=FL.chamomile;for(let k=0;k<14;k++){const a=k/14*TAU;x.beginPath();x.ellipse(bx+Math.cos(a)*r*.68,by+Math.sin(a)*r*.68,r*.52,r*.2,a,0,TAU);x.fill()}
+  x.fillStyle=FL.chamomileEye;x.beginPath();x.arc(bx,by,r*.36,0,TAU);x.fill()})}
+{const R=rnd(14);blades(HS,HS,22,R);heads(HS,HS,9,R,(bx,by,R)=>{const r=12+R()*6;x.fillStyle=FL.daisy;
+  for(let k=0;k<15;k++){const a=k/15*TAU;x.beginPath();x.ellipse(bx+Math.cos(a)*r*.62,by+Math.sin(a)*r*.62,r*.5,r*.19,a,0,TAU);x.fill()}
+  x.fillStyle=FL.daisyEye;x.beginPath();x.arc(bx,by,r*.32,0,TAU);x.fill()})}
 const atlas=new THREE.CanvasTexture(cv);atlas.encoding=THREE.sRGBEncoding;atlas.anisotropy=4;
 /* shrub leaves: small dense leaves, nearly opaque with a ragged edge */
 const lc=document.createElement("canvas");lc.width=lc.height=256;{const y=lc.getContext("2d");const R=rnd(21);y.clearRect(0,0,256,256);
@@ -69,16 +71,16 @@ function shrubGeo(){const R=rnd(5);const gs=[];
 
 /* ---------- materials ---------- */
 const cardMat=new THREE.MeshLambertMaterial({map:atlas,alphaTest:.5});cardMat.color.setRGB(GRASS.r*.85/.09,GRASS.g*.85/.45,GRASS.b*.85/.025);/* blades average about (.07,.43,.025) linear: land on the meadow colour, a little lighter */
-const flowerMat=new THREE.MeshLambertMaterial({map:atlas,alphaTest:.5});
+const flowerMat=new THREE.MeshLambertMaterial({map:atlas,alphaTest:.5,emissiveMap:atlas,emissive:new THREE.Color(PAL.flowerGlow!=null?PAL.flowerGlow:.35,PAL.flowerGlow!=null?PAL.flowerGlow:.35,PAL.flowerGlow!=null?PAL.flowerGlow:.35)});/* petals stay clear and bright in shade, not dull dark dots */
 const shrubMat=new THREE.MeshLambertMaterial({map:leafTex,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true});shrubMat.color.setRGB(LEAF.r*.9/.045,LEAF.g*.9/.2,LEAF.b*.9/.03);
 [cardMat,flowerMat,shrubMat].forEach(m=>{m.userData.flora=1});
 
 const KINDS=[
- {name:"grass",geo:cross(.7,.5,0,3),mat:cardMat,R:soft?50:80,dens:soft?.06:.14,size:[.6,1.15],patch:.22},
- {name:"poppy",geo:cross(.8,.7,1,2),mat:flowerMat,R:110,dens:.03,size:[.8,1.25],patch:.55,cluster:1},
- {name:"chamomile",geo:cross(.8,.6,2,2),mat:flowerMat,R:110,dens:.03,size:[.8,1.25],patch:.55,cluster:2},
- {name:"daisy",geo:cross(.8,.65,3,2),mat:flowerMat,R:110,dens:.03,size:[.8,1.25],patch:.55,cluster:3},
- {name:"shrub",geo:shrubGeo(),mat:shrubMat,R:170,dens:.004,size:[.7,1.7],patch:.82,shrub:1}];
+ {name:"grass",geo:cross(.7,.5,0,3),mat:cardMat,R:soft?50:80,dens:soft?.06:.14,size:[.6,1.15]},
+ {name:"poppy",geo:cross(.8,.7,1,2),mat:flowerMat,R:110,dens:.03,size:[.75,1.35],cluster:1},
+ {name:"chamomile",geo:cross(.8,.6,2,2),mat:flowerMat,R:110,dens:.03,size:[.75,1.35],cluster:2},
+ {name:"daisy",geo:cross(.8,.65,3,2),mat:flowerMat,R:110,dens:.03,size:[.75,1.35],cluster:3},
+ {name:"shrub",geo:shrubGeo(),mat:shrubMat,R:170,dens:.004,size:[.7,1.7],shrub:1}];
 const MAXN=k=>Math.ceil(Math.PI*k.R*k.R*k.dens*1.3)+50;
 for(const k of KINDS){const im=new THREE.InstancedMesh(k.geo,k.mat,MAXN(k));im.count=0;im.frustumCulled=false;im.castShadow=!!k.shrub;im.receiveShadow=true;
  im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(MAXN(k)*3).fill(1),3);im.userData.flora=1;scene.add(im);k.im=im}
@@ -99,17 +101,26 @@ function open(xw,zw){const h=Rm.heightAt(xw,zw);if(h<8.6)return null;
 const CELL=16,cache=new Map();
 /* cells are worked out a few at a time (4 ms a frame), nearest first, so a jump to a new place never stalls a frame */
 const want=new Map();
+/* smooth value noise in 45 m blobs, its own field for each kind, for drifts of one flower */
+function vn(x,z,ki){x=x/45+ki*17.3;z=z/45-ki*9.1;const i=Math.floor(x),j=Math.floor(z);let fx=x-i,fz=z-j;fx=fx*fx*(3-2*fx);fz=fz*fz*(3-2*fz);
+ const a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz}
 function cellGet(ci,cj){const c=cache.get(ci+","+cj);if(c)return c;want.set(ci+","+cj,[ci,cj]);return null}
 function cellPts(ci,cj){const key=ci+","+cj;let c=cache.get(key);if(c)return c;c=KINDS.map(()=>[]);
  const R0=rnd(hash(ci,cj)*4294967296);
  KINDS.forEach((k,ki)=>{const n=Math.round(CELL*CELL*k.dens*(.5+R0()));
-  for(let t=0;t<n;t++){let xw=ci*CELL+R0()*CELL,zw=cj*CELL+R0()*CELL;
-   /* slow patches: flowers and shrubs gather in drifts instead of a uniform sprinkle */
-   const p=hash(Math.floor(xw/37)+ki*101,Math.floor(zw/37)-ki*57);if(p<k.patch)continue;
-   const h=open(xw,zw);if(h==null)continue;const s=k.size[0]+R0()*(k.size[1]-k.size[0]);
-   c[ki].push([xw,h-.05,zw,R0()*TAU,s,.85+R0()*.3])}});
+  if(!k.cluster&&!k.shrub){/* grass tufts: a loose sprinkle, a little thinner in slow patches */
+   for(let t=0;t<n;t++){const xw=ci*CELL+R0()*CELL,zw=cj*CELL+R0()*CELL;if(vn(xw,zw,ki)<.22)continue;
+    const h=open(xw,zw);if(h==null)continue;c[ki].push([xw,h-.05,zw,R0()*TAU,k.size[0]+R0()*(k.size[1]-k.size[0]),.85+R0()*.3,0,0])}return}
+  /* flowers and shrubs (user 2026-12-01: no even sprinkle of dots): only inside slow drifts tens of metres across,
+     and there in bunches, several stems close together of different sizes and slight lean, then bare meadow between */
+  const per=k.shrub?3:6,thr=k.shrub?.7:.6;const seeds=Math.round(n/per*2.2);
+  for(let t=0;t<seeds;t++){const sx=ci*CELL+R0()*CELL,sz=cj*CELL+R0()*CELL;const dv=vn(sx,sz,ki);if(dv<thr)continue;
+   const m=Math.round(per*(.4+R0()*1.2)*(.6+(dv-thr)*2.5));const rad=k.shrub?2.4:.55+R0()*.6;
+   for(let u=0;u<m;u++){const a=R0()*TAU,r=rad*Math.sqrt(R0());const xw=sx+Math.cos(a)*r,zw=sz+Math.sin(a)*r;
+    const h=open(xw,zw);if(h==null)continue;const sz0=k.size[0]+R0()*(k.size[1]-k.size[0]);
+    c[ki].push([xw,h-.05,zw,R0()*TAU,sz0*(1-.35*r/rad),.95+R0()*.1,(R0()-.5)*(k.shrub?.1:.3),(R0()-.5)*(k.shrub?.1:.3)])}}});
  cache.set(key,c);if(cache.size>2500){for(const kk of cache.keys()){cache.delete(kk);if(cache.size<1800)break}}return c}
-const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color();
+const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color(),E=new THREE.Euler();
 let lx=1e9,lz=1e9;
 function refill(){const cx=camera.position.x,cz=camera.position.z;lx=cx;lz=cz;
  const agl=camera.position.y-Rm.heightAt(cx,cz);
@@ -118,7 +129,7 @@ function refill(){const cx=camera.position.x,cz=camera.position.z;lx=cx;lz=cz;
   const r=k.R,c0=Math.floor((cx-r)/CELL),c1=Math.floor((cx+r)/CELL),d0=Math.floor((cz-r)/CELL),d1=Math.floor((cz+r)/CELL);
   for(let ci=c0;ci<=c1&&n<lim;ci++)for(let cj=d0;cj<=d1&&n<lim;cj++){const cc=cellGet(ci,cj);if(!cc)continue;const pts=cc[ki];
    for(const q of pts){const dx=q[0]-cx,dz=q[2]-cz,d=Math.hypot(dx,dz);if(d>r)continue;const f=Math.min(1,(r-d)/(r*.25));
-    Q.setFromAxisAngle(Y,q[3]);V.set(q[0],q[1],q[2]);const s=q[4]*f;Sc.set(s,s*(k.shrub?.8+.4*q[5]:1),s);M.compose(V,Q,Sc);im.setMatrixAt(n,M);
+    E.set(q[6],q[3],q[7],'YXZ');Q.setFromEuler(E);V.set(q[0],q[1],q[2]);const s=q[4]*f;Sc.set(s,s*(k.shrub?.8+.4*q[5]:1),s);M.compose(V,Q,Sc);im.setMatrixAt(n,M);
     C.setScalar(q[5]);im.setColorAt(n,C);if(++n>=lim)break}}
   im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true})}
 function tick(){const p=camera.position;

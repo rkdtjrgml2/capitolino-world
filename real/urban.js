@@ -35,9 +35,14 @@ function build(R,THREE){const T=R.T,S=10;const PAL=window.ROME_PALETTE||{};
  const d=blur(blur(occ,3),3);
  /* the town as a whole: a wide neighbourhood that is built up enough counts as city even where no building stands yet
     (empty quarters are paved now and built on later), while lone roads and aqueducts running out into the country do not */
- const dw=blur(blur(occ,10),10);const wlo=PAL.townFrom!=null?PAL.townFrom:.05,whi=PAL.townFull!=null?PAL.townFull:.1;const lo=PAL.cityFrom!=null?PAL.cityFrom:.12,hi=PAL.cityFull!=null?PAL.cityFull:.3;
+ const dw=blur(blur(occ,10),10);const wlo=PAL.townFrom!=null?PAL.townFrom:.03,whi=PAL.townFull!=null?PAL.townFull:.065;const lo=PAL.cityFrom!=null?PAL.cityFrom:.12,hi=PAL.cityFull!=null?PAL.cityFull:.3;
  const out=new Float32Array(W*D),px=new Uint8Array(W*D*4);
  for(let q=0;q<W*D;q++){let t=Math.min(1,Math.max(0,(d[q]-lo)/(hi-lo)));t=t*t*(3-2*t);let tw=Math.min(1,Math.max(0,(dw[q]-wlo)/(whi-wlo)));tw=tw*tw*(3-2*tw);t=Math.max(t,tw);if(occ[q])t=Math.max(t,.9);out[q]=t;px[q*4]=px[q*4+1]=px[q*4+2]=t*255|0;px[q*4+3]=255}
+ /* open ground walled in by the town on every side is town too (an empty quarter waiting for its buildings) */
+ {const seen=new Uint8Array(W*D),st=[];const push=q=>{if(!seen[q]&&out[q]<.5){seen[q]=1;st.push(q)}};
+  for(let i=0;i<W;i++){push(i);push((D-1)*W+i)}for(let j=0;j<D;j++){push(j*W);push(j*W+W-1)}
+  while(st.length){const q=st.pop(),i=q%W,j=(q-i)/W;if(i>0)push(q-1);if(i<W-1)push(q+1);if(j>0)push(q-W);if(j<D-1)push(q+W)}
+  for(let q=0;q<W*D;q++)if(!seen[q]&&out[q]<1){out[q]=1;px[q*4]=px[q*4+1]=px[q*4+2]=255}}
  const tex=new THREE.DataTexture(px,W,D,THREE.RGBAFormat);tex.magFilter=tex.minFilter=THREE.LinearFilter;tex.needsUpdate=true;
  function at(x,z){const fx=(x-x0)/S-.5,fz=(z-z0)/S-.5;const i=Math.floor(fx),j=Math.floor(fz);const ux=fx-i,uz=fz-j;
   const g=(a,b)=>(a<0||b<0||a>=W||b>=D)?0:out[b*W+a];

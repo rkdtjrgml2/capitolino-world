@@ -21,6 +21,16 @@ window.ROME_PALETTE={
  water:"#1e8fd6",waterGain:.75,
  /* sky dome top and middle, and the haze at the horizon that far land fades into */
  skyTop:"#1a64d4",skyMid:"#3a94ea",haze:"#9cccf2",
+ /* the paved city (real/urban.js decides where the city is, 0 open country to 1 dense city):
+    paveA and paveB the light and dark limestone and travertine slabs, paveJoint the worn joints between them,
+    paveGain overall brightness like groundGain, paveSlab the mean slab length along x and the course depth along z in metres
+    (user 2026-12-01: the dense city is stone, empty quarters too, green only out of town) */
+ paveA:"#d4cdbf",paveB:"#a49c8d",paveJoint:"#5e564a",paveGain:.62,paveSlab:[1.6,1.1],
+ /* open lots in town that are neither square nor street are beaten earth (the soil colour), this bright */
+ townEarthGain:1,
+ /* how built up a neighbourhood must be before it counts as town (fraction of 10 m squares with something built,
+    within about 200 m), from where the paving starts to where it is complete */
+ townFrom:.03,townFull:.065,
  /* film tone mapping washes colours toward white; keep it off */
  toneMapping:false
 };
