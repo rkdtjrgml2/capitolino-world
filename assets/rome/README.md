@@ -22,3 +22,24 @@ Made by: export of the live builder (real/colosseum.js, record based) into Blend
 removed, faces turned to the side they are seen from, light map uv, Cycles bake, Draco export.
 Textures: Poly Haven, CC0 (large_sandstone_blocks_01, medieval_blocks_05, brick_wall_02, clay_plaster, marble_01,
 old_planks_02, dense_sand, granite_wall), recoloured to fresh Roman tones where noted in real/models.js.
+
+## District groups (same recipe: builder export, Cycles light map, Draco, far model at 20 to 30 percent)
+
+Each file set is name.glb, name_far.glb, name_lm.jpg, name_lm_s.jpg; origin at the map point given, sea level, no rotation.
+
+| name | buildings | origin cx, cz | triangles |
+|---|---|---|---|
+| palatine | Domus Tiberiana, Domus Flavia, Domus Augustana, Hippodrome, Temple of Apollo, Temple of Magna Mater | 228.8, 328.5 | 216k |
+| fora | Forum and Markets of Trajan, Fora of Caesar, Augustus, Nerva, Temple of Peace | 215.7, -248.9 | 703k |
+| venus | Temple of Venus and Rome, Arch of Titus | 456.5, 112.3 | 46k |
+| campus | Pantheon, Baths of Agrippa, Saepta Julia, Iseum, Largo Argentina temples | -529.2, -515.4 | 346k |
+| theatres | Theatres of Pompey and Marcellus, Porticus of Octavia, Apollo Sosianus, Circus Flaminius, Forum Boarium temples | -416.0, -1.6 | 611k |
+| stadium | Stadium and Odeum of Domitian | -855.6, -694.5 | 194k |
+| capitol | Temple of Jupiter, Temple of Juno Moneta | -81.0, -150.5 | 25k |
+| caracalla | Baths of Caracalla | 732.0, 1430.0 | 49k |
+| baths | Baths of Trajan and of Titus | 886.0, -43.5 | 19k |
+| hadrian | Mausoleum of Hadrian, Pons Aelius | -1424.4, -1187.5 | 13k |
+| claudium | Temple of Claudius | 785.2, 482.9 | 15k |
+
+In the game a model is fetched only within 900 m of the camera, and is skipped if its builder has changed since it was made (sig in real/models.js).
+

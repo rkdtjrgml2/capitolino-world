@@ -23,7 +23,19 @@ const LIST={
  curia:{sig:413,frame:true,glb:"assets/rome/curia.glb?v=20261203a",lm:"assets/rome/curia_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/curia_lm_s.jpg?v=20261203a"},
  /* the Forum Romanum: one model and one light map for the buildings round the square, so they shade one another */
  forum:{ids:["tabularium","saturni","vespasiani","concordiae","consentes","carcer","rostra","aemilia","iulia","castoris","divi_iulii","vestae","regia","severi","atrium_vestae","umbilicus","milliarium","lapis_niger","lacus_curtius","lacus_iuturnae"],
-  sig:8430,cx:118.0,cz:-63.1,glb:"assets/rome/forum.glb?v=20261203a",lm:"assets/rome/forum_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/forum_lm_s.jpg?v=20261203a",far:"assets/rome/forum_far.glb?v=20261203a",farD:380}
+  sig:8430,cx:118.0,cz:-63.1,glb:"assets/rome/forum.glb?v=20261203a",lm:"assets/rome/forum_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/forum_lm_s.jpg?v=20261203a",far:"assets/rome/forum_far.glb?v=20261203a",farD:380},
+ /* the rest of the historic city, in groups that are baked together so neighbours shade one another */
+ palatine:{ids:["dom_tiberiana","dom_flavia","dom_augustana","hippodromus","apollinis","magna_mater"],sig:12476,cx:228.8,cz:328.5,glb:"assets/rome/palatine.glb?v=20261203a",lm:"assets/rome/palatine_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/palatine_lm_s.jpg?v=20261203a",far:"assets/rome/palatine_far.glb?v=20261203a",farD:380},
+ fora:{ids:["forum_traiani","mercatus_traiani","fori_caesaris","fori_augusti","fori_nervae","pacis"],sig:9111,cx:215.7,cz:-248.9,glb:"assets/rome/fora.glb?v=20261203a",lm:"assets/rome/fora_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/fora_lm_s.jpg?v=20261203a",far:"assets/rome/fora_far.glb?v=20261203a",farD:380},
+ venus:{ids:["veneris_romae","titi"],sig:3178,cx:456.5,cz:112.3,glb:"assets/rome/venus.glb?v=20261203a",lm:"assets/rome/venus_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/venus_lm_s.jpg?v=20261203a",far:"assets/rome/venus_far.glb?v=20261203a",farD:380},
+ campus:{ids:["pantheon","thermae_agrippae","saepta_iulia","iseum_campense","aedes_A","aedes_B","aedes_C","aedes_D","area_sacra"],sig:5381,cx:-529.2,cz:-515.4,glb:"assets/rome/campus.glb?v=20261203a",lm:"assets/rome/campus_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/campus_lm_s.jpg?v=20261203a",far:"assets/rome/campus_far.glb?v=20261203a",farD:380},
+ theatres:{ids:["theatrum_pompeii","porticus_octaviae","theatrum_marcelli","apollo_sosianus","circus_flaminius","aedes_portuni","aedes_herculis_victoris"],sig:9684,cx:-416.0,cz:-1.6,glb:"assets/rome/theatres.glb?v=20261203a",lm:"assets/rome/theatres_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/theatres_lm_s.jpg?v=20261203a",far:"assets/rome/theatres_far.glb?v=20261203a",farD:380},
+ stadium:{ids:["stadium_domitiani","odeum_domitiani"],sig:4249,cx:-855.6,cz:-694.5,glb:"assets/rome/stadium.glb?v=20261203a",lm:"assets/rome/stadium_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/stadium_lm_s.jpg?v=20261203a",far:"assets/rome/stadium_far.glb?v=20261203a",farD:380},
+ capitol:{ids:["iovis","moneta"],sig:1765,cx:-81.0,cz:-150.5,glb:"assets/rome/capitol.glb?v=20261203a",lm:"assets/rome/capitol_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/capitol_lm_s.jpg?v=20261203a",far:"assets/rome/capitol_far.glb?v=20261203a",farD:380},
+ caracalla:{ids:["thermae_antoninianae"],sig:2750,cx:732.0,cz:1430.0,glb:"assets/rome/caracalla.glb?v=20261203a",lm:"assets/rome/caracalla_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/caracalla_lm_s.jpg?v=20261203a",far:"assets/rome/caracalla_far.glb?v=20261203a",farD:380},
+ baths:{ids:["thermae_traiani","thermae_titi"],sig:1641,cx:886.0,cz:-43.5,glb:"assets/rome/baths.glb?v=20261203a",lm:"assets/rome/baths_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/baths_lm_s.jpg?v=20261203a",far:"assets/rome/baths_far.glb?v=20261203a",farD:380},
+ hadrian:{ids:["mausoleum_hadriani","pons_aelius"],sig:569,cx:-1424.4,cz:-1187.5,glb:"assets/rome/hadrian.glb?v=20261203a",lm:"assets/rome/hadrian_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/hadrian_lm_s.jpg?v=20261203a",far:"assets/rome/hadrian_far.glb?v=20261203a",farD:380},
+ claudium:{ids:["claudianum","claudianum_aedes"],sig:1282,cx:785.2,cz:482.9,glb:"assets/rome/claudium.glb?v=20261203a",lm:"assets/rome/claudium_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/claudium_lm_s.jpg?v=20261203a",far:"assets/rome/claudium_far.glb?v=20261203a",farD:380}
 };
 /* building id -> its entry; an entry without ids is one building of that id */
 const BY={};for(const k in LIST){const L=LIST[k];L.key=k;L.drawn=[];L.pieces=0;for(const id of L.ids||[k])BY[id]=L}
@@ -42,7 +54,7 @@ function install(K){
  const load=u=>draco().then(()=>new Promise((ok,no)=>loader.load(u,ok,undefined,no)));
  const touch=matchMedia("(pointer:coarse)").matches;
  const texL=new THREE.TextureLoader();
- const types=new Set();for(const b of K.Z.buildings)if(BY[b.id])types.add(b.type);
+ const types=new Set();for(const b of K.Z.buildings)if(BY[b.id])types.add(b.type&&K.B[b.type]?b.type:"box");
  for(const t of types){const f=K.B[t];if(!f)continue;
   K.B[t]=function(b){const L=BY[b.id];if(!L)return f.apply(this,arguments);
    const n0={};for(const k in K.BUCKET)n0[k]=K.BUCKET[k].length;
@@ -76,7 +88,15 @@ function install(K){
      seen.set(name,m)}o.material=m}
    o.castShadow=o.receiveShadow=true;o.userData.model=b.id})}
 
- function bring(b,L,drawn){
+ /* a model is fetched only when the camera comes within NEAR metres of it, so a phone loads what is around it, not
+    the whole city; until then the builder's own meshes are drawn */
+ const NEAR=new URLSearchParams(location.search).get("models")==="all"?1e9:900,WAIT=[];let ticking=0;
+ function tick(){if(ticking)return;ticking=1;const run=()=>{const c=K.camera.position;
+   for(let i=WAIT.length-1;i>=0;i--){const w=WAIT[i],x=w.L.cx!=null?w.L.cx:w.b.cx,z=w.L.cz!=null?w.L.cz:w.b.cz;
+    if(Math.hypot(c.x-x,c.z-z)<NEAR){WAIT.splice(i,1);fetchModel(w.b,w.L,w.drawn)}}
+   if(WAIT.length)setTimeout(run,1000);else ticking=0};setTimeout(run,0)}
+ function bring(b,L,drawn){WAIT.push({b,L,drawn});tick()}
+ function fetchModel(b,L,drawn){
   const lmU=touch&&L.lmSmall?L.lmSmall:L.lm;
   const lmP=lmU?new Promise(ok=>texL.load(lmU,t=>{t.flipY=false;t.encoding=THREE.sRGBEncoding;ok(t)},undefined,()=>ok(null))):Promise.resolve(null);
   const lod=new THREE.LOD();if(L.frame){const [lo]=K.groundUnder(b,b.L,b.W);lod.applyMatrix4(K.frame(b.cx,b.cz,b.ang,lo))}else lod.position.set(b.cx,0,b.cz);lod.autoUpdate=true;let shown=false;
