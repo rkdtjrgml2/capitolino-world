@@ -9,23 +9,24 @@
  *   glb : model in metres, origin at the building's cx,cz on sea level, y up (three's x and z)
  *   lm  : baked indirect light, sRGB, value = irradiance / lmScale, read through uv2 (TEXCOORD_1)
  *   far : optional lighter model shown beyond farD metres
+ *   sig : the number of pieces the builder laid when the model was made (see bring)
  * Stone, brick, plaster, marble, wood and sand on these models are photo scans from Poly Haven (CC0): colour, normal
  * and roughness, at their real size in metres (assets/look/ph_*.webp, 1024 px, roughness 512 px).
  */
 (function(){
 "use strict";
 const LIST={
- colosseum:{glb:"assets/rome/colosseum.glb?v=20261203a",lm:"assets/rome/colosseum_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/colosseum_lm_s.jpg?v=20261203a",far:"assets/rome/colosseum_far.glb?v=20261203a",farD:420},
- circus_max:{glb:"assets/rome/circus.glb?v=20261203a",lm:"assets/rome/circus_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/circus_lm_s.jpg?v=20261203a",far:"assets/rome/circus_far.glb?v=20261203a",farD:450},
+ colosseum:{sig:3442,glb:"assets/rome/colosseum.glb?v=20261203a",lm:"assets/rome/colosseum_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/colosseum_lm_s.jpg?v=20261203a",far:"assets/rome/colosseum_far.glb?v=20261203a",farD:420},
+ circus_max:{sig:14346,glb:"assets/rome/circus.glb?v=20261203a",lm:"assets/rome/circus_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/circus_lm_s.jpg?v=20261203a",far:"assets/rome/circus_far.glb?v=20261203a",farD:450},
  /* the Senate house, modelled in Blender from the records (not exported from the builder): frame says it is drawn in
     the building's own frame, x along the axis with the front at +x, y up from the lowest ground under it */
- curia:{frame:true,glb:"assets/rome/curia.glb?v=20261203a",lm:"assets/rome/curia_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/curia_lm_s.jpg?v=20261203a"},
+ curia:{sig:413,frame:true,glb:"assets/rome/curia.glb?v=20261203a",lm:"assets/rome/curia_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/curia_lm_s.jpg?v=20261203a"},
  /* the Forum Romanum: one model and one light map for the buildings round the square, so they shade one another */
  forum:{ids:["tabularium","saturni","vespasiani","concordiae","consentes","carcer","rostra","aemilia","iulia","castoris","divi_iulii","vestae","regia","severi","atrium_vestae","umbilicus","milliarium","lapis_niger","lacus_curtius","lacus_iuturnae"],
-  cx:118.0,cz:-63.1,glb:"assets/rome/forum.glb?v=20261203a",lm:"assets/rome/forum_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/forum_lm_s.jpg?v=20261203a",far:"assets/rome/forum_far.glb?v=20261203a",farD:380}
+  sig:8430,cx:118.0,cz:-63.1,glb:"assets/rome/forum.glb?v=20261203a",lm:"assets/rome/forum_lm.jpg?v=20261203a",lmScale:1.25,lmSmall:"assets/rome/forum_lm_s.jpg?v=20261203a",far:"assets/rome/forum_far.glb?v=20261203a",farD:380}
 };
 /* building id -> its entry; an entry without ids is one building of that id */
-const BY={};for(const k in LIST){const L=LIST[k];L.key=k;L.drawn=[];for(const id of L.ids||[k])BY[id]=L}
+const BY={};for(const k in LIST){const L=LIST[k];L.key=k;L.drawn=[];L.pieces=0;for(const id of L.ids||[k])BY[id]=L}
 const prev=window.RomeExtra;
 window.RomeExtra=function(K){let X={};if(prev)try{X=prev(K)||{}}catch(e){console.warn("[models] previous",e)}
  try{install(K)}catch(e){console.warn("[models]",e)}return X};
@@ -46,7 +47,7 @@ function install(K){
   K.B[t]=function(b){const L=BY[b.id];if(!L)return f.apply(this,arguments);
    const n0={};for(const k in K.BUCKET)n0[k]=K.BUCKET[k].length;
    const r=f.apply(this,arguments);
-   const own=[];for(const k in K.BUCKET){const a=n0[k]||0;if(K.BUCKET[k].length>a)own.push([k,K.BUCKET[k].splice(a)])}
+   const own=[];for(const k in K.BUCKET){const a=n0[k]||0;if(K.BUCKET[k].length>a){const l=K.BUCKET[k].splice(a);L.pieces+=l.length;own.push([k,l])}}
    /* the solid world and the stand in: one mesh per material, exactly what the builder laid */
    const drawn=L.drawn;for(const [k,list] of own){const g=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);g.computeBoundingSphere();
     const m=new THREE.Mesh(g,K.MAT[k]);m.castShadow=m.receiveShadow=true;m.userData.model=b.id;K.scene.add(m);K.COLMESH.push(m);drawn.push(m)}
@@ -79,7 +80,10 @@ function install(K){
   const lmU=touch&&L.lmSmall?L.lmSmall:L.lm;
   const lmP=lmU?new Promise(ok=>texL.load(lmU,t=>{t.flipY=false;t.encoding=THREE.sRGBEncoding;ok(t)},undefined,()=>ok(null))):Promise.resolve(null);
   const lod=new THREE.LOD();if(L.frame){const [lo]=K.groundUnder(b,b.L,b.W);lod.applyMatrix4(K.frame(b.cx,b.cz,b.ang,lo))}else lod.position.set(b.cx,0,b.cz);lod.autoUpdate=true;let shown=false;
-  const show=(root,lm,d)=>{dress(root,lm,b,L);lod.addLevel(root,d);if(!shown){shown=true;K.scene.add(lod);for(const m of drawn)m.visible=false;console.log("[models]",b.id,"in place")}};
+  /* sig: how many pieces the builder laid when the model was made. If a builder has changed since, the model is out of
+     date: keep drawing what the builder lays, so a fix to a building is never hidden under an old model */
+  const show=(root,lm,d)=>{if(L.sig&&L.pieces!==L.sig){if(!L.warned){L.warned=1;console.warn("[models]",L.key,"builder changed ("+L.pieces+" pieces, model made from "+L.sig+"): drawn by the builder until the model is remade")}return}
+   dress(root,lm,b,L);lod.addLevel(root,d);if(!shown){shown=true;K.scene.add(lod);for(const m of drawn)m.visible=false;console.log("[models]",b.id,"in place")}};
   /* the light far model first (it stands in at every distance until the full one arrives), then the full one */
   const farP=L.far?Promise.all([load(L.far),lmP]).then(([g,lm])=>show(g.scene,lm,L.farD)).catch(e=>console.warn("[models] far",b.id,e)):Promise.resolve();
   farP.then(()=>Promise.all([load(L.glb),lmP])).then(([g,lm])=>show(g.scene,lm,0)).catch(e=>console.warn("[models]",b.id,"near model failed",e))}
